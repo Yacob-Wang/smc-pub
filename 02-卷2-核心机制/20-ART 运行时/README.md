@@ -1,86 +1,79 @@
-﻿# 00-总览：ART 是什么
+﻿# 20 · ART 运行时
 
-> **本子模块定位**：ART 系列的**全局观**（1/9）——从稳定性架构师视角建立 ART 的全景认知：演进史、架构位置、五大核心能力、源码目录
+> **基线**：AOSP `android-17.0.0_r1`（API 37）+ Linux `android17-6.18` LTS
 >
-> **本子模块角色**：系列开篇，其他 8 个子模块（M1-M8）的"导航地图"
+> **角色**：卷 2 核心机制 · ART 运行时专题章
 >
-> **基线版本**：AOSP android-14.0.0_r1（ART 主线）；Linux 内核 android14-5.10 / 5.15
+> **强依赖**：卷 1 §08 Zygote 与 ART 启动 · 卷 2 §13.A Framework 进程（ART 进程内世界）· 卷 2 §15 内存管理（ART 堆）· 卷 2 §23 程序加载与执行（DEX / ClassLoader）
+>
+> **不重复**：Zygote 启动 → 卷 1 §08；ART 堆 / GC 与内存治理 → 卷 2 §15；DEX / ClassLoader 加载链路 → 卷 2 §23；本卷 20 章**只讲"ART 运行时"本身——基础 / 编译与执行 / GC 系统 / 信号与 Hook / 启动**。
 
----
+## 章定位
 
-## 本子模块章节列表
+ART（Android Runtime）是 Android 应用进程的"心脏"——从 ClassLoader 加载 .dex → JIT/AOT 编译 → GC 回收 → 信号捕获（SIGQUIT 触发 ANR），本卷 20 章拆 5 个子章：
 
-| 章节 | 标题 | 行数目标 | 状态 |
-| :--- | :--- | ---: | :---: |
-| 01 | [ART 总览：稳定性架构师的全局视角](20.A-ART基础/A01-ART总览：稳定性架构师的全局视角.md) | ~700 | ✅ |
+## 子章导航
 
-**合计**：~700 行 / 4-6 张 ASCII 图 / 1-2 个实战案例 / 4 个完整附录
+### 20.A · ART 基础（4 篇 · 全局视角）
+- A01 ART 总览：稳定性架构师全局视角
+- A02 ART vs JVM 设计哲学
+- A03 Dex 文件与 Dalvik 指令集
+- A04 类加载完整流程
 
----
+### 20.B · 编译与执行（3 篇）
+- B01 编译路径全景
+- B02 JNI 完整解析
+- B03 Mainline 与 APEX
 
-## 子模块与全系列的依赖关系
+### 20.C · GC 系统（11+1 篇 · 11 类专题）
+- C00 GC 系统导读
+- C01 基础理论专题
+- C02 Heap 与分配器专题
+- C03 CMS-GC 专题
+- C04 CC-GC 专题
+- C05 Generational-CC 专题
+- C06 Reference 与 Finalizer 专题
+- C07 GC 调度与触发专题
+- C08 GC 与其他子系统专题
+- C09 GC 诊断与治理专题
+- C10 ART17 分代 GC 强化专章
+- C11 实战案例合辑
+
+### 20.D · 信号与 Hook（4 篇）
+- D01 SignalCatcher 与信号机制
+- D02 ANR Trace 完整链路
+- D03 Hook 框架与 ART
+- D04 监控与诊断基础设施
+
+### 20.E · 启动（1 篇）
+- E01 从 app_process 到第一行 Java 代码
+
+## 整体结构图
 
 ```
-00-总览（本子模块，全局观）
-    │
-    ├─ 01-字节码与指令集（M1，基础层）
-    │     └─ 解释器执行字节码
-    │
-    ├─ 02-编译与执行（M2，核心机制）
-    │     └─ 字节码 → 机器码
-    │
-    ├─ 03-类加载与链接（M3，核心机制）
-    │     └─ ClassLoader / ClassLinker
-    │
-    ├─ 04-内存与GC（M4，★ 已完稿 9 篇）
-    │     └─ GC 系统 / Heap / 引用
-    │
-    ├─ 05-JNI（M5，边界）
-    │     └─ Java ↔ Native
-    │
-    ├─ 06-信号与ANR-Trace（M6，横切）
-    │     └─ SIGQUIT / ANR 链路
-    │
-    ├─ 07-启动流程（M7，生命周期）
-    │     └─ Zygote → 第一行 Java
-    │
-    └─ 08-对比与演进（M8，横切）
-        └─ ART vs JVM / Mainline / Hook / 监控
+                ┌────────────────────────────┐
+                │  20 · ART 运行时            │
+                │  24 篇正文 + 5 子章        │
+                └────────────┬───────────────┘
+                             │
+       ┌──────┬──────┬──────┴──────┬──────┐
+       │      │      │             │      │
+   ┌───▼──┐┌──▼──┐┌──▼──┐   ┌─────▼─┐┌──▼──┐
+   │20.A  ││20.B ││20.C │   │ 20.D  ││20.E │
+   │基础  ││编译 ││ GC  │   │信号与 ││启动 │
+   │ 4 篇 ││3 篇 ││11 篇│   │ Hook  ││1 篇 │
+   └──────┘└─────┘└─────┘   │ 4 篇  │└─────┘
+                            └───────┘
 ```
 
----
+## 跨章引用矩阵
 
-## 子模块与稳定性视角的对应
-
-| 稳定性问题 | 对应子模块 | 备注 |
-| :--- | :--- | :--- |
-| **OOM** | 04-内存与GC | 核心战场 |
-| **ANR** | 06-信号与ANR-Trace + 02-编译与执行 | 解释器慢 + GC 阻塞主线程 |
-| **冷启动慢** | 07-启动流程 + 02-编译与执行 | PGO / 启动期 GC |
-| **Hook 崩溃** | 08-对比与演进 + 04-CC-GC | 读屏障与 Hook 框架的兼容性 |
-| **内存泄漏** | 04-GC 01/06 + 04-GC 09（LeakCanary） | 可达性 + Reference |
-| **JNI 崩溃** | 05-JNI + 06-信号 | JNI Critical 与 Native Crash |
+| 本章 | 引用其他章 | 引用章节 | 引用原因 |
+|------|-----------|---------|---------|
+| 20.A | 卷 2 §23 | 23 程序加载 | ClassLoader 在 23 章 |
+| 20.C | 卷 2 §15 | 15 内存管理 | ART 堆与 native 堆的内存治理 |
+| 20.D | 卷 2 §22 | 22 四大组件 | ANR Trace 与四大组件 |
 
 ---
 
-## 与 v2.1 主干的耦合
-
-| 引用系列 | 引用主题 |
-| :--- | :--- |
-| [Linux_Kernel/Process](../01-Mechanism/Kernel/Process/) | 进程 / fork / 信号 |
-| [Linux_Kernel/Memory_Management](../01-Mechanism/Kernel/Memory_Management/) | 虚拟内存 / VMA |
-| [Linux_Kernel/FS](../01-Mechanism/Kernel/FS/) | mmap / Dex / OAT 加载 |
-| [Linux_Kernel/Binder](../01-Mechanism/Kernel/Binder/) | ART Service 通信 |
-| [Android_Framework/AMS](../../Android_Framework/AMS/) | ANR 检测 |
-| [Runtime/Native_Crash](../01-Mechanism/Runtime/Native_Crash/) | Native 信号 / Tombstone |
-
----
-
-## 阅读建议
-
-**时间有限优先读本子模块**：本子模块是全局观，1-2 小时读完，建立 ART 全景认知。
-**系统学习**：按编号顺序 00 → 08。
-
----
-
-> **返回阅读**：[README-ART 系列](README-ART系列.md) 包含全系列目录与阅读建议。
+**返回**：[卷 2 核心机制](../index.md)
