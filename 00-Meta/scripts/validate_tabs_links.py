@@ -47,7 +47,7 @@ SAMPLE_PAGES = [
     "02-卷2-核心机制/15-内存管理全链路/index.html",
     "03-卷3-调查工具/index.html",
     "04-卷4-稳定性症状/index.html",
-    "04-卷4-稳定性症状/35-ANR 深度/index.html",
+    "04-卷4-稳定性症状/31-ANR 深度/index.html",
     "05-卷5-性能工程与治理/index.html",
     "06-卷6-案例实战/index.html",
 ]
