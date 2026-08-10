@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-10 · web · 适配卷 2 重构后章号顺延（公开站入口）
+- **路径**：`00-Meta/scripts/{content_policy,validate_tabs_links,test_preamble_transform,generate_article_catalog}.py`；`README.md`；`00-Meta/书籍目录-v1.md`；各卷 `index.md`；`.cursor/rules/05-chapter-positioning.mdc`；`harness/GOALS.md`
+- **动作**：对齐 12–23 / 24–29 / 30–38 / 39–48 / 49–52；CI 夹具路径跟子章 A01-/D04- 重命名；重生文章总目录 + prepare_web_docs 校验
+- **摘要**：Minimax 13 章重构后脚本侧已有 5f902ef；本提交补齐公开 README/大纲/卷首页/CI，使 Pages 与落盘 52 章一致
+- **关联**：卷 2 commit 链 `740dc5b`…`5f902ef`
+
 ### 2026-08-10 · meta · 书籍目录对齐 v3（6 卷 56 章）
 - **路径**：`00-Meta/书籍目录-v1.md`
 - **动作**：重写为现行大纲（卷定位 / 56 章表 / 状态 / 症状速查 / 旧版对照）；取代文内仍写「8 卷 50 章」的 v2 细纲

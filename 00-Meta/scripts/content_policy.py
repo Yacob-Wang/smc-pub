@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-# 6 卷 56 章书籍结构（2026-08-05 v3 重组：原 8 卷 50 章合并）。
+# 6 卷 52 章书籍结构（2026-08-10：卷 2 增 22/23；卷 3–6 章号顺延。原 v3「56 章」含未建扩充章）。
 PUBLIC_MODULES = [
     "00-Meta",
     "01-卷1-平台基础与启动",

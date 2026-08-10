@@ -45,6 +45,8 @@ SAMPLE_PAGES = [
     "01-卷1-平台基础与启动/11-系统启动性能专项/index.html",
     "02-卷2-核心机制/index.html",
     "02-卷2-核心机制/15-内存管理全链路/index.html",
+    "02-卷2-核心机制/22-Android四大组件/index.html",
+    "02-卷2-核心机制/23-程序加载与执行/index.html",
     "03-卷3-调查工具/index.html",
     "04-卷4-稳定性症状/index.html",
     "04-卷4-稳定性症状/31-ANR 深度/index.html",
