@@ -1,7 +1,7 @@
 # 6.1 Reference 与 Finalizer 专题:让业务参与可达性判定(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS)
-> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](01-基础理论专题.md) §七(Reference 体系)
+> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) §七(Reference 体系)
 > 合并范围:原 06-Reference与Finalizer 9 篇(可达性状态机 / 软引用 / 弱引用 / Finalize / 虚引用 / Cleaner / FinalizerDaemon / Watchdog / 实战)
 
 ---
@@ -20,14 +20,14 @@
 | FinalizerWatchdog 源码 | ✓ 10s 超时 + 慢对象检测 + 致命超时触发 heap dump | — |
 | 实战案例(3 个,选最经典) | ✓ static 字段泄漏 / DirectByteBuffer native 内存泄漏 / finalize() 链式阻塞 | — |
 | ART 17 硬变化专章 | ✓ Finalizer 1→4 池化 / Cleaner 强化 / 软阈值联动 / PhantomReference 延后 Reclaim | — |
-| 读屏障 / 三色不变式 / GenCC 写屏障 | — | [01-基础理论专题](01-基础理论专题.md) §三 / [05-Generational-CC专题](05-Generational-CC专题.md) |
-| 分配器(RosAlloc / Region / Concurrent) | — | [02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六 |
-| GC 调度与触发(9 种 GcCause) | — | [07-GC调度与触发专题](07-GC调度与触发专题.md) |
-| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](09-GC诊断与治理专题.md) |
+| 读屏障 / 三色不变式 / GenCC 写屏障 | — | [01-基础理论专题](C01-基础理论专题.md) §三 / [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| 分配器(RosAlloc / Region / Concurrent) | — | [02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六 |
+| GC 调度与触发(9 种 GcCause) | — | [07-GC调度与触发专题](C07-GC调度与触发专题.md) |
+| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) |
 
-**承接自**:[01-基础理论专题](01-基础理论专题.md) §七已讲 Reference 体系基础概念(强/软/弱/虚 4 种引用 + GC Root + 可达性分析);本篇进入 **Reference 状态机 + 4 种引用的工程实现 + Finalizer/Cleaner 守护线程源码 + ART 17 强化** 的完整机制。
+**承接自**:[01-基础理论专题](C01-基础理论专题.md) §七已讲 Reference 体系基础概念(强/软/弱/虚 4 种引用 + GC Root + 可达性分析);本篇进入 **Reference 状态机 + 4 种引用的工程实现 + Finalizer/Cleaner 守护线程源码 + ART 17 强化** 的完整机制。
 
-**衔接去**:[07-GC调度与触发专题](07-GC调度与触发专题.md) 深入 9 种 GcCause 如何与 Reference 交互;[08-GC与其他子系统专题](08-GC与其他子系统专题.md) 深入 Reference 与 Reference Queue 的 Native 集成;[09-GC诊断与治理专题](09-GC诊断与治理专题.md) 深入 Reference 调优工具链(LeakCanary 3.x + Shark 引擎)。
+**衔接去**:[07-GC调度与触发专题](C07-GC调度与触发专题.md) 深入 9 种 GcCause 如何与 Reference 交互;[08-GC与其他子系统专题](C08-GC与其他子系统专题.md) 深入 Reference 与 Reference Queue 的 Native 集成;[09-GC诊断与治理专题](C09-GC诊断与治理专题.md) 深入 Reference 调优工具链(LeakCanary 3.x + Shark 引擎)。
 
 ---
 
@@ -35,7 +35,7 @@
 # 本篇定位
 - 承接自:01 §七已覆盖 Reference 体系基础,本篇进入状态机 + 4 种引用工程实现 + Finalizer/Cleaner 守护线程 + ART 17 强化
 - 衔接去:09-GC诊断与治理专题讲解 LeakCanary 3.x + Shark 引擎;08-GC 与其他子系统讲解 Reference 与 Native 集成
-- 不重复内容:Reference 基础概念 → 见 [01-基础理论专题](01-基础理论专题.md) §七;LeakCanary 使用 → 见 [09-GC诊断与治理专题](09-GC诊断与治理专题.md)
+- 不重复内容:Reference 基础概念 → 见 [01-基础理论专题](C01-基础理论专题.md) §七;LeakCanary 使用 → 见 [09-GC诊断与治理专题](C09-GC诊断与治理专题.md)
 # 校准决策日志(合并单版 · 3 轮)
 | 轮 | 决策 | 理由 | 影响 |
 | 1 结构 | 原 9 篇 → 1 篇合并单版 | 用户指令 332KB → 95KB 裁剪 | 全文 |
@@ -2105,7 +2105,7 @@ AOSP 17 变化:慢对象检测 + 提前标记
 
 ---
 
-> **下一篇**:[07-GC调度与触发专题](07-GC调度与触发专题.md) 深入 9 种 GcCause 如何与 Reference 交互 + GC 调度器实现 + ART 17 调度优化;同时 Reference 与 Finalizer 的 6 个扩展实战案例归档在 **[11-合辑与拓展专题](11-合辑与拓展专题.md)**。
+> **下一篇**:[07-GC调度与触发专题](C07-GC调度与触发专题.md) 深入 9 种 GcCause 如何与 Reference 交互 + GC 调度器实现 + ART 17 调度优化;同时 Reference 与 Finalizer 的 6 个扩展实战案例归档在 **[11-合辑与拓展专题](11-合辑与拓展专题.md)**。
 
 ---
 

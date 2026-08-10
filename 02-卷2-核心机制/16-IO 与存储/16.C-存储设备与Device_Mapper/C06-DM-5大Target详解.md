@@ -11,9 +11,9 @@
 ## 本篇定位（本规范"必含开头段"）
 
 - **本篇系列角色**：**核心机制**（6/10）· Target 详解
-- **强依赖**：第 05 篇 [《交互 — 与 Block 层"双向奔赴"》](05-DM交互-与Block层双向奔赴.md) §5（target_type->map 介绍）
+- **强依赖**：第 05 篇 [《交互 — 与 Block 层"双向奔赴"》](C05-DM交互-与Block层双向奔赴.md) §5（target_type->map 介绍）
 - **承接自**：05 已讲"target_type->map 是性能核心"，本篇展开 5 大 Target 的具体 map/end_io 实现
-- **衔接去**：第 07 篇 [《安卓 — DM 在 Android 17 的应用全景》](07-DM-Android17应用全景.md) 将深入 Target 在 Android 的应用
+- **衔接去**：第 07 篇 [《安卓 — DM 在 Android 17 的应用全景》](C07-DM-Android17应用全景.md) 将深入 Target 在 Android 的应用
 - **不重复内容**：不重复 02 §2.1 5 层架构；不重复 03 §2 dm_target 通用结构
 
 ---
@@ -788,7 +788,7 @@ Step 5: 如果验证通过 → 检查物理设备（sector bad block）
 
 # 篇尾衔接
 
-下一篇 [第 07 篇 · 安卓 — DM 在 Android 17 的应用全景](07-DM-Android17应用全景.md) 是横切专题篇，深入：
+下一篇 [第 07 篇 · 安卓 — DM 在 Android 17 的应用全景](C07-DM-Android17应用全景.md) 是横切专题篇，深入：
 - 动态分区、dm-verity、FBE、Virtual A/B 在 Android 17 的具体应用
 - **Android 17 新场景**：强制大屏自适应 + 端侧 LLM 存储
 - **6.18 新场景**：dm-pcache 在折叠屏/车端的潜在应用
@@ -796,7 +796,7 @@ Step 5: 如果验证通过 → 检查物理设备（sector bad block）
 
 ---
 
-> **本文档**：[第 06 篇 · Target — 5 大核心 Target 详解](06-DM-5大Target详解.md)
-> **所属系列**：[Device Mapper 深度解析系列 · v2](README-DM系列.md)
+> **本文档**：[第 06 篇 · Target — 5 大核心 Target 详解](C06-DM-5大Target详解.md)
+> **所属系列**：[Device Mapper 深度解析系列 · v2](00-系列导读.md)
 > **基线**：AOSP 17 + android17-6.18
 

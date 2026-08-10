@@ -1,7 +1,7 @@
 # 8.1 GC 与其他子系统专题:横切 GC 与 JNI/Zygote/Hook/APEX/SS(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS,2024-11-17 发布,EOL 2026-12)
-> 本篇角色:横切专题 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [07-GC调度与触发专题](07-GC调度与触发专题.md)
+> 本篇角色:横切专题 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [07-GC调度与触发专题](C07-GC调度与触发专题.md)
 > 合并范围:原 08-GC与其他子系统 8 篇(JNI Critical / Global Ref / Zygote / Hook / APEX / SystemServer / 输入法-SF / 实战案例)
 
 ---
@@ -19,30 +19,30 @@
 | GC × 输入法 / SurfaceFlinger(高频 Native + gfxinfo 联动监控) | ✓ 完整机制 + ART 17 强化 | — |
 | 实战案例 2-3 个(JNI Critical / Hook 框架崩溃 / 冷启动 / SystemServer OOM) | ✓ 选最经典 3 个 | 其余进 [11-合辑](../11-合辑与补丁/) |
 | **ART 17 硬变化专章** | ✓ 6 个横切场景的 ART 17 强化综合 | [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md) 专章 |
-| Reference 4 种 + Finalizer 守护线程 | — | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) |
-| CMS / CC / GenCC 算法本身 | — | [03-CMS-GC专题](03-CMS-GC专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) |
-| Heap 5 Space / 分配器 / Region 角色 | — | [02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六 |
-| 13 种 GcCause / HeapTaskDaemon / 调度 | — | [07-GC调度与触发专题](07-GC调度与触发专题.md) |
-| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](09-GC诊断与治理专题.md) |
+| Reference 4 种 + Finalizer 守护线程 | — | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) |
+| CMS / CC / GenCC 算法本身 | — | [03-CMS-GC专题](C03-CMS-GC专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| Heap 5 Space / 分配器 / Region 角色 | — | [02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六 |
+| 13 种 GcCause / HeapTaskDaemon / 调度 | — | [07-GC调度与触发专题](C07-GC调度与触发专题.md) |
+| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) |
 
 **承接自**:
-- [04-CC-GC专题](04-CC-GC专题.md) §五 已讲 Region 角色 + Mark-Sweep 移动对象
-- [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) 已讲 Reference 4 种 + Finalizer 守护线程
-- [07-GC调度与触发专题](07-GC调度与触发专题.md) 已讲 13 种 GcCause + HeapTaskDaemon 调度
+- [04-CC-GC专题](C04-CC-GC专题.md) §五 已讲 Region 角色 + Mark-Sweep 移动对象
+- [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) 已讲 Reference 4 种 + Finalizer 守护线程
+- [07-GC调度与触发专题](C07-GC调度与触发专题.md) 已讲 13 种 GcCause + HeapTaskDaemon 调度
 
 本篇进入 **GC 的"横切集成层"——JNI / Zygote / Hook / APEX / SystemServer / 输入法-SF 这 6 个横切场景与 GC 的协作机制,以及 ART 17 在每个横切场景的具体强化**。
 
 **衔接去**:
-- [09-GC诊断与治理专题](09-GC诊断与治理专题.md) 深入 GC 调优工具链(dumpsys / Perfetto)
+- [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) 深入 GC 调优工具链(dumpsys / Perfetto)
 - [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md) 深入 ART 17 GenCC 算法原理
 
 ---
 
 <!-- AUTHOR_ONLY:START -->
 # 本篇定位
-- 承接自:[04-CC-GC专题](04-CC-GC专题.md) §五(Region 角色)+ [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md)
-- 衔接去:[09-GC诊断与治理专题](09-GC诊断与治理专题.md) / [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md)
-- 不重复内容:Reference 体系基础 → 见 [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md);诊断工具 → 见 [09-GC诊断与治理专题](09-GC诊断与治理专题.md)
+- 承接自:[04-CC-GC专题](C04-CC-GC专题.md) §五(Region 角色)+ [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md)
+- 衔接去:[09-GC诊断与治理专题](C09-GC诊断与治理专题.md) / [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md)
+- 不重复内容:Reference 体系基础 → 见 [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md);诊断工具 → 见 [09-GC诊断与治理专题](C09-GC诊断与治理专题.md)
 # 校准决策日志(合并单版 · 3 轮)
 | 轮 | 决策 | 理由 | 影响 |
 | 1 结构 | 原 8 篇 → 1 篇合并单版 | 用户指令 ~292KB → ~85KB 裁剪 | 全文 |
@@ -1571,7 +1571,7 @@ public class OomAlertMonitor {
 
 ---
 
-> **下一篇**:[09-GC诊断与治理专题](09-GC诊断与治理专题.md) 深入 GC 调优工具链(dumpsys / Perfetto / LeakCanary)。
+> **下一篇**:[09-GC诊断与治理专题](C09-GC诊断与治理专题.md) 深入 GC 调优工具链(dumpsys / Perfetto / LeakCanary)。
 
 
 

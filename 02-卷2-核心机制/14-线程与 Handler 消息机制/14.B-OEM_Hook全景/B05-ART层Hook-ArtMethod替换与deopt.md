@@ -10,12 +10,12 @@
 
 - **系列角色**:**核心机制** - 第 4 层(ART 层)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)**
-  - **[03-HAL 层 Hook](03-HAL层Hook-PowerHAL与触控优化.md)**
-  - **[04-Native 层 Hook](04-Native层Hook-Bionic与Skia渲染拦截.md)**
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**
+  - **[03-HAL 层 Hook](B03-HAL层Hook-PowerHAL与触控优化.md)**
+  - **[04-Native 层 Hook](B04-Native层Hook-Bionic与Skia渲染拦截.md)**
 - **承接自**:**04-Native** 已讲 Native 层 C/C++ 拦截
-- **衔接去**:**[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
+- **衔接去**:**[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
 - **不重复内容**:
   - 不重复 **ART 系列** 已讲的类加载机制(直接引用其结论)
   - 不重复 **PLE-09** 已讲的 AOT/JIT 编译流程(直接引用)
@@ -37,8 +37,8 @@
 
 ## 上下文
 
-- **上一篇**:**[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](04-Native层Hook-Bionic与Skia渲染拦截.md)**
-- **下一篇**:**[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
+- **上一篇**:**[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](B04-Native层Hook-Bionic与Skia渲染拦截.md)**
+- **下一篇**:**[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -564,7 +564,7 @@ void oem_hook_java_field(JNIEnv* env, jclass target_class,
 **怎么解读这段代码**:
 - `field_offset_` 是字段在对象内存中的偏移
 - OEM 修改这个偏移,Java 访问的字段就**指向了另一个内存位置**
-- 这是 OEM 权限欺骗的常见手法(配合 [08-场景 1 隐私保护](08-场景1-隐私保护-空白通行证与假数据.md))
+- 这是 OEM 权限欺骗的常见手法(配合 [08-场景 1 隐私保护](B08-场景1-隐私保护-空白通行证与假数据.md))
 
 ### 5.4 字段 hook 的风险
 
@@ -1036,7 +1036,7 @@ void oem_hook_fixed(ArtMethod* method, void* trampoline) {
 
 ## 篇尾衔接
 
-下一篇 **[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)** 将深入:
+下一篇 **[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)** 将深入:
 
 - Framework-Binder 层为什么是 OEM 主战场
 - ServiceManager 拦截机制(getService 时返回 OEM 代理对象)

@@ -10,13 +10,13 @@
 >
 > **目录位置**:`Android_Framework/Memory_Management/`
 >
-> **上一篇**:[03-AMS 内存决策链](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)——本篇讲"决策",本篇讲"派发链路"
-> **下一篇**:[05-ProcessRecord 内存账本深入](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"派发",05 讲"账本与跨层对账"
+> **上一篇**:[03-AMS 内存决策链](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)——本篇讲"决策",本篇讲"派发链路"
+> **下一篇**:[05-ProcessRecord 内存账本深入](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"派发",05 讲"账本与跨层对账"
 >
 > **关联已有系列**:
-> - [02-7 等级设计动机](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) §3.4 派发时序图 ——本篇是它的"派发端"展开
-> - [03-AMS 决策链](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) §4.3 applyOomAdjLocked ——本篇是它的下游
-> - [Kernel/MM 13-保护与释放的协同](13-保护与释放的协同：adj体系与4大释放源.md) §3.1 ——trimMemory 4 大释放源协同
+> - [02-7 等级设计动机](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) §3.4 派发时序图 ——本篇是它的"派发端"展开
+> - [03-AMS 决策链](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) §4.3 applyOomAdjLocked ——本篇是它的下游
+> - [Kernel/MM 13-保护与释放的协同](B13-保护与释放的协同：adj体系与4大释放源.md) §3.1 ——trimMemory 4 大释放源协同
 
 ---
 
@@ -25,14 +25,14 @@
 
 - **本篇系列角色**:核心机制(阶段 2 第 2 篇 · 5 大机制中的"机制 1:触发派发" 派发端展开)
 - **强依赖**:
-  - [02 §3.4 派发时序图](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) ——本篇是它的"派发端"展开
-  - [03 §4.3 applyOomAdjLocked](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) §4.3 ——本篇是它的下游
+  - [02 §3.4 派发时序图](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) ——本篇是它的"派发端"展开
+  - [03 §4.3 applyOomAdjLocked](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) §4.3 ——本篇是它的下游
 - **承接自**:02 已覆盖派发时序图骨架,03 已覆盖决策端,本篇**不重复**上游决策,**只讲派发链路**
 - **衔接去**:05 将覆盖"账本与跨层对账",08 将覆盖"App 侧落地",本篇末尾会预告
 - **不重复内容**:
-  - 7 等级语义 → [02](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)
-  - 决策端时序 → [03](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)
-  - 4 大释放源协同 → [Kernel/MM 13 §3.1](13-保护与释放的协同：adj体系与4大释放源.md)
+  - 7 等级语义 → [02](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)
+  - 决策端时序 → [03](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)
+  - 4 大释放源协同 → [Kernel/MM 13 §3.1](B13-保护与释放的协同：adj体系与4大释放源.md)
   - App 侧释放最佳实践 → [08](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md)
 - **本篇核心价值**:把派发从"一次神秘调用" 拉到"链路可读" ——读完本篇,架构师应能回答:`Application.dispatchTrimMemory` 内部怎么遍历?Activity/Fragment/Service 的派发顺序是什么?派发失败时怎么处理?为什么有时 `Log.d("onTrimMemory", level)` 打 2 次?
 
@@ -66,16 +66,16 @@
 
 # 上下文
 
-- **上一篇**:[03-AMS 内存决策链](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)——已覆盖"AMS 何时调 trimMemory",本篇是它的下游
-- **下一篇**:[05-ProcessRecord 内存账本深入](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"派发",05 讲"账本"
+- **上一篇**:[03-AMS 内存决策链](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)——已覆盖"AMS 何时调 trimMemory",本篇是它的下游
+- **下一篇**:[05-ProcessRecord 内存账本深入](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"派发",05 讲"账本"
 - **本系列 README**:README.md(待批 1 完成后补)
 - **本篇的强依赖**:
   - 02 §3.4 派发时序图(骨架)
   - 03 §4.3 applyOomAdjLocked(决策端出口)
 - **跨系列引用**:
-  - [02 §3.4 派发时序图](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)
-  - [03 §4.3 applyOomAdjLocked](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)
-  - [Kernel/MM 13 §3.1 trimMemory 设计](13-保护与释放的协同：adj体系与4大释放源.md)
+  - [02 §3.4 派发时序图](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)
+  - [03 §4.3 applyOomAdjLocked](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)
+  - [Kernel/MM 13 §3.1 trimMemory 设计](B13-保护与释放的协同：adj体系与4大释放源.md)
   - [Framework/Process 02-AMS 冷启动判定](../13-进程与生命周期/13.B-进程生命周期/02-AMS-冷启动判定与进程启动链路.md) §3(进程状态识别)
 
 # 写作标准
@@ -621,4 +621,4 @@ $ adb shell dumpsys activity intents | grep com.example.shop
 
 ---
 
-**下一篇预告**:[05-ProcessRecord 内存账本深入](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"派发",05 讲 **账本**:ProcessRecord 的 5 维 14 字段怎么记 ART 堆 / Native 堆 / mmap 的内存?为什么 dumpsys 数字和 memcg 对不上?账本字段怎么支撑 trimMemory / 杀进程决策?05 会从 `ProcessProfileRecord` 源码走读回答。
+**下一篇预告**:[05-ProcessRecord 内存账本深入](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"派发",05 讲 **账本**:ProcessRecord 的 5 维 14 字段怎么记 ART 堆 / Native 堆 / mmap 的内存?为什么 dumpsys 数字和 memcg 对不上?账本字段怎么支撑 trimMemory / 杀进程决策?05 会从 `ProcessProfileRecord` 源码走读回答。

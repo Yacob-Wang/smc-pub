@@ -24,7 +24,7 @@
 - **承接自**：
   - FS 15-16 已讲 Framework 视角（StorageManager / MediaProvider / DocumentsProvider）
   - 本篇专注 **Kernel 视角的 IO 行为**（FUSE 内核模块 + sdcardfs + Vold）
-- **衔接去**：下一篇 [09-存储设备与 IO 性能](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) 将从硬件层深入 UFS / eMMC / NVMe 的物理特性
+- **衔接去**：下一篇 [09-存储设备与 IO 性能](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) 将从硬件层深入 UFS / eMMC / NVMe 的物理特性
 - **不重复内容**：
   - **Framework 视角的存储栈（StorageManager / MediaProvider 业务逻辑）** → 详见 [FS 15-Android存储架构概述](../FS/15-Android存储架构概述.md)
   - **scoped storage 的 API 与权限模型** → 详见 [FS 16-Scoped Storage 与文件访问](../FS/16-Scoped%20Storage与文件访问.md)
@@ -48,8 +48,8 @@
 
 ## 上下文
 
-- **上一篇**:[07-程序加载与链接的 IO 路径](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) — IO ↔ PLE 桥接
-- **下一篇**:[09-存储设备与 IO 性能](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) — 硬件层
+- **上一篇**:[07-程序加载与链接的 IO 路径](B07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) — IO ↔ PLE 桥接
+- **下一篇**:[09-存储设备与 IO 性能](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) — 硬件层
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
 ## 写作标准(沿用 v5 §3 一站式模板)
@@ -1114,4 +1114,4 @@ sdcard IO 慢 / ANR / 异常
 
 本篇深入了 Android 存储栈的 Kernel 视角:FUSE 内核模块、sdcardfs 迁移、scoped storage 影响、多用户隔离、加密 IO——这些都是稳定性架构师在排查 sdcard 类 ANR / 卡顿时的核心知识。OR_ONLY:END -->
 
-下一篇 [09-存储设备与 IO 性能](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) 将从硬件层深入 **UFS / eMMC / NVMe 的物理特性**：command queue、延迟分布、功耗模式、温度降频——理解这些才能解读"设备为何变慢"的真因。
+下一篇 [09-存储设备与 IO 性能](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) 将从硬件层深入 **UFS / eMMC / NVMe 的物理特性**：command queue、延迟分布、功耗模式、温度降频——理解这些才能解读"设备为何变慢"的真因。

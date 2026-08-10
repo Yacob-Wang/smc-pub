@@ -19,7 +19,7 @@
 - **本篇系列角色**:全局观(系列第 1 篇,建立 IO 子系统的全景认知)
 - **强依赖**:无(本篇是系列首篇)
 - **承接自**:无(系列开篇)
-- **衔接去**:下一篇 [02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) 将深入 Block 层之上的调度子系统,本篇末尾会预告
+- **衔接去**:下一篇 [02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) 将深入 Block 层之上的调度子系统,本篇末尾会预告
 - **不重复内容**:
   - **VFS 抽象语义** → 详见 [FS 07-VFS 核心数据结构](07-VFS%20核心数据结构：super_block,%20inode,%20dentry,%20file%20的设计动机.md)
   - **Page Cache 的数据结构** → 详见 [FS 10-页缓存机制](10-页缓存机制：Page%20Cache,%20address_space,%20脏页回写.md)
@@ -47,7 +47,7 @@
 ## 上下文
 
 - **上一篇**:无(系列首篇)
-- **下一篇**:[02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) — 深入 Block 层之上的调度子系统(mq-deadline/bfq/kyber 选型、Android GKI 默认)
+- **下一篇**:[02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) — 深入 Block 层之上的调度子系统(mq-deadline/bfq/kyber 选型、Android GKI 默认)
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
 ## 写作标准(沿用 v5 §3 一站式模板)
@@ -178,10 +178,10 @@
 | 表面现象 | 真实根因（IO 占主） | 本系列对应文章 |
 |---------|--------------------|--------------|
 | **App 冷启动慢（>2s）** | 首次启动 Page Cache 全未命中，execve / mmap 触发的同步 IO 阻塞主线程 | [07-程序加载 IO](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) |
-| **ANR（Input/Service）** | 主线程 `read()` 卡在 FUSE daemon、Page Cache 缺页 IO | [06-IO 与进程](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
-| **相机启动黑屏** | HAL `read()` 等待 UFS 响应；相机 buffer 分配在 Page Cache 但被回收 | [05-IO 与内存](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) |
-| **后台被杀前兆** | 内存压力 → reclaim → swap-out IO 风暴 → kswapd 抢占 CPU → 应用响应慢 → LMKD 杀进程 | [05-IO 与内存](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) |
-| **应用切换掉帧** | SurfaceFlinger 提交 IO 被 IO 调度器排在后面，前台帧 buffer 提交延迟 | [02-IO 调度器](02-IO调度器与多队列架构.md) |
+| **ANR（Input/Service）** | 主线程 `read()` 卡在 FUSE daemon、Page Cache 缺页 IO | [06-IO 与进程](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
+| **相机启动黑屏** | HAL `read()` 等待 UFS 响应；相机 buffer 分配在 Page Cache 但被回收 | [05-IO 与内存](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) |
+| **后台被杀前兆** | 内存压力 → reclaim → swap-out IO 风暴 → kswapd 抢占 CPU → 应用响应慢 → LMKD 杀进程 | [05-IO 与内存](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) |
+| **应用切换掉帧** | SurfaceFlinger 提交 IO 被 IO 调度器排在后面，前台帧 buffer 提交延迟 | [02-IO 调度器](A02-IO调度器与多队列架构.md) |
 
 **对稳定性架构师来说，看不见 IO 才是最大的稳定性风险**——因为 IO 故障的表现与 CPU/MM 故障几乎一致，定位时必须有"IO 这条线"的意识。
 
@@ -365,7 +365,7 @@ ssize_t ksys_read(unsigned int fd, char __user *buf, size_t count) {
 
 **稳定性架构师视角**：
 - `fdget_pos` 内含 `rcu_read_lock`，是 RCU 读侧临界区（不能睡眠）。
-- 然后如果 `vfs_read` 阻塞，整个进程进入 D 状态（[06-IO 与进程](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 详解）。
+- 然后如果 `vfs_read` 阻塞，整个进程进入 D 状态（[06-IO 与进程](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 详解）。
 
 ### 3.2 VFS 层：多态分发到具体文件系统
 
@@ -541,7 +541,7 @@ static void dd_insert_request(struct blk_mq_hw_ctx *hctx, struct request *rq,
 
 **稳定性架构师视角**：
 - 默认配置适合 UFS 等移动存储；NVMe 等低延迟设备可能需要调整参数。
-- 详细的算法对比见 [02-IO 调度器](02-IO调度器与多队列架构.md)。
+- 详细的算法对比见 [02-IO 调度器](A02-IO调度器与多队列架构.md)。
 
 ### 3.6 驱动层：从 rq 到设备
 
@@ -758,7 +758,7 @@ if (n == -1 && errno == EAGAIN) {
 
 ## 七、IO 与内存的耦合入口
 
-> 本节是 [05-IO 与内存](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) 的导览——后续第 5 篇会深入。
+> 本节是 [05-IO 与内存](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) 的导览——后续第 5 篇会深入。
 
 ### 7.1 接触面 ①：Page Cache（mm 与 io 共享的数据结构）
 
@@ -824,13 +824,13 @@ static unsigned long shrink_page_list(struct list_head *page_list, ...) {
 }
 ```
 
-**reclaim 的 IO 路径就是内核在"内存压力 → IO 压力"传导链上的核心机制**。详见 [MM_v2 11-内存回收](../Memory_Management/MM_v2/11-内存回收：kswapd、DirectReclaim、LRU.md) 与 [05-IO 与内存](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md)。
+**reclaim 的 IO 路径就是内核在"内存压力 → IO 压力"传导链上的核心机制**。详见 [MM_v2 11-内存回收](../Memory_Management/MM_v2/11-内存回收：kswapd、DirectReclaim、LRU.md) 与 [05-IO 与内存](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md)。
 
 ---
 
 ## 八、IO 与进程的耦合入口
 
-> 本节是 [06-IO 与进程](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 的导览——后续第 6 篇会深入。
+> 本节是 [06-IO 与进程](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 的导览——后续第 6 篇会深入。
 
 ### 8.1 接触面 ①：D 状态（进程阻塞在 IO）
 
@@ -921,7 +921,7 @@ IO 阻塞时，主线程的栈帧大致长这样（kernel-side）：
 [<0>] el0_sync+0x1b8/0x1c0
 ```
 
-**这种栈帧是 ANR trace 中最常见的形态**——看到 `io_schedule + wait_on_page_bit` 组合，根因基本就是 IO 阻塞。详见 [06-IO 与进程](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 的实战案例。
+**这种栈帧是 ANR trace 中最常见的形态**——看到 `io_schedule + wait_on_page_bit` 组合，根因基本就是 IO 阻塞。详见 [06-IO 与进程](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 的实战案例。
 
 ---
 
@@ -1010,11 +1010,11 @@ static void preload() {
 
 | 类别 | 典型现象 | 日志关键字 | 排查入口 | 本系列对应文章 |
 |------|---------|----------|---------|--------------|
-| **① IO hang** | 卡死、ANR、watchdog 触发 | `task blocked for more than N seconds` / `hung_task_timeout_secs` / ANR trace 中的 `io_schedule` 栈帧 | sysrq-w / crashdump / ANR trace | [06-IO 与进程](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
-| **② IO 延迟抖动** | 应用响应慢、帧率下降、冷启动慢 | `iostat await > 10ms` / `Perfetto IO events` 中 rq_issue 到 rq_complete 间隔长 | blktrace / Perfetto IO events | [02-IO 调度器](02-IO调度器与多队列架构.md)、[09-存储设备](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) |
-| **③ IO 资源耗尽** | 写入失败 ENOSPC、fd 数爆满 | `No space left on device` / `fd table overflow` | `df -h` / `lsof` / `/proc/sys/fs/file-nr` | [03-Block 层](03-Block层核心机制：bio-request-plug-merge-throttle.md) |
-| **④ IO 优先级反转** | 前台 app 被后台拖累、cgroup 限流误伤 | `io.max throttled` / `blk-throttle` 日志 | cgroup stat / `blk-throttle debug` | [04-IO 优先级](04-IO优先级与cgroup-IO控制器.md) |
-| **⑤ IO 与 MM 耦合故障** | 冷启动慢、卡顿、reclaim 抖动 | `balance_dirty_pages` 阻塞 / `throttle_vm_writeout` / `OOM Killer` | `dumpsys meminfo` / PSI some-full IO | [05-IO 与内存](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) |
+| **① IO hang** | 卡死、ANR、watchdog 触发 | `task blocked for more than N seconds` / `hung_task_timeout_secs` / ANR trace 中的 `io_schedule` 栈帧 | sysrq-w / crashdump / ANR trace | [06-IO 与进程](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
+| **② IO 延迟抖动** | 应用响应慢、帧率下降、冷启动慢 | `iostat await > 10ms` / `Perfetto IO events` 中 rq_issue 到 rq_complete 间隔长 | blktrace / Perfetto IO events | [02-IO 调度器](A02-IO调度器与多队列架构.md)、[09-存储设备](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) |
+| **③ IO 资源耗尽** | 写入失败 ENOSPC、fd 数爆满 | `No space left on device` / `fd table overflow` | `df -h` / `lsof` / `/proc/sys/fs/file-nr` | [03-Block 层](A03-Block层核心机制：bio-request-plug-merge-throttle.md) |
+| **④ IO 优先级反转** | 前台 app 被后台拖累、cgroup 限流误伤 | `io.max throttled` / `blk-throttle` 日志 | cgroup stat / `blk-throttle debug` | [04-IO 优先级](A04-IO优先级与cgroup-IO控制器.md) |
+| **⑤ IO 与 MM 耦合故障** | 冷启动慢、卡顿、reclaim 抖动 | `balance_dirty_pages` 阻塞 / `throttle_vm_writeout` / `OOM Killer` | `dumpsys meminfo` / PSI some-full IO | [05-IO 与内存](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) |
 
 ---## 十一、实战案例：两个跨 IO/MM/Process 的典型模式
 
@@ -1300,10 +1300,10 @@ IO 类故障
 
 本篇建立了 IO 子系统的**全局观**：一条 IO 链路 + 三系统耦合全景 + 数据结构导航图。后续 9 篇会沿着这条链路深入：
 
-- [02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) 将深入 Block 层之上的调度子系统
-- [03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) 将解剖 bio/request 的完整生命周期
-- [05-IO 与内存的深度耦合](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) 是系列第一篇桥接文章（IO ↔ MM）
-- [06-IO 与进程的深度耦合](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 是系列第二篇桥接文章（IO ↔ Process）
+- [02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) 将深入 Block 层之上的调度子系统
+- [03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) 将解剖 bio/request 的完整生命周期
+- [05-IO 与内存的深度耦合](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) 是系列第一篇桥接文章（IO ↔ MM）
+- [06-IO 与进程的深度耦合](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 是系列第二篇桥接文章（IO ↔ Process）
 - [07-程序加载与链接的 IO 路径](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) 是系列第三篇桥接文章（IO ↔ PLE）
 
-**下一篇 [02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) 将深入**:单队列时代的 cfq/deadline 如何被 blk-mq 多队列取代,mq-deadline / bfq / kyber 三大调度器的算法差异,Android GKI 如何为 UFS 设备选型,以及 IO 调度器与 CFS 调度器的联动机制。
+**下一篇 [02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) 将深入**:单队列时代的 cfq/deadline 如何被 blk-mq 多队列取代,mq-deadline / bfq / kyber 三大调度器的算法差异,Android GKI 如何为 UFS 设备选型,以及 IO 调度器与 CFS 调度器的联动机制。

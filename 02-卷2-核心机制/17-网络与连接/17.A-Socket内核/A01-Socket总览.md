@@ -10,7 +10,7 @@
 >
 > **前置阅读**: / [epoll 01-总览与核心机制](../14-线程与%20Handler%20消息机制/14.A-epoll%20与事件循环/01-epoll总览与核心机制.md)
 >
-> **下一篇**:[02-Socket 内核 API 与核心数据结构](02-Socket内核API与数据结构.md)
+> **下一篇**:[02-Socket 内核 API 与核心数据结构](A02-Socket内核API与数据结构.md)
 
 > 面向 Android 稳定性架构师：理解 socket 在 Linux 内核的定位、它在 Android 关键场景下的使用、与 pipe/Binder 的边界，以及「FD 耗尽/连接堆积/主线程阻塞」三大稳定性风险的全景。
 
@@ -24,7 +24,7 @@
   - [IO 02-IO 优先级与 Android 模块交互](../../IO/02-IO优先级进程调度与Android模块交互.md)(已讲进程调度与 IO 优先级,本篇会再提到 socket 阻塞在调度器侧的影响)
   - [IO 07-IO 与进程阻塞](../../IO/07-IO与进程阻塞.md) §1-2(已讲 D 状态、wait queue 唤醒;socket 同步阻塞会进入 D 状态)
 - **承接自**:socket 目录下原仅有 README,本篇是该系列**第一篇正文**
-- **衔接去**:本篇末尾会预告下一篇 [02-Socket 内核 API 与核心数据结构](02-Socket内核API与数据结构.md) 详细拆解 `struct socket` / `struct sock` / `struct file` 三元组
+- **衔接去**:本篇末尾会预告下一篇 [02-Socket 内核 API 与核心数据结构](A02-Socket内核API与数据结构.md) 详细拆解 `struct socket` / `struct sock` / `struct file` 三元组
 - **不重复内容**:epoll 内核机制、wait queue 基础、D 状态语义——全部由强依赖文章承担;本篇只讲「socket 是什么 / 在 Android 哪用 / 出问题怎么查」的全局视角
 
 #### §0 锚点案例的可验证 4 件套:OkHttp 服务端连接耗尽导致客户端雪崩 503
@@ -1002,7 +1002,7 @@ socket 相关问题
 
 ## 篇尾衔接
 
-下一篇 [02-Socket 内核 API 与核心数据结构](02-Socket内核API与数据结构.md) 将深入 `struct socket` ↔ `struct sock` ↔ `struct file` 三元组的字段细节、`__sock_create()` 完整流程、协议族挂接（`inet_stream_ops` / `unix_stream_ops`）、以及与 VFS 绑定的 6 个关键函数指针——把本篇"总览"中略过的字段一一展开。
+下一篇 [02-Socket 内核 API 与核心数据结构](A02-Socket内核API与数据结构.md) 将深入 `struct socket` ↔ `struct sock` ↔ `struct file` 三元组的字段细节、`__sock_create()` 完整流程、协议族挂接（`inet_stream_ops` / `unix_stream_ops`）、以及与 VFS 绑定的 6 个关键函数指针——把本篇"总览"中略过的字段一一展开。
 
 ---
 

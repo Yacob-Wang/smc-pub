@@ -14,8 +14,8 @@
 > **下一篇**:[10-杀进程时序](10-杀进程时序-从trimMemory-80到lmkd-kill的FWK视角.md)——本篇讲"5 层剧本",10 讲"杀进程时序"
 >
 > **关联已有系列**:
-> - [02-7 等级](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)+ [03-决策](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)+ [04-派发](04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md)+ [05-账本](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)+ [06-诊断](06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)+ [07-压力](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)+ [08-App 落地](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md)——本篇把它们串成 1 个剧本
-> - [Kernel/MM 11-一次 page fault 5 层协作](11-一次page-fault的5层协作：跨层架构全景.md)——本篇对齐它的"5 层剧本" 风格
+> - [02-7 等级](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)+ [03-决策](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)+ [04-派发](B04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md)+ [05-账本](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)+ [06-诊断](B06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)+ [07-压力](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)+ [08-App 落地](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md)——本篇把它们串成 1 个剧本
+> - [Kernel/MM 11-一次 page fault 5 层协作](B11-一次page-fault的5层协作：跨层架构全景.md)——本篇对齐它的"5 层剧本" 风格
 
 ---
 
@@ -24,13 +24,13 @@
 
 - **本篇系列角色**:跨层整合(阶段 5 第 1 篇 · 5 大机制中的"机制 5:跨层协同" 5 层剧本)
 - **强依赖**:
-  - [02](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)+ [03](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)+ [04](04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md)+ [05](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)+ [06](06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)+ [07](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)+ [08](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md)——本篇**串成 1 个剧本**
-  - [Kernel/MM 11-一次 page fault 5 层协作](11-一次page-fault的5层协作：跨层架构全景.md)——本篇对齐它的"5 层剧本" 风格
+  - [02](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md)+ [03](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md)+ [04](B04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md)+ [05](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)+ [06](B06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)+ [07](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)+ [08](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md)——本篇**串成 1 个剧本**
+  - [Kernel/MM 11-一次 page fault 5 层协作](B11-一次page-fault的5层协作：跨层架构全景.md)——本篇对齐它的"5 层剧本" 风格
 - **承接自**:02-08 已讲各层机制,本篇**只讲跨层剧本**——把它们串起来
 - **衔接去**:10 将覆盖"杀进程时序",11 将覆盖"收口 + 治理"
 - **不重复内容**:
   - 任何子机制内部细节 → 见 02-08 各篇
-  - page fault 5 层剧本 → [Kernel/MM 11](11-一次page-fault的5层协作：跨层架构全景.md)
+  - page fault 5 层剧本 → [Kernel/MM 11](B11-一次page-fault的5层协作：跨层架构全景.md)
 - **本篇核心价值**:把"trimMemory" 从"单点机制" 提升到"跨层事件"——读完本篇,架构师应能回答:一次 trimMemory COMPLETE 派发从触发到 App 释放跨 5 层多少次?每次时延多少?哪个时点最关键?如果某一层失败怎么定位?
 
 # 校准决策日志
@@ -67,8 +67,8 @@
   - 02(7 等级)+ 03(决策)+ 04(派发)+ 05(账本)+ 06(诊断)+ 07(压力检测)+ 08(App 落地)
   - Kernel/MM 11(一次 page fault 5 层协作)
 - **跨系列引用**:
-  - [02-08 各篇](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) ——各层子机制
-  - [Kernel/MM 11](11-一次page-fault的5层协作：跨层架构全景.md) ——5 层剧本风格对齐
+  - [02-08 各篇](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) ——各层子机制
+  - [Kernel/MM 11](B11-一次page-fault的5层协作：跨层架构全景.md) ——5 层剧本风格对齐
 
 # 写作标准
 
@@ -192,22 +192,22 @@ MyApp.onTrimMemory: 80                    ← T7 App 收到
 |---|------|---------|----------|
 | **L1** | **Kernel** | PSI 监测 / memcg 限额 | `mm/vmscan.c` / `kernel/cgroup/memcontrol.c` |
 | **L2** | **memcg 事件** | cgroup.events 通知 | `kernel/cgroup/cgroup.c` |
-| **L3** | **AMS 决策** | 决策树 / updateOomAdj | [03 §4](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) |
-| **L4** | **派发** | dispatchTrimMemory 链 | [04 §4](04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
+| **L3** | **AMS 决策** | 决策树 / updateOomAdj | [03 §4](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) |
+| **L4** | **派发** | dispatchTrimMemory 链 | [04 §4](B04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
 | **L5** | **App 响应** | onTrimMemory 回调 | [08 §2](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md) |
 
 ### 2.2 8 时间点 T0-T8
 
 | 时点 | 事件 | 层 | 时延 | 引用 |
 |------|------|---|------|------|
-| **T0** | Kernel 写 PSI 文件 | L1 | < 1ms | [07 §2](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
-| **T1** | lmkd poll 到 PSI 越界 | L1→L3 | 1-10s | [07 §4.2](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
-| **T2** | memcg memory.high 触发 | L1→L2 | < 1ms | [07 §3](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
-| **T3** | AMS epoll 监听到 cgroup.events | L2→L3 | < 100ms | [07 §4.3](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
-| **T4** | AMS updateOomAdj 完成 | L3 | 50-100ms | [03 §4.2](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) |
-| **T5** | dispatchTrimMemory 写入 | L3→L4 | < 1ms | [04 §4.1](04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
-| **T6** | ProcessRecord → IApplicationThread (Binder) | L4 | 1-5ms | [04 §4.1](04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
-| **T7** | App onTrimMemory 回调 | L4→L5 | 5-10ms | [04 §5](04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
+| **T0** | Kernel 写 PSI 文件 | L1 | < 1ms | [07 §2](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
+| **T1** | lmkd poll 到 PSI 越界 | L1→L3 | 1-10s | [07 §4.2](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
+| **T2** | memcg memory.high 触发 | L1→L2 | < 1ms | [07 §3](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
+| **T3** | AMS epoll 监听到 cgroup.events | L2→L3 | < 100ms | [07 §4.3](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) |
+| **T4** | AMS updateOomAdj 完成 | L3 | 50-100ms | [03 §4.2](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) |
+| **T5** | dispatchTrimMemory 写入 | L3→L4 | < 1ms | [04 §4.1](B04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
+| **T6** | ProcessRecord → IApplicationThread (Binder) | L4 | 1-5ms | [04 §4.1](B04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
+| **T7** | App onTrimMemory 回调 | L4→L5 | 5-10ms | [04 §5](B04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) |
 | **T8** | App 释放完成 | L5 | 0.1-60s | [08 §2](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md) |
 
 ### 2.3 5 层数据流
@@ -246,7 +246,7 @@ MyApp.onTrimMemory: 80                    ← T7 App 收到
 **T0(0ms)**:Kernel PSI 监测到压力
 - 内核 `psi_mem_update()` 周期更新
 - `/proc/pressure/memory` 文件被更新
-- 来源:[07 §2](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) §2
+- 来源:[07 §2](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) §2
 
 **T1(0-10s)**:lmkd poll 到 PSI 越界
 - lmkd 进程每 1-10s poll 一次 `/proc/pressure/memory`
@@ -268,7 +268,7 @@ MyApp.onTrimMemory: 80                    ← T7 App 收到
 
 **T4(50-100ms)**:AMS updateOomAdj
 - 遍历 mLruProcesses(100 进程 ≈ 50-100ms)
-- 决策树走 5 大分支(详见 [03 §3](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md))
+- 决策树走 5 大分支(详见 [03 §3](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md))
 - 写 mSetAdj + 触发 dispatchTrimMemory
 
 **T5(< 1ms)**:dispatchTrimMemory 写入
@@ -294,7 +294,7 @@ MyApp.onTrimMemory: 80                    ← T7 App 收到
 - Handler 清理: < 100ms
 - **但释放的内存要等下次 60s PSS 采样才被账本记录**
 
-**关键观察**:**T8 阶段账本 60s 滞后**——这是 [05 §1.2](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md) 提过的"账本陈旧" 设计。
+**关键观察**:**T8 阶段账本 60s 滞后**——这是 [05 §1.2](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md) 提过的"账本陈旧" 设计。
 
 ---
 
@@ -461,7 +461,7 @@ $ adb shell dumpsys meminfo com.example.video   # 实际抓
 2. memcg 显示 200MB,dumpsys 显示 100MB——**差 100MB**。
 3. **关键发现**:`mLastPssTime=14:00:00` —— dumpsys 用了 10 分钟前的采样。
 
-**根因**:**账本采样 60s 滞后**(参见 [05 §1.2](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md))。视频 App 在 1 分钟内暴涨 700MB,但 60s 采样没轮到,**dumpsys 仍显示 60s 前的 100MB**。
+**根因**:**账本采样 60s 滞后**(参见 [05 §1.2](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md))。视频 App 在 1 分钟内暴涨 700MB,但 60s 采样没轮到,**dumpsys 仍显示 60s 前的 100MB**。
 
 **修复**:
 - 短期:在 App 侧监控 memcg 限额(实时)
@@ -489,14 +489,14 @@ $ adb shell dumpsys meminfo com.example.video   # 实际抓
 
 | 时点 | 引用 | 章节 |
 |------|------|------|
-| T0-T1 Kernel PSI | [07 §2](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) | §2 PSI 4 维数据 |
-| T2-T3 memcg 事件 | [07 §3-4](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) | §3-4 memcg 通知 + AMS 接收 |
-| T4-T5 AMS 决策 | [03 §4](03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) | §4 OomAdjuster 5 步 |
-| T6-T7 派发 | [04 §4-5](04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) | §4 dispatchTrimMemory 源码 + §5 时延 |
+| T0-T1 Kernel PSI | [07 §2](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) | §2 PSI 4 维数据 |
+| T2-T3 memcg 事件 | [07 §3-4](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md) | §3-4 memcg 通知 + AMS 接收 |
+| T4-T5 AMS 决策 | [03 §4](B03-AMS内存决策链：何时调trimMemory何时更新adj何时杀进程.md) | §4 OomAdjuster 5 步 |
+| T6-T7 派发 | [04 §4-5](B04-onTrimMemory派发机制-从ProcessList到Application-Activity调用链.md) | §4 dispatchTrimMemory 源码 + §5 时延 |
 | T8 App 释放 | [08 §2-7](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md) | §2 7×4 矩阵 + §3-6 4 组件 |
-| 7 等级语义 | [02 §2](02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) | §2 4 维分类法 |
-| 账本 60s 滞后 | [05 §1.2 / §5](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md) | §1.2 + §5 采样时延 |
-| 诊断 | [06 §1-7](06-dumpsys-meminfo解读-从输出反推FWK内存账本.md) | §1-7 dumpsys 解读 |
+| 7 等级语义 | [02 §2](B02-ComponentCallbacks2-onTrimMemory-7等级的设计动机.md) | §2 4 维分类法 |
+| 账本 60s 滞后 | [05 §1.2 / §5](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md) | §1.2 + §5 采样时延 |
+| 诊断 | [06 §1-7](B06-dumpsys-meminfo解读-从输出反推FWK内存账本.md) | §1-7 dumpsys 解读 |
 
 ## 附录 B:跨层时延表
 

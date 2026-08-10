@@ -10,10 +10,10 @@
 
 - **系列角色**:**横切专题 - 厂商对比**(全系列第一次也是唯一一次)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[08-场景 1 隐私保护](08-场景1-隐私保护-空白通行证与假数据.md)** ~ **[12-场景 5 折叠屏适配](12-场景5-折叠屏适配-平行视界与TaskFragment.md)**:5 大场景的厂商对比基础
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[08-场景 1 隐私保护](B08-场景1-隐私保护-空白通行证与假数据.md)** ~ **[12-场景 5 折叠屏适配](B12-场景5-折叠屏适配-平行视界与TaskFragment.md)**:5 大场景的厂商对比基础
 - **承接自**:**12-场景 5 折叠屏适配**
-- **衔接去**:**[14-OEM Hook 演进 - 从运行时到编译期](14-OEM_Hook演进-从运行时到编译期.md)**
+- **衔接去**:**[14-OEM Hook 演进 - 从运行时到编译期](B14-OEM_Hook演进-从运行时到编译期.md)**
 - **不重复内容**:
   - 不重复 08-12 各篇已讲的场景内容(本章做横向汇总)
   - 不重复 02-07 各篇已讲的层级原理(本章聚焦厂商差异)
@@ -33,8 +33,8 @@
 
 ## 上下文
 
-- **上一篇**:**[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment](12-场景5-折叠屏适配-平行视界与TaskFragment.md)**
-- **下一篇**:**[14-OEM Hook 演进 - 从运行时到编译期](14-OEM_Hook演进-从运行时到编译期.md)**
+- **上一篇**:**[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment](B12-场景5-折叠屏适配-平行视界与TaskFragment.md)**
+- **下一篇**:**[14-OEM Hook 演进 - 从运行时到编译期](B14-OEM_Hook演进-从运行时到编译期.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -244,7 +244,7 @@ struct hwbinder_transaction {
 
 ### 3.3 小米"无感拦截"的实现细节
 
-详见 [06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md) 第 7 节。本节补充小米的"流畅"特色。
+详见 [06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md) 第 7 节。本节补充小米的"流畅"特色。
 
 ### 3.4 小米 Hook 的典型应用
 
@@ -317,7 +317,7 @@ public class HyperOSFramework {
 
 ### 4.3 OPPO 量子动画的完整实现
 
-详见 [04-Native 层 Hook](04-Native层Hook-Bionic与Skia渲染拦截.md) 第 3 节。
+详见 [04-Native 层 Hook](B04-Native层Hook-Bionic与Skia渲染拦截.md) 第 3 节。
 
 ### 4.4 OPPO Hook 的典型应用
 
@@ -392,7 +392,7 @@ public class ColorOSTombstone {
 
 ### 5.3 vivo 内存融合的完整实现
 
-详见 [04-Native 层 Hook](04-Native层Hook-Bionic与Skia渲染拦截.md) 第 5.1 节。
+详见 [04-Native 层 Hook](B04-Native层Hook-Bionic与Skia渲染拦截.md) 第 5.1 节。
 
 ### 5.4 vivo Hook 的典型应用
 
@@ -458,7 +458,7 @@ register_trace_android_vh_scheduler_tick(vivo_unfair_scheduler_tick, NULL);
 
 ### 6.3 三星 Knox LSM Hook 的实现
 
-详见 [02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md) 第 5.3 节。
+详见 [02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md) 第 5.3 节。
 
 ### 6.4 三星 Hook 的典型应用
 
@@ -777,7 +777,7 @@ public class SamsungDeXManager {
 
 ## 篇尾衔接
 
-下一篇 **[14-OEM Hook 演进 - 从运行时到编译期](14-OEM_Hook演进-从运行时到编译期.md)** 将深入:
+下一篇 **[14-OEM Hook 演进 - 从运行时到编译期](B14-OEM_Hook演进-从运行时到编译期.md)** 将深入:
 
 - Android 收紧的三大压力(Hidden API / SELinux+GKI / 兼容性反噬)
 - 演进方向 1:运行时动态注入 → 编译期源码修改

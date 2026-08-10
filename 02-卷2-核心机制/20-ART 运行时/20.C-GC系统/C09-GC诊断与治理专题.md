@@ -1,7 +1,7 @@
 # 9.1 GC 诊断与治理专题:dumpsys + hprof + LeakCanary + Perfetto + JVMTI(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS,2024-11-17 发布,EOL 2026-12)
-> 本篇角色:诊断治理 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [02-Heap与分配器专题](02-Heap与分配器专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md)
+> 本篇角色:诊断治理 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [02-Heap与分配器专题](C02-Heap与分配器专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md)
 > 合并范围:原 09-GC诊断与治理 10 篇(dumpsys meminfo / procrank smaps / LeakCanary / MAT / Perfetto / JVMTI / 监控指标 / 治理工具 / 2 实战)
 
 ---
@@ -20,16 +20,16 @@
 | 治理工具箱(参数 + 代码 + 监控 + 工具链 + hprof-conv 增强) | ✓ 完整机制 | — |
 | 实战案例 3 个(dumpsys OOM / LeakCanary 泄漏 / APM 搭建) | ✓ 最经典 3 个 | 其余 7 进 [11-实战案例合辑](../11-合辑与补丁/) |
 | **ART 17 硬变化专章**(dumpsys 增强 + io_uring + Perfetto + JVMTI) | ✓ 4 个工具强化综合 | [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md) 专章 |
-| GC 算法机制(CMS/CC/GenCC) | — | [03-CMS-GC专题](03-CMS-GC专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) |
-| Heap 5 Space / 分配器 / Region 角色 | — | [02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六 |
-| 13 种 GcCause / HeapTaskDaemon / 调度 | — | [07-GC调度与触发专题](07-GC调度与触发专题.md) |
-| Reference 4 种 + Finalizer 守护线程 | — | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) |
-| GC × JNI / Zygote / Hook / APEX / SystemServer | — | [08-GC与其他子系统专题](08-GC与其他子系统专题.md) |
+| GC 算法机制(CMS/CC/GenCC) | — | [03-CMS-GC专题](C03-CMS-GC专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| Heap 5 Space / 分配器 / Region 角色 | — | [02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六 |
+| 13 种 GcCause / HeapTaskDaemon / 调度 | — | [07-GC调度与触发专题](C07-GC调度与触发专题.md) |
+| Reference 4 种 + Finalizer 守护线程 | — | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) |
+| GC × JNI / Zygote / Hook / APEX / SystemServer | — | [08-GC与其他子系统专题](C08-GC与其他子系统专题.md) |
 
 **承接自**:
-- [02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六 已讲 Heap 5 Space + Region 角色
-- [04-CC-GC专题](04-CC-GC专题.md) 已讲 CC GC 标记-复制-重定向三阶段
-- [07-GC调度与触发专题](07-GC调度与触发专题.md) 已讲 13 种 GcCause + HeapTaskDaemon 调度
+- [02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六 已讲 Heap 5 Space + Region 角色
+- [04-CC-GC专题](C04-CC-GC专题.md) 已讲 CC GC 标记-复制-重定向三阶段
+- [07-GC调度与触发专题](C07-GC调度与触发专题.md) 已讲 13 种 GcCause + HeapTaskDaemon 调度
 
 本篇进入 **GC 的"诊断治理层"**——把所有 GC 机制(算法 / 堆 / 调度 / Reference / 子系统)落地为可观测、可分析、可告警、可治理的工具链。**dumpsys meminfo 看分类、procrank/smaps 看 VMA、LeakCanary 看泄漏、MAT 看引用链、Perfetto 看时序、JVMTI 看实时**——6 大工具组合覆盖 GC 治理的完整闭环。
 
@@ -41,9 +41,9 @@
 
 <!-- AUTHOR_ONLY:START -->
 # 本篇定位
-- 承接自:[02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六 + [04-CC-GC专题](04-CC-GC专题.md) + [07-GC调度与触发专题](07-GC调度与触发专题.md)
+- 承接自:[02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六 + [04-CC-GC专题](C04-CC-GC专题.md) + [07-GC调度与触发专题](C07-GC调度与触发专题.md)
 - 衔接去:[10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md) / [11-实战案例合辑](../11-合辑与补丁/)
-- 不重复内容:具体 GC 算法机制 → 见 03/04/05 专题;具体分配器 → 见 [02-Heap与分配器专题](02-Heap与分配器专题.md);Reference 体系 → 见 [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md)
+- 不重复内容:具体 GC 算法机制 → 见 03/04/05 专题;具体分配器 → 见 [02-Heap与分配器专题](C02-Heap与分配器专题.md);Reference 体系 → 见 [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md)
 # 校准决策日志(合并单版 · 3 轮)
 | 轮 | 决策 | 理由 | 影响 |
 | 1 结构 | 原 10 篇 → 1 篇合并单版 | 用户指令 ~370KB → ~110KB 裁剪 | 全文 |

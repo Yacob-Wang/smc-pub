@@ -10,7 +10,7 @@
 >
 > **前置阅读**:本系列 01-06 全篇
 >
-> **下一篇**:[08-Socket 诊断工具与治理体系](08-Socket诊断工具与治理体系.md)
+> **下一篇**:[08-Socket 诊断工具与治理体系](A08-Socket诊断工具与治理体系.md)
 
 > 面向 Android 稳定性架构师：把 socket 系列 6 大场景的所有风险统一为一张"风险地图"——按"6 大场景"和"5 大类风险"两个维度交叉，**让你 5 分钟内定位线上问题在 socket 哪个层面、怎么查、怎么防**。
 
@@ -20,14 +20,14 @@
 
 - **本篇系列角色**:Socket 系列第 7 篇「稳定性风险全景」(socket 系列 8 篇规划"第三篇章:诊断实战与治理"的入口;与 01/04/05/06 各篇"零散风险"对应,本篇做**风险收口**)
 - **强依赖**:
-  - [Socket 01-Socket总览](01-Socket总览.md)(6 大场景的"全图",本篇的"6 大场景风险矩阵"建立在此之上)
-  - [Socket 04-Socket缓冲区与数据收发](04-Socket缓冲区与数据收发.md)(§3.5 阻塞/EAGAIN、§4 风险地图——本篇合并其 P0 风险)
-  - [Socket 05-listen_backlog与连接队列](05-listen_backlog与连接队列.md)(§4 风险地图、ListenDrops/ListenOverflows 监控指标)
-  - [Socket 06-Unix_Domain_Socket与Android使用](06-Unix_Domain_Socket与Android使用.md)(§5 UDS 风险地图、abstract 命名冲突)
+  - [Socket 01-Socket总览](A01-Socket总览.md)(6 大场景的"全图",本篇的"6 大场景风险矩阵"建立在此之上)
+  - [Socket 04-Socket缓冲区与数据收发](A04-Socket缓冲区与数据收发.md)(§3.5 阻塞/EAGAIN、§4 风险地图——本篇合并其 P0 风险)
+  - [Socket 05-listen_backlog与连接队列](A05-listen_backlog与连接队列.md)(§4 风险地图、ListenDrops/ListenOverflows 监控指标)
+  - [Socket 06-Unix_Domain_Socket与Android使用](A06-Unix_Domain_Socket与Android使用.md)(§5 UDS 风险地图、abstract 命名冲突)
   - [epoll 01-epoll总览与核心机制](../14-线程与%20Handler%20消息机制/14.A-epoll%20与事件循环/01-epoll总览与核心机制.md)(§6 风险地图、ET/LT 误用)
   - [IO 06-IO 与进程的深度耦合](../16-IO%20与存储/06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md)(D 状态、wait queue 唤醒——socket 阻塞时关联)
 - **承接自**:socket 04/05/06 各篇"风险速查表"分散在 §4-§5;本篇把它们合并为**统一的风险图**——按"6 大场景"和"5 大类"两个维度交叉
-- **衔接去**:本篇末尾会预告下一篇 [08-Socket诊断工具与治理体系](08-Socket诊断工具与治理体系.md) 给出"5 分钟内定位 + 治理"工具集
+- **衔接去**:本篇末尾会预告下一篇 [08-Socket诊断工具与治理体系](A08-Socket诊断工具与治理体系.md) 给出"5 分钟内定位 + 治理"工具集
 - **不重复内容**:风险的具体机制(如 ET/LT 原理、SO_SNDBUF 细节)——由强依赖文章承担;本篇只做**风险收口 + 排查路径决策树**
 
 #### §0 锚点案例的可验证 4 件套:某 App 上线后 FD 飙到 8000,LMKD 杀进程,雪崩
@@ -878,7 +878,7 @@ service vendor_post_ota /system/bin/sh /vendor/bin/post_ota.sh
 | **CI 校验** | 内核参数 | somaxconn/syncookies/abort | 升级必跑 |
 ---
 ## 篇尾衔接
-下一篇 [08-Socket诊断工具与治理体系](08-Socket诊断工具与治理体系.md) 将深入5 分钟内定位 + 治理工具集：
+下一篇 [08-Socket诊断工具与治理体系](A08-Socket诊断工具与治理体系.md) 将深入5 分钟内定位 + 治理工具集：
 - **诊断工具**：/proc/net/* 完整解读、ss/lsof 实战用法、strace + tcpdump 抓包模板、ANR trace 关键栈、dumpsys 各命令速查
 - **治理体系**：从被动排查到主动治理——fdsan 落地、连接池规范、backlog 调优清单、CI 校验脚本、监控告警阈值
 - **完整案例**：2 个综合案例（带 5 大类风险联动排查）

@@ -16,23 +16,23 @@
 # 本篇定位
 - **本篇系列角色**:演进与未来(阶段 6 第 1 篇 · 收尾阶段前 1/2, 把前 13 篇的"机制"+"跨层"+"治理"串成一条 20 年时间线)
 - **强依赖**:必须先读
-  - [第 01 篇:Android 内存分类学——5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) §2.2(5 大子系统一览)+ §2.3(子系统对治理目标的影响)
-  - [第 03 篇:ART 堆与 GC 的设计动机](03-ART堆与GC的设计动机：为什么这样设计.md) §5(GC 演进 Dalvik mark-sweep → ART CMS → CC → GenCC)
-  - [第 07 篇:内存回收子系统——LRU / MGLRU / kswapd 的演进逻辑](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) §2(5.10 之前 LRU)+ §4-§5(MGLRU 设计哲学, Yu Zhao 5.9 commit ccd2a0d4)
+  - [第 01 篇:Android 内存分类学——5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) §2.2(5 大子系统一览)+ §2.3(子系统对治理目标的影响)
+  - [第 03 篇:ART 堆与 GC 的设计动机](A03-ART堆与GC的设计动机：为什么这样设计.md) §5(GC 演进 Dalvik mark-sweep → ART CMS → CC → GenCC)
+  - [第 07 篇:内存回收子系统——LRU / MGLRU / kswapd 的演进逻辑](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) §2(5.10 之前 LRU)+ §4-§5(MGLRU 设计哲学, Yu Zhao 5.9 commit ccd2a0d4)
   - [第 08 篇:cgroup v2 memcg 节点级控制——从 v1 到 v2 的设计动机](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) §3-§5(v1 3 大问题 + v2 设计动机 + Android 14 全面切换)
   - [第 09 篇:杀进程决策子系统——LMKD / MemoryLimiter 的协同](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §3(Kernel OOM 3 大问题)+ §5(MemoryLimiter 事前拦截)+ §7(两者协同)
   - [第 10 篇:Framework 层内存账本——ProcessRecord 5 维 14 字段的设计](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §2(账本演进: procstats → ProcessRecord → trimMemory)
   - [第 13 篇:保护与释放的协同——adj 体系与 4 大释放源](13-保护与释放的协同：adj体系与4大释放源.md) §adj 演进 + §4 大释放源(trimMemory / GC / kswapd / LMKD)协同
 - **承接自**:第 13 篇已覆盖"4 大释放源协同 + adj 演进"——本篇**不重复 adj 体系**(详见 13 篇)、**不重复 MGLRU 设计哲学**(详见 07 篇)、**不重复 memcg 限额本身**(详见 08 篇)、**不重复 LMKD vs MemoryLimiter 决策协同**(详见 09 篇)
-- **衔接去**:下一篇 [第 15 篇:未来方向——基于真实信息的 6 大演进路径](15-未来方向：基于真实信息的6大演进路径.md) 会从"过去 20 年"切到"未来 1-3 年"——基于 AOSP 17 现状 + 公开 API + 硬件演进,看 AOSP 18/19 真实可能的演进方向(本篇**不重复 15 篇**)
+- **衔接去**:下一篇 [第 15 篇:未来方向——基于真实信息的 6 大演进路径](A15-未来方向：基于真实信息的6大演进路径.md) 会从"过去 20 年"切到"未来 1-3 年"——基于 AOSP 17 现状 + 公开 API + 硬件演进,看 AOSP 18/19 真实可能的演进方向(本篇**不重复 15 篇**)
 - **不重复内容**:
-  - 5 大子系统全景 → 详见 [第 01 篇](01-Android内存分类学：5大管理职责与全景.md)
-  - ART 堆内部设计 / GC 算法细节 → 详见 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md)
-  - LRU 4 链表 / MGLRU 5 大状态 / kswapd 时序 → 详见 [第 07 篇](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)
+  - 5 大子系统全景 → 详见 [第 01 篇](A01-Android内存分类学：5大管理职责与全景.md)
+  - ART 堆内部设计 / GC 算法细节 → 详见 [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md)
+  - LRU 4 链表 / MGLRU 5 大状态 / kswapd 时序 → 详见 [第 07 篇](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)
   - cgroup v1/v2 memcg 限额 → 详见 [第 08 篇](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md)
   - LMKD 6 大决策模块 / MemoryLimiter CheckLimit 流程 → 详见 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md)
   - ProcessRecord 5 维 14 字段 / trimMemory 演进 → 详见 [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) + [第 13 篇](13-保护与释放的协同：adj体系与4大释放源.md)
-  - 未来 1-3 年演进方向 → 详见 [第 15 篇](15-未来方向：基于真实信息的6大演进路径.md)
+  - 未来 1-3 年演进方向 → 详见 [第 15 篇](A15-未来方向：基于真实信息的6大演进路径.md)
 - **本篇的核心价值**:本系列前 13 篇讲"机制"和"机制怎么协作",本篇讲"**机制怎么演化的**"——回答 3 个核心问题:
   - 20 年里每个关键阶段(2008 LMK / 2014 ART / 2016 N / 2018 LMKD / 2020 PSI+scudo / 2022 MGLRU / 2024 cgroup v2 全面切换 / 2025 GenCC / 2026 MemoryLimiter)为什么在这个时间点引入这个机制?
   - 演进的"驱动力"是什么?(硬件:DRAM 紧缺 + 多核 + 异构 / 软件:App 复杂度 + 多窗口 / 标准:LPDDR 演进 + UFS / 生态:AI 推理)
@@ -66,7 +66,7 @@
 
 # 上下文
 - **上一篇**:[第 13 篇:保护与释放的协同——adj 体系与 4 大释放源](13-保护与释放的协同：adj体系与4大释放源.md) 已覆盖"adj 体系 + 4 大释放源协同"——把 LMKD / Kernel OOM / GC / kswapd / trimMemory 5 大释放源串成"按需触发 + 分级治理"的网络
-- **下一篇**:[第 15 篇:未来方向——基于真实信息的 6 大演进路径](15-未来方向：基于真实信息的6大演进路径.md) 会从"过去 20 年"切到"未来 1-3 年"——基于 AOSP 17 现状 + 公开 API + 硬件演进, 预判 AOSP 18/19 真实可能的演进方向
+- **下一篇**:[第 15 篇:未来方向——基于真实信息的 6 大演进路径](A15-未来方向：基于真实信息的6大演进路径.md) 会从"过去 20 年"切到"未来 1-3 年"——基于 AOSP 17 现状 + 公开 API + 硬件演进, 预判 AOSP 18/19 真实可能的演进方向
 - **本系列 README**:[README.md](README.md)
 - **本系列设计思路**:6 阶段 × 15 篇(全景 → 分配 → 跟踪+限额 → 跨层协作 → 分配+保护协同 → 演进+未来), 本篇属于阶段 6 第 1 篇——把前 13 篇的"机制"串成"演进史", 留给 15 篇接"未来方向"
 
@@ -138,7 +138,7 @@
 | 本篇 (§) | 主题 | 与系列其他篇的关系 |
 |----------|------|---------------------|
 | §3 20 年时间线 | 时间轴(纵向) | 不重复各篇单独讲的机制, 串成时间线 |
-| §4 5 大机制横向对比 | 5 个机制(横向) | 单独机制详见 [01](01-Android内存分类学：5大管理职责与全景.md) / [07](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) / [08](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) / [09](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) |
+| §4 5 大机制横向对比 | 5 个机制(横向) | 单独机制详见 [01](A01-Android内存分类学：5大管理职责与全景.md) / [07](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) / [08](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) / [09](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) |
 | §5 3 大设计哲学阶段 | 治理哲学(纵向) | 各阶段的具体机制详见 [09](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) / [13](13-保护与释放的协同：adj体系与4大释放源.md) |
 | §6 3 大驱动力 | 演进的因(横向) | 不重复, 全新视角——讲"为什么" |
 | §10 3 个实战案例 | 真实历史转折 | 每个案例对应一个版本的"治理转折" |
@@ -1108,7 +1108,7 @@ Kernel 决策(2008 LMK) → 用户态 daemon 决策(2018 LMKD) → 设备级 + �
 |---|------|---------|---------|------|
 | 1 | `drivers/staging/android/lowmemorykiller.c` | ✅ 已校对 | Linux 2.6.25 - 4.11(已废弃, 4.12 移除) | 历史路径, 沿用 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §2 校准 |
 | 2 | `mm/oom_kill.c` | ✅ 已校对 | android17-6.18 GKI 真实路径 | 当前 Kernel OOM killer 路径, 沿用 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §1.1 校准 |
-| 3 | `mm/vmscan.c` | ✅ 已校对 | android17-6.18 GKI 真实路径 | kswapd + MGLRU 集成, 沿用 [第 07 篇](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) §2 校准 |
+| 3 | `mm/vmscan.c` | ✅ 已校对 | android17-6.18 GKI 真实路径 | kswapd + MGLRU 集成, 沿用 [第 07 篇](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) §2 校准 |
 | 4 | `mm/memcontrol.c` | ✅ 已校对 | android17-6.18 GKI 真实路径(3.8+ 迁移) | cgroup memcg, 沿用 [第 08 篇](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) §3 校准(注意: 不是 `kernel/cgroup/memcontrol-v2.c`, Linux 5.10+ 主线无 -v2 后缀) |
 | 5 | `system/memory/lmkd/lmkd.cpp` | ✅ 已校对 | AOSP 17 main 分支 | LMKD 主进程, 沿用 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §3 校准 |
 | 6 | `system/memory/lmkd/libpsi/psi.cpp` | ✅ 已校对 | AOSP 17 main 分支 | PSI 监控封装, 沿用 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §3 校准 |
@@ -1116,9 +1116,9 @@ Kernel 决策(2008 LMK) → 用户态 daemon 决策(2018 LMKD) → 设备级 + �
 | 8 | `frameworks/base/services/core/java/com/android/server/am/ProcessList.java` | ✅ 已校对 | AOSP 17 main 分支 | adj 优先级定义, 沿用 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §1.1 校准 |
 | 9 | `frameworks/base/services/core/java/com/android/server/am/ProcessRecord.java` | ✅ 已校对 | AOSP 17 main 分支 | 5 维 14 字段内存账本, 沿用 [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §2 校准 |
 | 10 | `frameworks/base/core/java/android/content/ComponentCallbacks2.java` | ✅ 已校对 | AOSP 17 main 分支 | trimMemory 触发接口, 沿用 [第 13 篇](13-保护与释放的协同：adj体系与4大释放源.md) §4 校准 |
-| 11 | `art/runtime/gc/heap.cc` | ✅ 已校对 | AOSP 17 main 分支 | ART 堆 + GenCC 分代 GC, 沿用 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §5 校准 |
-| 12 | `art/dex2oat/dex2oat.cc` | ✅ 已校对 | AOSP 17 main 分支 | AOT 编译, 沿用 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §3 校准 |
-| 13 | `bionic/libc/scudo/scudo_malloc.cpp` | ✅ 已校对 | AOSP 17 main 分支 | scudo 分配器, 沿用 [第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §3 校准(注意: Android 11+ non-svelte 模式) |
+| 11 | `art/runtime/gc/heap.cc` | ✅ 已校对 | AOSP 17 main 分支 | ART 堆 + GenCC 分代 GC, 沿用 [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) §5 校准 |
+| 12 | `art/dex2oat/dex2oat.cc` | ✅ 已校对 | AOSP 17 main 分支 | AOT 编译, 沿用 [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) §3 校准 |
+| 13 | `bionic/libc/scudo/scudo_malloc.cpp` | ✅ 已校对 | AOSP 17 main 分支 | scudo 分配器, 沿用 [第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §3 校准(注意: Android 11+ non-svelte 模式) |
 
 **校准原则**: 沿用本系列已校准的 13 篇路径(01-13), 本篇不重新校准, 直接标 ✅。
 
@@ -1175,7 +1175,7 @@ Kernel 决策(2008 LMK) → 用户态 daemon 决策(2018 LMKD) → 设备级 + �
 
 ## 篇尾衔接
 
-本篇讲完了 20 年演进的"历史", 但演进的"未来"没有讲——下一篇 [第 15 篇:未来方向——基于真实信息的 6 大演进路径](15-未来方向：基于真实信息的6大演进路径.md) 会从"过去 20 年"切到"未来 1-3 年"——基于 AOSP 17 现状 + 公开 API + 硬件演进(LPDDR5X / UFS 5.0 / 大模型 + 折叠屏 + 跨设备协同), 看 AOSP 18/19 真实可能的演进方向:
+本篇讲完了 20 年演进的"历史", 但演进的"未来"没有讲——下一篇 [第 15 篇:未来方向——基于真实信息的 6 大演进路径](A15-未来方向：基于真实信息的6大演进路径.md) 会从"过去 20 年"切到"未来 1-3 年"——基于 AOSP 17 现状 + 公开 API + 硬件演进(LPDDR5X / UFS 5.0 / 大模型 + 折叠屏 + 跨设备协同), 看 AOSP 18/19 真实可能的演进方向:
 
 - MemoryLimiter 扩展(从"设备总 RAM 限额"到"按应用类型限额")
 - MTE(Memory Tagging Extension)普及(ARM 8.9+ 硬件支持)
@@ -1192,7 +1192,7 @@ Kernel 决策(2008 LMK) → 用户态 daemon 决策(2018 LMKD) → 设备级 + �
 
 | 破例项 | 破例内容 | 破例理由 | 影响范围 | 是否传染 |
 |--------|---------|---------|---------|---------|
-| 图表密度 | 4-6 张核心图(规则要求 4-6 张), 含 3 张 ASCII 时间线/对比图 + 1 张金字塔 + 1 张驱动力图 | 演进型 + 横向对比, 趋势可视化必须, 沿用 [第 01 篇](01-Android内存分类学：5大管理职责与全景.md) §9 校准 | 仅本篇 | 否 |
+| 图表密度 | 4-6 张核心图(规则要求 4-6 张), 含 3 张 ASCII 时间线/对比图 + 1 张金字塔 + 1 张驱动力图 | 演进型 + 横向对比, 趋势可视化必须, 沿用 [第 01 篇](A01-Android内存分类学：5大管理职责与全景.md) §9 校准 | 仅本篇 | 否 |
 | 实战案例 | 3 个真实历史案例(规则要求 1-2 个真实案例) | 演进型文章, 3 个真实历史转折点(2018 / 2022 / 2026) 是 20 年演进的"分水岭", 不可少 | 仅本篇 | 否 |
 | 章节顺序 | 3 大贯穿性问题(§2) + 4 大重点章节(§3-§6)单独成节 | 演进型文章, "问题"和"驱动力"是核心, 比"机制"更优先 | 仅本篇 | 否 |
 | 跨篇引用 | 13 篇全部引用(本系列 + 其他系列) | 演进型文章, 必须横向对照 13 篇已发布内容, 避免重复 | 仅本篇 | 否 |

@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · WiFi 连接问题
 >
-> **强依赖**：[01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) · [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) · [03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md)
+> **强依赖**：[01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) · [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) · [03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 WiFi 协议栈（wpa_supplicant → WiFi HAL → 芯片）从"按 SSID 扫描"到"分配 IP"的完整连接流程讲清楚——oncall 5 秒定位"WiFi 连不上 / 慢 / 断"
-- **不是**：不复述 [01 §1.4 WiFi 路径](01-网络栈总览：从app-socket到网卡的全链路.md)（本文是 WiFi 协议栈深入）；不复述 [04 CS 选路](04-ConnectivityService：网络选路-评分-切换.md)（本文偏底层 wpa_supplicant）
-- **承接自**：[03 §3 DHCP 4 步](03-DNS-DHCP：从解析到连接的5秒流程.md) → 本文讲"DHCP 之前的 WiFi 连接"
-- **衔接去**：[05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) / [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) / [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
+- **不是**：不复述 [01 §1.4 WiFi 路径](B1-网络栈总览：从app-socket到网卡的全链路.md)（本文是 WiFi 协议栈深入）；不复述 [04 CS 选路](B04-ConnectivityService：网络选路-评分-切换.md)（本文偏底层 wpa_supplicant）
+- **承接自**：[03 §3 DHCP 4 步](B03-DNS-DHCP：从解析到连接的5秒流程.md) → 本文讲"DHCP 之前的 WiFi 连接"
+- **衔接去**：[05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) / [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) / [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
 
 ## 校准决策日志
 
@@ -525,12 +525,12 @@ $ adb shell settings put global wifi_frequency_band 5
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
-| [03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) | 上篇 |
-| [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) | 上篇 |
-| [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) | 续篇 |
-| [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
-| [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
+| [01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
+| [03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) | 上篇 |
+| [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) | 上篇 |
+| [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) | 续篇 |
+| [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
+| [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
 
 ---
 
@@ -551,9 +551,9 @@ $ adb shell settings put global wifi_frequency_band 5
 WiFi 协议栈在网络栈里属于**"链路层"**——物理层 / MAC 层 / 加密 / 漫游。
 
 下一步推荐读：
-- [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) — Mobile 协议栈
-- [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
-- [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) — 选路回看
+- [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) — Mobile 协议栈
+- [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
+- [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) — 选路回看
 
 ---
 

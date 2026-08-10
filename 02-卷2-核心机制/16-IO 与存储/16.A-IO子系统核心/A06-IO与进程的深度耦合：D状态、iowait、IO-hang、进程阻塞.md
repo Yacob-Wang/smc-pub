@@ -6,7 +6,7 @@
 >
 > **目标读者**:Android 稳定性框架架构师(已熟悉 Process / MM / FS 基础)
 >
-> **强依赖**:[01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §8(IO 与进程的耦合入口) + [Process 20-D 状态详解](../Process/20-D状态详解.md)(D 状态的通用机制) + [Process 03-进程生命周期](../Process/03-进程生命周期总览.md)(进程状态机)
+> **强依赖**:[01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §8(IO 与进程的耦合入口) + [Process 20-D 状态详解](../Process/20-D状态详解.md)(D 状态的通用机制) + [Process 03-进程生命周期](../Process/03-进程生命周期总览.md)(进程状态机)
 >
 > **写作规范**:v5 单版指南(5 段作者前言 + 顶部 7-11 行元信息 + 案例 5 件套)
 
@@ -17,7 +17,7 @@
 
 - **本篇系列角色**：横切专题第 2 篇（IO ↔ Process 桥接，系列价值高地之一）
 - **强依赖**：
-  - [01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §8（IO 与进程的耦合入口）
+  - [01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §8（IO 与进程的耦合入口）
   - [Process 20-D 状态详解](../Process/20-D状态详解.md)（D 状态的通用机制）
   - [Process 03-进程生命周期](../Process/03-进程生命周期总览.md)（进程状态机）
 - **承接自**：
@@ -49,7 +49,7 @@
 
 ## 上下文
 
-- **上一篇**:[05-IO 与内存的深度耦合](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) — IO ↔ MM
+- **上一篇**:[05-IO 与内存的深度耦合](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) — IO ↔ MM
 - **下一篇**:[07-程序加载与链接的 IO 路径](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) — Process + MM + IO 三系统联动
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
@@ -523,8 +523,8 @@ void wake_up_page_bit(struct page *page, int bit_nr) {
 
 1. **`io_schedule`** ← 内核侧的关键标志（IO 阻塞）
 2. **`wait_on_page_bit_common`** ← Page Cache 等待
-3. **`balance_dirty_pages`** ← 写卡顿（参 [05-IO 与内存](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) §6.2）
-4. **`throtl_schedule`** ← cgroup IO 限流（参 [04-IO 优先级](04-IO优先级与cgroup-IO控制器.md)）
+3. **`balance_dirty_pages`** ← 写卡顿（参 [05-IO 与内存](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) §6.2）
+4. **`throtl_schedule`** ← cgroup IO 限流（参 [04-IO 优先级](A04-IO优先级与cgroup-IO控制器.md)）
 5. **`__blk_mq_requeue_request`** ← IO 调度器重新排队
 
 ### 5.3 mutex_lock 等待 vs IO 等待
@@ -747,7 +747,7 @@ fcntl(fd, F_SETFL, O_ASYNC);  // 启用异步通知
 [<0>] vfs_write+0xa4/0x190
 ```
 
-**根因**：写卡顿（参 [05-IO 与内存](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) §6）。
+**根因**：写卡顿（参 [05-IO 与内存](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) §6）。
 
 ### 8.4 cgroup 限流卡顿（罕见但严重）
 
@@ -764,7 +764,7 @@ fcntl(fd, F_SETFL, O_ASYNC);  // 启用异步通知
 [<0>] kthread+0x104/0x130
 ```
 
-**根因**：cgroup blk-throttle 限速，进程在 throttle 队列等待（详见 [04-IO 优先级](04-IO优先级与cgroup-IO控制器.md)）。
+**根因**：cgroup blk-throttle 限速，进程在 throttle 队列等待（详见 [04-IO 优先级](A04-IO优先级与cgroup-IO控制器.md)）。
 
 ---
 
@@ -1184,4 +1184,4 @@ public void handleMessage(Message msg) {
 
 本篇从 **Process 视角** 揭示 IO 阻塞的真相:D 状态、IO hang、cgroup 限流、epoll 与 IO 的协作——这些都是稳定性架构师日常排查 ANR 的核心武器。
 
-到此,**IO 与 MM 桥接([05](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md))+ IO 与 Process 桥接(本篇)** 构成了"内存-IO-进程"三角的完整图景。下一篇 [07-程序加载与链接的 IO 路径](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) 将从 **Process + MM + IO 三系统联动**看程序加载——execve 触发进程创建（Process）+ VMA 分配（MM）+ 磁盘读（IO），是 IO 系列中"三系统协同"的集大成者。
+到此,**IO 与 MM 桥接([05](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md))+ IO 与 Process 桥接(本篇)** 构成了"内存-IO-进程"三角的完整图景。下一篇 [07-程序加载与链接的 IO 路径](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) 将从 **Process + MM + IO 三系统联动**看程序加载——execve 触发进程创建（Process）+ VMA 分配（MM）+ 磁盘读（IO），是 IO 系列中"三系统协同"的集大成者。

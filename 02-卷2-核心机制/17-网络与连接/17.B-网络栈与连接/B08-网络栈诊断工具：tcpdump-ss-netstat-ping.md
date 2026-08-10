@@ -11,7 +11,7 @@
 
 - **目的**：把网络栈 8 大诊断工具（ping / traceroute / ss / netstat / tcpdump / ndc / ip / iptables）讲清楚——oncall 5 分钟工具箱
 - **不是**：不复述 [01]-[07] 任一篇；不复述 [06-Foundation/Tools/Tracing/20-Trace抓取方法全面指南](../../03-卷3-调查工具/35-断点与%20Native%20调试/20-Trace抓取方法全面指南：ftrace-atrace-systrace-perfetto.md)（trace 类工具）
-- **承接自**：[07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) → 本文给 8 大工具实战
+- **承接自**：[07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) → 本文给 8 大工具实战
 - **衔接去**：[01]-[07] 任一篇
 
 ## 校准决策日志
@@ -564,13 +564,13 @@ $ adb shell tcpdump -i any -nn -c 100 'tcp port 443'
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) | 起点 |
-| [02 TCP/IP 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | TCP 深入 |
-| [03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) | DNS/DHCP 深入 |
-| [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) | 选路 |
-| [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) | 策略 |
-| [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | WiFi 协议 |
-| [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) | Mobile 协议 |
+| [01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) | 起点 |
+| [02 TCP/IP 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | TCP 深入 |
+| [03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) | DNS/DHCP 深入 |
+| [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) | 选路 |
+| [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) | 策略 |
+| [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | WiFi 协议 |
+| [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) | Mobile 协议 |
 
 ### 10.2 8 篇引用矩阵（收官）
 

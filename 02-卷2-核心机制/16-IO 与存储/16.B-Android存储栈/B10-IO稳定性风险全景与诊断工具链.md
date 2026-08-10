@@ -48,7 +48,7 @@
 
 ## 上下文
 
-- **上一篇**:[09-存储设备与 IO 性能](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) — 硬件层
+- **上一篇**:[09-存储设备与 IO 性能](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) — 硬件层
 - **下一篇**:[11-eBPF 在 IO 性能分析中的实战](11-eBPF在IO性能分析中的实战：从bpftrace到Android落地.md) — 工具升级
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
@@ -233,13 +233,13 @@
 | 风险类型 | 典型现象 | 日志关键字 | 排查工具入口 | 治理方向 | 本系列对应文章 |
 |---------|---------|----------|------------|---------|--------------|
 | **IO hang（30-50%）** | 卡死、ANR | `task blocked for more than N seconds` / `hung_task` | sysrq-w / ANR trace | `hung_task_timeout_secs = 30` | [06](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
-| **IO 延迟抖动（50%+）** | 应用响应慢、帧率下降 | `await > 10ms` / `iostat` | Perfetto IO events / blktrace | 优化 IO 模式 / 调调度器 | [02](02-IO调度器与多队列架构.md) / [09](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) |
+| **IO 延迟抖动（50%+）** | 应用响应慢、帧率下降 | `await > 10ms` / `iostat` | Perfetto IO events / blktrace | 优化 IO 模式 / 调调度器 | [02](02-IO调度器与多队列架构.md) / [09](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) |
 | **IO 资源耗尽（10-20%）** | ENOSPC、fd 满 | `ENOSPC` / `fd table overflow` | `df -h` / `lsof` / `/proc/sys/fs/file-nr` | 清理 / 调内核限制 | [03](03-Block层核心机制：bio-request-plug-merge-throttle.md) |
 | **IO 优先级反转（20-30%）** | 前台被后台拖累 | `io.max throttled` / `blk-throttle` | cgroup stat / blk-throttle debug | 调 cgroup weight | [04](04-IO优先级与cgroup-IO控制器.md) |
-| **跨子系统：冷启动慢** | App 启动 2s+ | Zygote fork 后 dirty pages | Perfetto fork+load / dirty trace | 减少 .so / 启用 AOT | [07](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) |
+| **跨子系统：冷启动慢** | App 启动 2s+ | Zygote fork 后 dirty pages | Perfetto fork+load / dirty trace | 减少 .so / 启用 AOT | [07](B07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) |
 | **跨子系统：内存 → IO** | 系统卡顿 | `nr_dirty` 接近上限 / PSI | `/proc/vmstat` / PSI | 调 dirty_ratio / zRAM | [05](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) |
-| **跨子系统：FUSE 卡死** | sdcard ANR | `fuse_simple_request` stack | debuggerd / FUSE trace | 重启 sdcard daemon | [08](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) |
-| **跨子系统：设备 thermal** | 长时间使用后慢 | `ufs throttle_state = 1` | debugfs / thermal-zone | 散热 / 应用优化 | [09](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) |
+| **跨子系统：FUSE 卡死** | sdcard ANR | `fuse_simple_request` stack | debuggerd / FUSE trace | 重启 sdcard daemon | [08](B08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) |
+| **跨子系统：设备 thermal** | 长时间使用后慢 | `ufs throttle_state = 1` | debugfs / thermal-zone | 散热 / 应用优化 | [09](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) |
 
 ---
 
@@ -454,18 +454,18 @@ svctm：服务时间（已废弃，不准）
 | [05 IO↔MM §14](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) | 案例 2：swap 风暴 | zRAM 满 |
 | [06 IO↔Process §11](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) | 案例 1：Input ANR 在 binder | system_server IO 阻塞 |
 | [06 IO↔Process §12](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) | 案例 2：epoll 后同步 IO | 主线程假死 |
-| [07 程序加载 IO §13](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) | 案例 1：.so 数量翻倍 | 冷启动 2.5s |
-| [07 程序加载 IO §14](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) | 案例 2：COW dirty 风暴 | 冷启动后偶发卡顿 |
+| [07 程序加载 IO §13](B07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) | 案例 1：.so 数量翻倍 | 冷启动 2.5s |
+| [07 程序加载 IO §14](B07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) | 案例 2：COW dirty 风暴 | 冷启动后偶发卡顿 |
 | [02 调度器 §11](02-IO调度器与多队列架构.md) | 案例：bfq 游戏 loading 慢 | 调度器参数配错 |
 | [02 调度器 §12](02-IO调度器与多队列架构.md) | 案例：cfq UE | 旧调度器残留 |
 | [03 Block 层 §13](03-Block层核心机制：bio-request-plug-merge-throttle.md) | 案例 1：plug 卡死 | write+read 不 flush |
 | [03 Block 层 §14](03-Block层核心机制：bio-request-plug-merge-throttle.md) | 案例 2：blk-throttle 误配 | 前台 100KB/s |
 | [04 IO 优先级 §11](04-IO优先级与cgroup-IO控制器.md) | 案例 1：cgroup 权重拖累 | 朋友圈加载慢 |
 | [04 IO 优先级 §12](04-IO优先级与cgroup-IO控制器.md) | 案例 2：ioprio 反转 | system_server IO 阻塞 |
-| [08 Android 存储栈 §11](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) | 案例 1：FUSE daemon 卡死 | 所有 sdcard ANR |
-| [08 Android 存储栈 §12](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) | 案例 2：scoped storage 慢 | 相册加载 +50% |
-| [09 存储设备 §11](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) | 案例 1：UFS 高温降频 | 冷启动慢 5x |
-| [09 存储设备 §12](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) | 案例 2：设备老化 | 2 年后慢 4x |
+| [08 Android 存储栈 §11](B08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) | 案例 1：FUSE daemon 卡死 | 所有 sdcard ANR |
+| [08 Android 存储栈 §12](B08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) | 案例 2：scoped storage 慢 | 相册加载 +50% |
+| [09 存储设备 §11](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) | 案例 1：UFS 高温降频 | 冷启动慢 5x |
+| [09 存储设备 §12](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) | 案例 2：设备老化 | 2 年后慢 4x |
 
 ---
 
@@ -983,14 +983,14 @@ IO 类故障
 
 | 工具 | 命令 | 用途 | 本系列引用 |
 |------|------|------|----------|
-| **iostat** | `iostat -xz 1` | 系统级 IO 概览 | [01 §11](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) / [10 §4](10-IO稳定性风险全景与诊断工具链.md) |
-| **iotop** | `iotop -o` | 进程级 IO 排序 | [10 §9.2](10-IO稳定性风险全景与诊断工具链.md) |
-| **fio** | `fio --rw=randread --bs=4k --runtime=10 --percentile_list=99` | IO 性能基准 + 尾延迟 | [09 §11](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) / [10 §9.3](10-IO稳定性风险全景与诊断工具链.md) |
-| **blktrace + btt** | `blktrace -d /dev/sda -w 30 \| blkparse -i - -d - \| btt -i -` | 块层 IO 追踪 | [10 §9.4](10-IO稳定性风险全景与诊断工具链.md) |
-| **Perfetto** | `perfetto -o out.pftrace -c config.pbtx` | 端到端 IO 追踪 | [07 §13](07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) / [10 §10](10-IO稳定性风险全景与诊断工具链.md) |
+| **iostat** | `iostat -xz 1` | 系统级 IO 概览 | [01 §11](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) / [10 §4](B10-IO稳定性风险全景与诊断工具链.md) |
+| **iotop** | `iotop -o` | 进程级 IO 排序 | [10 §9.2](B10-IO稳定性风险全景与诊断工具链.md) |
+| **fio** | `fio --rw=randread --bs=4k --runtime=10 --percentile_list=99` | IO 性能基准 + 尾延迟 | [09 §11](B09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md) / [10 §9.3](B10-IO稳定性风险全景与诊断工具链.md) |
+| **blktrace + btt** | `blktrace -d /dev/sda -w 30 \| blkparse -i - -d - \| btt -i -` | 块层 IO 追踪 | [10 §9.4](B10-IO稳定性风险全景与诊断工具链.md) |
+| **Perfetto** | `perfetto -o out.pftrace -c config.pbtx` | 端到端 IO 追踪 | [07 §13](B07-程序加载与链接的IO路径：从execve到AOT文件mmap.md) / [10 §10](B10-IO稳定性风险全景与诊断工具链.md) |
 | **sysrq-w** | `echo w > /proc/sysrq-trigger` | 全栈 dump | [06 §6.3](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
-| **debuggerd** | `debuggerd -b <pid>` | 进程栈帧 | [08 §11](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) |
-| **cat /proc/pressure/io** | `cat /proc/pressure/io` | IO PSI 监控 | [10 §8.3](10-IO稳定性风险全景与诊断工具链.md) |
+| **debuggerd** | `debuggerd -b <pid>` | 进程栈帧 | [08 §11](B08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) |
+| **cat /proc/pressure/io** | `cat /proc/pressure/io` | IO PSI 监控 | [10 §8.3](B10-IO稳定性风险全景与诊断工具链.md) |
 | **cat /proc/<pid>/io** | `cat /proc/<pid>/io` | 进程 IO 统计 | [06 §4.3](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
 | **cat /proc/<pid>/stack** | `cat /proc/<pid>/stack` | 进程内核栈帧 | [06 §5.2](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) |
 | **cat /sys/fs/cgroup/*/io.stat** | `cat /sys/fs/cgroup/foreground/io.stat` | cgroup IO 流量 | [04 §11](04-IO优先级与cgroup-IO控制器.md) |
@@ -1006,7 +1006,7 @@ IO 类故障
 | `/proc/pressure/io` | kernel/sched/psi.c | Linux 5.10+（4.20+）| IO PSI |
 | `/sys/class/scsi_host/host*/state` | drivers/scsi/ | Linux 5.10+ | SCSI / UFS 状态 |
 
-（工具命令不涉及具体源码路径；ftrace / Perfetto 事件源在 [10 §10](10-IO稳定性风险全景与诊断工具链.md)）
+（工具命令不涉及具体源码路径；ftrace / Perfetto 事件源在 [10 §10](B10-IO稳定性风险全景与诊断工具链.md)）
 
 ---
 

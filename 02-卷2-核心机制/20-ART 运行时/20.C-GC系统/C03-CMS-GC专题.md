@@ -1,7 +1,7 @@
 # 3.1 CMS-GC 专题:并发标记-清除的艺术(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS)
-> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [02-Heap与分配器专题](02-Heap与分配器专题.md)
+> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [02-Heap与分配器专题](C02-Heap与分配器专题.md)
 > 合并范围:原 03-CMS-GC 7 篇(选型动机 / 4 阶段 / 写屏障 / Sweep / STW / 碎片化 / OOM 模式)
 
 ---
@@ -18,14 +18,14 @@
 | 内存碎片化(3 大根源 + Glide 案例) | ✓ 不压缩 + RosAlloc + LOS | — |
 | CMS 时代 OOM 5 模式 | ✓ 真实/LOS/Allocation/GC 失败/混合 | — |
 | 实战案例(2-3 个) | ✓ 反射漏标 / LOS OOM / Remark 飙 200ms | — |
-| **ART 17 硬变化** | ✓ CMS 已完全移除 / Initial 5→1-2ms / Remark 50→20-30ms / 总 STW 55→24ms | [10-ART17分代GC强化专章](10-ART17分代GC强化专章.md) 专章 |
-| CC GC / GenCC 算法集成 | — | [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) |
-| 读屏障(自愈指针 + Baker + rbcc) | — | [01-基础理论专题](01-基础理论专题.md) / [04-CC-GC专题](04-CC-GC专题.md) |
-| 诊断工具链(dumpsys / hprof / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](09-GC诊断与治理专题.md) |
+| **ART 17 硬变化** | ✓ CMS 已完全移除 / Initial 5→1-2ms / Remark 50→20-30ms / 总 STW 55→24ms | [10-ART17分代GC强化专章](C10-ART17分代GC强化专章.md) 专章 |
+| CC GC / GenCC 算法集成 | — | [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| 读屏障(自愈指针 + Baker + rbcc) | — | [01-基础理论专题](C01-基础理论专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) |
+| 诊断工具链(dumpsys / hprof / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) |
 
-**承接自**:[01-基础理论专题](01-基础理论专题.md) 已讲 GC Root 12 种 + 三色不变式 + 漏标两个条件;[02-Heap与分配器专题](02-Heap与分配器专题.md) 已讲 5 Space + RosAlloc/Region/Concurrent 分配器;本篇进入 **CMS 算法的完整机制**——4 阶段、屏障、STW、碎片化、OOM 模式。
+**承接自**:[01-基础理论专题](C01-基础理论专题.md) 已讲 GC Root 12 种 + 三色不变式 + 漏标两个条件;[02-Heap与分配器专题](C02-Heap与分配器专题.md) 已讲 5 Space + RosAlloc/Region/Concurrent 分配器;本篇进入 **CMS 算法的完整机制**——4 阶段、屏障、STW、碎片化、OOM 模式。
 
-**衔接去**:[04-CC-GC专题](04-CC-GC专题.md) 深入 CC GC(读屏障 + 并发复制);[05-Generational-CC专题](05-Generational-CC专题.md) 深入 GenCC(分代 + Post-Write Barrier + Card Table)。
+**衔接去**:[04-CC-GC专题](C04-CC-GC专题.md) 深入 CC GC(读屏障 + 并发复制);[05-Generational-CC专题](C05-Generational-CC专题.md) 深入 GenCC(分代 + Post-Write Barrier + Card Table)。
 
 ---
 
@@ -33,7 +33,7 @@
 # 本篇定位
 - 承接自:01/02 已覆盖 GC Root + 三色 + 屏障 + 分配器,本篇进入 CMS 算法完整机制
 - 衔接去:04-CC-GC 专章 / 05-Generational-CC 专章讲解 CC/GenCC 算法与读屏障
-- 不重复内容:具体读屏障自愈指针、Baker、rbcc 实现 → 见 [04-CC-GC专题](04-CC-GC专题.md);具体分配器(RosAlloc/Region/Concurrent) → 见 [02-Heap与分配器专题](02-Heap与分配器专题.md)
+- 不重复内容:具体读屏障自愈指针、Baker、rbcc 实现 → 见 [04-CC-GC专题](C04-CC-GC专题.md);具体分配器(RosAlloc/Region/Concurrent) → 见 [02-Heap与分配器专题](C02-Heap与分配器专题.md)
 # 校准决策日志(合并单版 · 3 轮)
 | 轮 | 决策 | 理由 | 影响 |
 | 1 结构 | 原 7 篇 → 1 篇合并单版 | 用户指令 73→11 裁剪 | 全文 |
@@ -532,7 +532,7 @@ public void update(MyClass obj, Object newRef) {
 
 ### 3.7 ART 17 写屏障强化(已下放到 GenCC)
 
-CMS 时代的写屏障已演化为 GenCC 的 Post-Write Barrier(详见 [05-Generational-CC专题](05-Generational-CC专题.md)):
+CMS 时代的写屏障已演化为 GenCC 的 Post-Write Barrier(详见 [05-Generational-CC专题](C05-Generational-CC专题.md)):
 
 | CMS 时代 | GenCC(AOSP 17) |
 |:---|:---|
@@ -972,7 +972,7 @@ Allocation Space 状态:
 
 ### 6.3 RosAlloc 分桶导致的碎片化
 
-**size class 的不可调和**(详见 [02-Heap与分配器专题](02-Heap与分配器专题.md)):
+**size class 的不可调和**(详见 [02-Heap与分配器专题](C02-Heap与分配器专题.md)):
 
 ```cpp
 // RosAlloc 的 size class 列表(36 个)
@@ -1093,7 +1093,7 @@ public class LRUBitmapCache {
 
 ### 6.5 ART 17 碎片化治理(LOS 压缩)
 
-AOSP 17 引入 **LOS 压缩**(详见 [10-ART17分代GC强化专章](10-ART17分代GC强化专章.md)):
+AOSP 17 引入 **LOS 压缩**(详见 [10-ART17分代GC强化专章](C10-ART17分代GC强化专章.md)):
 
 | 维度 | CMS 时代 | ART 17 GenCC |
 |:---|:---|:---|
@@ -1299,7 +1299,7 @@ CMS 时代 3 个关键 Heap 参数:
 
 ---
 
-## 八、实战案例(2-3 个最经典,其余 4 个进 [11-实战案例合辑](11-实战案例合辑.md))
+## 八、实战案例(2-3 个最经典,其余 4 个进 [11-实战案例合辑](C11-实战案例合辑.md))
 
 ### 案例 1:反射赋值绕过写屏障导致漏标(经典漏标)
 
@@ -1755,4 +1755,4 @@ Linux 6.18(`android17-6.18`)的 sheaves 内存分配器对 ART Native 堆影响:
 
 ---
 
-> **下一篇**:[04-CC-GC专题](04-CC-GC专题.md) 深入 CC GC 的读屏障机制 + Concurrent Copying 实现 + AOSP 17 强化。
+> **下一篇**:[04-CC-GC专题](C04-CC-GC专题.md) 深入 CC GC 的读屏障机制 + Concurrent Copying 实现 + AOSP 17 强化。

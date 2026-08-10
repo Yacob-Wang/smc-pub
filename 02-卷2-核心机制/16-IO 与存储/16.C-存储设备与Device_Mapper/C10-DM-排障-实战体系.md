@@ -621,8 +621,8 @@ cat /sys/kernel/debug/tracing/trace_pipe
 
 ---
 
-> **本文档**：[第 10 篇 · 排障 — ftrace/日志/命令组合拳](10-DM-排障-实战体系.md)
-> **所属系列**：[Device Mapper 深度解析系列 · v2](README-DM系列.md)
+> **本文档**：[第 10 篇 · 排障 — ftrace/日志/命令组合拳](C10-DM-排障-实战体系.md)
+> **所属系列**：[Device Mapper 深度解析系列 · v2](00-系列导读.md)
 > **基线**：AOSP 17 + android17-6.18
 > **系列收官**
 

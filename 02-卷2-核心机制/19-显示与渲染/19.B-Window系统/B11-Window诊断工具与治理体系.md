@@ -1050,7 +1050,7 @@ public class TTIDTracker {
 │    1. 优化 Activity 启动速度（减少 TTID）                     │
 │    2. 减少 mGlobalLock 竞争（减少窗口数量和动画复杂度）       │
 │    3. 避免在 Activity 切换时执行耗时操作                      │
-│    4. 参考 [07-WMS 与 Input 焦点管理](07-WMS与Input焦点管理.md) │
+│    4. 参考 [07-WMS 与 Input 焦点管理](B07-WMS与Input焦点管理.md) │
 │       中的焦点异常四种场景逐一排查                             │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -1138,7 +1138,7 @@ public class TTIDTracker {
 │    2. 优化 performSurfacePlacement（减少循环次数）            │
 │    3. 减少转场动画复杂度                                      │
 │    4. 避免在持有 mGlobalLock 时做耗时操作（如 Binder 回调）   │
-│    5. 参考 [10-WMS 锁竞争与 Watchdog](10-WMS锁竞争与Watchdog.md) │
+│    5. 参考 [10-WMS 锁竞争与 Watchdog](B10-WMS锁竞争与Watchdog.md) │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -1146,13 +1146,13 @@ public class TTIDTracker {
 
 | # | 监控项 | 采集层 | 关键指标 | Warning 阈值 | Critical 阈值 | 对应系列文章 |
 |---|--------|--------|---------|-------------|--------------|-------------|
-| 1 | Window 泄漏 | App/WMS | 窗口数量/增长率 | 单 Activity > 5 | 进程 > 30 | [02-创建与添加](02-Window的创建与添加.md) |
-| 2 | 黑屏率 | App/SF | Surface 无效时长 | > 500ms | > 2s | [05-Surface 管理](05-Surface管理与SurfaceFlinger交互.md) |
+| 1 | Window 泄漏 | App/WMS | 窗口数量/增长率 | 单 Activity > 5 | 进程 > 30 | [02-创建与添加](B02-Window的创建与添加.md) |
+| 2 | 黑屏率 | App/SF | Surface 无效时长 | > 500ms | > 2s | [05-Surface 管理](B05-Surface管理与SurfaceFlinger交互.md) |
 | 3 | TTID/TTFD | App/System | 启动耗时 | P95 > 2s | P95 > 5s | [08-显示性能](08-窗口显示性能TTID与TTFD.md) |
-| 4 | 无焦点 ANR | System | ANR 比例 | > 30% 占比 | 日均 > 50 | [07-焦点管理](07-WMS与Input焦点管理.md) |
-| 5 | 窗口创建耗时 | WMS | add/relayout 耗时 | P95 > 20ms | P95 > 50ms | [02-创建与添加](02-Window的创建与添加.md) |
-| 6 | Surface 内存 | SF | Graphics 内存/Layer 数 | > 500MB / > 100 | > 800MB / > 200 | [05-Surface 管理](05-Surface管理与SurfaceFlinger交互.md) |
-| 7 | WMS 锁等待 | WMS | 锁等待/持有时间 | P99 > 200ms | > 500ms / Watchdog | [10-锁竞争](10-WMS锁竞争与Watchdog.md) |
+| 4 | 无焦点 ANR | System | ANR 比例 | > 30% 占比 | 日均 > 50 | [07-焦点管理](B07-WMS与Input焦点管理.md) |
+| 5 | 窗口创建耗时 | WMS | add/relayout 耗时 | P95 > 20ms | P95 > 50ms | [02-创建与添加](B02-Window的创建与添加.md) |
+| 6 | Surface 内存 | SF | Graphics 内存/Layer 数 | > 500MB / > 100 | > 800MB / > 200 | [05-Surface 管理](B05-Surface管理与SurfaceFlinger交互.md) |
+| 7 | WMS 锁等待 | WMS | 锁等待/持有时间 | P99 > 200ms | > 500ms / Watchdog | [10-锁竞争](B10-WMS锁竞争与Watchdog.md) |
 
 ---
 
@@ -1423,4 +1423,4 @@ adb pull /data/misc/wmtrace/wm_trace.winscope
 
 ---
 
-本篇是 Window 系列的最后一篇。完整系列请参阅 [README-Window 系列](README-Window系列.md)。
+本篇是 Window 系列的最后一篇。完整系列请参阅 [README-Window 系列](00-系列导读.md)。

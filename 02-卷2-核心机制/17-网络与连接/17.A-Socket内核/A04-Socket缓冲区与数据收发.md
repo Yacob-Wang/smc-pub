@@ -8,9 +8,9 @@
 >
 > **目标读者**:Android 稳定性框架架构师
 >
-> **前置阅读**:[01-Socket 总览](01-Socket总览.md) / [02-Socket 内核 API](02-Socket内核API与数据结构.md) / [03-Socket 生命周期](03-Socket连接生命周期.md)
+> **前置阅读**:[01-Socket 总览](A01-Socket总览.md) / [02-Socket 内核 API](A02-Socket内核API与数据结构.md) / [03-Socket 生命周期](A03-Socket连接生命周期.md)
 >
-> **下一篇**:[05-listen backlog 与连接队列](05-listen_backlog与连接队列.md)
+> **下一篇**:[05-listen backlog 与连接队列](A05-listen_backlog与连接队列.md)
 
 ---
 
@@ -18,12 +18,12 @@
 
 - **本篇系列角色**:Socket 系列第 4 篇「缓冲区与数据收发」(承接 01 总览、02 API/数据结构、03 生命周期;为 05 backlog、07 风险全景做铺垫)
 - **强依赖**:
-  - [Socket 01-Socket总览](01-Socket总览.md)(已讲 socket 是什么、syscall 入口、`struct socket`/`struct sock`/`struct file` 三元组、6 大 Android 场景)
+  - [Socket 01-Socket总览](A01-Socket总览.md)(已讲 socket 是什么、syscall 入口、`struct socket`/`struct sock`/`struct file` 三元组、6 大 Android 场景)
   - [Socket 桥接篇 01-socket 与 epoll 的关系](01-socket与epoll的关系.md)(已讲 f_op->poll 钩子、sk_data_ready 回调路径,本篇会复用这些机制讲"为什么缓冲区满能唤醒 epoll_wait")
   - [epoll 01-epoll总览与核心机制](../14-线程与%20Handler%20消息机制/14.A-epoll%20与事件循环/01-epoll总览与核心机制.md)(epoll 三态结构、ET/LT 语义;本篇 §4 阻塞/非阻塞 与 epoll 协作时用到)
   - [IO 06-IO 与进程的深度耦合](../16-IO%20与存储/06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) §1-2(D 状态、wait queue 唤醒;socket 同步 recv 会进入 D 状态)
 - **承接自**:socket 01 §2.3 提到"通用 socket 层的胶水"但没讲缓冲区;socket 桥接篇讲了"sk_data_ready 唤醒 epoll"但没讲"什么时候 wake_up"——本篇补齐这一环
-- **衔接去**:本篇末尾会预告下一篇 [05-listen backlog 与连接队列](05-listen_backlog与连接队列.md) 讲 listen/accept 的两个队列(全连接队列 + 半连接队列)
+- **衔接去**:本篇末尾会预告下一篇 [05-listen backlog 与连接队列](A05-listen_backlog与连接队列.md) 讲 listen/accept 的两个队列(全连接队列 + 半连接队列)
 - **不重复内容**:socket 01 已讲的三元组、桥接篇已讲的 f_op->poll 钩子、epoll 01 已讲的三态结构——全部不再展开
 
 #### §0 锚点案例的可验证 4 件套:OkHttp 大文件上传主线程 write 阻塞 8s → ANR
@@ -1075,7 +1075,7 @@ socket 缓冲相关问题
 
 ## 篇尾衔接
 
-下一篇 [05-listen backlog 与连接队列](05-listen_backlog与连接队列.md) 将深入 `listen()` 的 backlog 参数：全连接队列（accept 队列）、半连接队列（SYN 队列）、SYN cookie 防御、`somaxconn` 与 `tcp_max_syn_backlog` 调优——以及 Android 中 Zygote / adbd / LocalServerSocket 在这些队列上的踩坑模式。
+下一篇 [05-listen backlog 与连接队列](A05-listen_backlog与连接队列.md) 将深入 `listen()` 的 backlog 参数：全连接队列（accept 队列）、半连接队列（SYN 队列）、SYN cookie 防御、`somaxconn` 与 `tcp_max_syn_backlog` 调优——以及 Android 中 Zygote / adbd / LocalServerSocket 在这些队列上的踩坑模式。
 
 本篇 §3.5 讲"send/recv 阻塞"用到的 wait queue 机制，05 篇会再次出场——这次是 `sk_accept_queue` 上的 wait queue。
 

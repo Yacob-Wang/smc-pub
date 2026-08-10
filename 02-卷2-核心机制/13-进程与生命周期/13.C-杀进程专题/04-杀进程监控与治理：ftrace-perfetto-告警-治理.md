@@ -28,7 +28,7 @@
 # 上下文
 - 上一篇:[03-真正根因](03-杀进程慢的真正根因：诱因-根因-证伪.md), 已讲诱因 vs 根因 4 条判定标准
 - 下一篇:无(本系列终篇)
-- 本系列 README:[README-杀进程系列](../README-杀进程系列.md)
+- 本系列 README:[README-杀进程系列](00-系列导读.md)
 - 跨系列引用:[Process 09 实战](09-杀进程慢的根因定位实战.md) / [MM_v2 13 诊断工具链](../../Kernel/Memory_Management/MM_v2/13-内存稳定性诊断工具链.md) / [Kernel Process 05 do_exit](05-进程的退出_do_exit与资源回收.md)
 
 # 写作标准

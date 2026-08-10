@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · 显示 / 屏幕异常
 >
-> **强依赖**：[01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md) · [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md)
+> **强依赖**：[01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) · [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 HWC（Hardware Composer）HAL 这个 display 抽象层讲清楚——oncall 5 秒定位"显示异常是 HWC 错 / 合成错 / 驱动错"
-- **不是**：不复述 [02 §4 GLES vs HWC 合成](02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文深入 HWC HAL 细节）；不复述 [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md)（综合实战）
-- **承接自**：[02 §4.1 合成决策](02-SurfaceFlinger内部：合成-VSync-Layer树.md) → 本文展开 HWC HAL
-- **衔接去**：[07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) / [01-Mechanism/Kernel/Memory_Management](../../../01-Mechanism/Kernel/Memory_Management/) / [06-Foundation/Network/05](../17-网络与连接/05-netd-NetworkManagementService：网络策略.md)
+- **不是**：不复述 [02 §4 GLES vs HWC 合成](A02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文深入 HWC HAL 细节）；不复述 [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md)（综合实战）
+- **承接自**：[02 §4.1 合成决策](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) → 本文展开 HWC HAL
+- **衔接去**：[07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) / [01-Mechanism/Kernel/Memory_Management](../../../01-Mechanism/Kernel/Memory_Management/) / [06-Foundation/Network/05](../17-网络与连接/05-netd-NetworkManagementService：网络策略.md)
 
 ## 校准决策日志
 
@@ -461,12 +461,12 @@ $ adb shell setprop debug.hwc.always_on 1
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
-| [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
-| [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) | 上篇 |
-| [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) | 上篇 |
-| [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) | 上篇 |
-| [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
+| [01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
+| [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
+| [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) | 上篇 |
+| [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) | 上篇 |
+| [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) | 上篇 |
+| [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
 | [01-Mechanism/Kernel/Memory_Management](../../../01-Mechanism/Kernel/Memory_Management/) | kernel 层 |
 
 ---
@@ -488,9 +488,9 @@ $ adb shell setprop debug.hwc.always_on 1
 HWC 在图形栈里属于**"硬件抽象层"**——Display 硬件的 vendor 实现。
 
 下一步推荐读：
-- [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
-- [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) — 渲染回看
-- [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md) — SF 回看
+- [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
+- [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) — 渲染回看
+- [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) — SF 回看
 
 ---
 

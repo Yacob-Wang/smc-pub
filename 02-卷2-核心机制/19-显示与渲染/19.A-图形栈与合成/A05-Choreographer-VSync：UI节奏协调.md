@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · UI 跳帧 / 卡顿问题
 >
-> **强依赖**：[01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · 04 HWUI/RenderThread · 05 Choreographer
+> **强依赖**：[01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · 04 HWUI/RenderThread · 05 Choreographer
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 Choreographer 这个 app 端的"UI 节拍器" + VSync 协调机制讲清楚——oncall 5 秒定位"跳帧是不是 VSync 错"
-- **不是**：不复述 [02 §2 VSync 事件分发](02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文深入 app 端 Choreographer）；不复述 [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md)（本文是节拍器，不是渲染）
-- **承接自**：[04 §2.3 RenderThread 时序](04-HWUI-RenderThread：硬件加速渲染.md) → 本文展开 VSync → Choreographer
-- **衔接去**：[06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) / [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md)
+- **不是**：不复述 [02 §2 VSync 事件分发](A02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文深入 app 端 Choreographer）；不复述 [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md)（本文是节拍器，不是渲染）
+- **承接自**：[04 §2.3 RenderThread 时序](A04-HWUI-RenderThread：硬件加速渲染.md) → 本文展开 VSync → Choreographer
+- **衔接去**：[06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) / [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md)
 
 ## 校准决策日志
 
@@ -507,12 +507,12 @@ $ adb shell setprop debug.hwui.skipped_frames_warning 50
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
-| [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
-| [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) | 上篇 |
-| [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) | 上篇 |
-| [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
-| [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
+| [01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
+| [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
+| [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) | 上篇 |
+| [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) | 上篇 |
+| [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
+| [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
 | [04-Tool/Perfetto/01-Perfetto系统总览与架构设计](../../../../03-卷3-调查工具/22-Perfetto 全栈使用/01-Perfetto系统总览与架构设计.md) | trace 工具 |
 
 ---
@@ -534,9 +534,9 @@ $ adb shell setprop debug.hwui.skipped_frames_warning 50
 Choreographer / VSync 在图形栈里属于**"节拍层"**——app 端的 VSync 调度器。
 
 下一步推荐读：
-- [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) — HWC 深入
-- [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
-- [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) — 渲染回看
+- [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) — HWC 深入
+- [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
+- [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) — 渲染回看
 
 ---
 

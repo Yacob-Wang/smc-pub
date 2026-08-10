@@ -660,12 +660,12 @@ $ adb shell setprop debug.sf.disable_glcomposition 1
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 系列起点 |
-| [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 合成决策 |
-| [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) | 跨进程 buffer |
-| [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) | 渲染 |
-| [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) | 节拍器 |
-| [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) | HWC HAL |
+| [01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 系列起点 |
+| [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 合成决策 |
+| [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) | 跨进程 buffer |
+| [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) | 渲染 |
+| [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) | 节拍器 |
+| [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) | HWC HAL |
 | [04-Tool/Perfetto/01-Perfetto系统总览与架构设计](../../../../03-卷3-调查工具/22-Perfetto 全栈使用/01-Perfetto系统总览与架构设计.md) | trace 工具 |
 | [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md) | jank 症状 |
 | [06-Case/Cases-Extended/](../../../06-Case/Cases-Extended/) | 实战案例 |

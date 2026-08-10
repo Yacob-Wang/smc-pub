@@ -1,7 +1,7 @@
 # 4.1 CC-GC 专题:并发复制 + 读屏障(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS)
-> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [02-Heap与分配器专题](02-Heap与分配器专题.md) / [03-CMS-GC专题](03-CMS-GC专题.md)
+> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [02-Heap与分配器专题](C02-Heap与分配器专题.md) / [03-CMS-GC专题](C03-CMS-GC专题.md)
 > 合并范围:原 04-CC-GC 7 篇(选型 / 3阶段 / 读屏障 / Invariant / Region / Roots / 实战)
 
 ---
@@ -16,19 +16,19 @@
 | 读屏障实现(AOT/JIT + 自愈指针 + Baker + rbcc) | ✓ 完整机制 + ART 17 inlined 优化 | — |
 | 弱三色不变式(读屏障如何维护 GC 正确性) | ✓ 数学表达 + GrayStatusImmuneWord | — |
 | ART 17 to-space invariant(强化) | ✓ 读屏障保证读到已搬迁对象 | — |
-| Region-based heap(CC 的物理基础) | ✓ 8 种状态机 + ART 17 Young/Old 划分 | [02-Heap与分配器专题](02-Heap与分配器专题.md) §五 |
+| Region-based heap(CC 的物理基础) | ✓ 8 种状态机 + ART 17 Young/Old 划分 | [02-Heap与分配器专题](C02-Heap与分配器专题.md) §五 |
 | **ART 17 Humongous Region(新增)** | ✓ 大对象 ≥ 256KB 走 Humongous 不参与 Region 切换 | — |
-| Thread Roots 栈扫描(GCRoot 中 5 种来自线程栈) | ✓ SuspendAll + VisitRoots + Stack Map | [01-基础理论专题](01-基础理论专题.md) §3.4 |
+| Thread Roots 栈扫描(GCRoot 中 5 种来自线程栈) | ✓ SuspendAll + VisitRoots + Stack Map | [01-基础理论专题](C01-基础理论专题.md) §3.4 |
 | ART 17 栈扫描并行化(Initial Copy) | ✓ 关键线程 STW + 非关键线程并发 | — |
 | 实战案例(2-3 个) | ✓ Hook 框架崩溃 / Native 密集选 CC / 反射密集 | — |
 | **ART 17 硬变化** | ✓ 读屏障 30ns→10ns / Humongous Region / 1bit 自愈 / 反射屏障覆盖 | [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md) 专章 |
-| GenCC 集成 / Minor GC vs Full GC | — | [05-Generational-CC专题](05-Generational-CC专题.md) |
-| Reference 体系(Finalizer / SoftRef) | — | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) |
-| 诊断工具链(dumpsys / hprof / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](09-GC诊断与治理专题.md) |
+| GenCC 集成 / Minor GC vs Full GC | — | [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| Reference 体系(Finalizer / SoftRef) | — | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) |
+| 诊断工具链(dumpsys / hprof / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) |
 
-**承接自**:[01-基础理论专题](01-基础理论专题.md) 已讲 GC Root 12 种 + 三色不变式 + 漏标两个条件;[02-Heap与分配器专题](02-Heap与分配器专题.md) 已讲 5 Space + RosAlloc/Region/Concurrent 分配器;[03-CMS-GC专题](03-CMS-GC专题.md) 已讲 CMS 算法完整机制(4 阶段 + 写屏障 + 碎片化 + 三大硬伤);本篇进入 **CC 算法的完整机制**——复制哲学、3 阶段、读屏障、弱三色不变式、Region 角色、Thread Roots、实战案例。
+**承接自**:[01-基础理论专题](C01-基础理论专题.md) 已讲 GC Root 12 种 + 三色不变式 + 漏标两个条件;[02-Heap与分配器专题](C02-Heap与分配器专题.md) 已讲 5 Space + RosAlloc/Region/Concurrent 分配器;[03-CMS-GC专题](C03-CMS-GC专题.md) 已讲 CMS 算法完整机制(4 阶段 + 写屏障 + 碎片化 + 三大硬伤);本篇进入 **CC 算法的完整机制**——复制哲学、3 阶段、读屏障、弱三色不变式、Region 角色、Thread Roots、实战案例。
 
-**衔接去**:[05-Generational-CC专题](05-Generational-CC专题.md) 深入 GenCC(分代 + Post-Write Barrier + Card Table + Minor GC);[06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) 深入 Reference 体系如何与 CC 读屏障交互。
+**衔接去**:[05-Generational-CC专题](C05-Generational-CC专题.md) 深入 GenCC(分代 + Post-Write Barrier + Card Table + Minor GC);[06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) 深入 Reference 体系如何与 CC 读屏障交互。
 
 ---
 
@@ -36,7 +36,7 @@
 # 本篇定位
 - 承接自:01/02/03 已覆盖 GC Root + 三色 + 屏障 + 分配器 + CMS,本篇进入 CC 算法完整机制
 - 衔接去:05-Generational-CC 专章讲解 GenCC;06-Reference 专章讲解 Reference 体系与读屏障
-- 不重复内容:Region-based 分配器细节 → 见 [02-Heap与分配器专题](02-Heap与分配器专题.md) §五;Reference 体系 → 见 [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md)
+- 不重复内容:Region-based 分配器细节 → 见 [02-Heap与分配器专题](C02-Heap与分配器专题.md) §五;Reference 体系 → 见 [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md)
 # 校准决策日志(合并单版 · 3 轮)
 | 轮 | 决策 | 理由 | 影响 |
 | 1 结构 | 原 7 篇 → 1 篇合并单版 | 用户指令 7→1 裁剪(~244KB → ~70KB) | 全文 |
@@ -1178,7 +1178,7 @@ static constexpr bool kAllowRegionSizeAutoTune = true;
 
 ### 6.1 12 种 GC Root 中 5 种来自线程栈
 
-GC Root 共 12 种(详见 [01-基础理论专题](01-基础理论专题.md) §3.4),其中 **5 种来自线程栈**:
+GC Root 共 12 种(详见 [01-基础理论专题](C01-基础理论专题.md) §3.4),其中 **5 种来自线程栈**:
 
 | # | GC Root | 来源 | 栈扫描处理 |
 |:---|:---|:---|:---|
@@ -2191,4 +2191,4 @@ public void hookedMethod(Object param) {
 
 ---
 
-> **下一篇**:[05-Generational-CC专题](05-Generational-CC专题.md) 深入 **GenCC**——分代假说 + Card Table + Remembered Set + Minor GC vs Full GC + ART 17 软阈值 30% 的工程权衡。
+> **下一篇**:[05-Generational-CC专题](C05-Generational-CC专题.md) 深入 **GenCC**——分代假说 + Card Table + Remembered Set + Minor GC vs Full GC + ART 17 软阈值 30% 的工程权衡。

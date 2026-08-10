@@ -916,4 +916,4 @@ Activity 切换卡顿       → Systrace：WMS 相关 trace
 
 ---
 
-下一篇 [11-Window 诊断工具与治理体系](11-Window诊断工具与治理体系.md) 将深入 `dumpsys window`、`dumpsys SurfaceFlinger`、Systrace/Perfetto、winscope 等诊断工具的实战用法，以及 Window 系统稳定性的监控与治理最佳实践。
+下一篇 [11-Window 诊断工具与治理体系](B11-Window诊断工具与治理体系.md) 将深入 `dumpsys window`、`dumpsys SurfaceFlinger`、Systrace/Perfetto、winscope 等诊断工具的实战用法，以及 Window 系统稳定性的监控与治理最佳实践。

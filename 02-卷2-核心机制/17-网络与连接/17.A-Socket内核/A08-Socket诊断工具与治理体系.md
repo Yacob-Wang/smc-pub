@@ -20,11 +20,11 @@
 
 - **本篇系列角色**:Socket 系列第 8 篇「诊断工具与治理体系」(socket 系列 8 篇规划"第三篇章:诊断实战与治理"的收口;与 07 风险全景配套——07 是"知道会出什么问题",08 是"出问题怎么查 + 怎么治 + 怎么防")
 - **强依赖**:
-  - [Socket 07-Socket稳定性风险全景](07-Socket稳定性风险全景.md)(5 大类风险 × 6 大场景矩阵——本篇所有诊断动作按此矩阵分桶)
-  - [Socket 01-Socket总览](01-Socket总览.md)(6 大场景基线)
-  - [Socket 04-Socket缓冲区与数据收发](04-Socket缓冲区与数据收发.md)(阻塞/EAGAIN 与 buffer 监控指标来源)
-  - [Socket 05-listen_backlog与连接队列](05-listen_backlog与连接队列.md)(ListenOverflows / ListenDrops / SynRecv 队列指标来源)
-  - [Socket 06-Unix_Domain_Socket与Android使用](06-Unix_Domain_Socket与Android使用.md)(UDS 路径监控来源)
+  - [Socket 07-Socket稳定性风险全景](A07-Socket稳定性风险全景.md)(5 大类风险 × 6 大场景矩阵——本篇所有诊断动作按此矩阵分桶)
+  - [Socket 01-Socket总览](A01-Socket总览.md)(6 大场景基线)
+  - [Socket 04-Socket缓冲区与数据收发](A04-Socket缓冲区与数据收发.md)(阻塞/EAGAIN 与 buffer 监控指标来源)
+  - [Socket 05-listen_backlog与连接队列](A05-listen_backlog与连接队列.md)(ListenOverflows / ListenDrops / SynRecv 队列指标来源)
+  - [Socket 06-Unix_Domain_Socket与Android使用](A06-Unix_Domain_Socket与Android使用.md)(UDS 路径监控来源)
   - [epoll 01-epoll总览与核心机制](../14-线程与%20Handler%20消息机制/14.A-epoll%20与事件循环/01-epoll总览与核心机制.md)(epoll 侧的监控补充)
   - [IO 06-IO 与进程的深度耦合](../16-IO%20与存储/06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md)(D 状态与 wait queue 唤醒——诊断工具的底层原理)
 - **承接自**:07 末尾预告"5 分钟内定位 + 治理工具集"——本篇全部兑现

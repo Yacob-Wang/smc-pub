@@ -225,7 +225,7 @@ public Location getCurrentLocation(String provider, ...) {
 
 **稳定性架构师视角**:
 - 对**做 App 的人来说**:OEM Hook 是"不可绕过的系统级行为",你只能在设计时就考虑兼容(详见 [13-五大 OEM 风格对比](13-五大OEM风格对比.md))
-- 对**做 OEM 的人来说**:Hook 是"差异化竞争的核心武器",但维护成本极高(详见 [14-OEM Hook 演进](14-OEM_Hook演进-从运行时到编译期.md))
+- 对**做 OEM 的人来说**:Hook 是"差异化竞争的核心武器",但维护成本极高(详见 [14-OEM Hook 演进](B14-OEM_Hook演进-从运行时到编译期.md))
 
 ---
 
@@ -418,7 +418,7 @@ Android 13-14: ART verifier 增强 + GKI 强制
 未来:  官方扩展机制替代自研(AppOps/RRO/Mainline)
 ```
 
-详见 [14-OEM Hook 演进 - 从运行时到编译期](14-OEM_Hook演进-从运行时到编译期.md)。
+详见 [14-OEM Hook 演进 - 从运行时到编译期](B14-OEM_Hook演进-从运行时到编译期.md)。
 
 ---
 
@@ -694,7 +694,7 @@ public int startActivityAsUser(...) {
 **稳定性架构师视角**:
 - OEM Hook 拦截 `system_server` 自身依赖的方法,极易引发 Bootloop
 - 启动期(boot completed 前)的 Hook 必须极度小心,任何拦截点都可能是关键路径
-- 详细 Bootloop 速查表见 [15-Bootloop 与兼容性速查](15-Bootloop与兼容性速查.md)
+- 详细 Bootloop 速查表见 [15-Bootloop 与兼容性速查](B15-Bootloop与兼容性速查.md)
 
 ---
 
@@ -809,7 +809,7 @@ public int startActivityAsUser(...) {
 
 ## 篇尾衔接
 
-下一篇 **[02-Kernel 层 Hook - Vendor Hook 与 eBPF](02-Kernel层Hook-Vendor_Hook与eBPF.md)** 将深入:
+下一篇 **[02-Kernel 层 Hook - Vendor Hook 与 eBPF](B02-Kernel层Hook-Vendor_Hook与eBPF.md)** 将深入:
 
 - 内核 Hook 特殊地位的底层原因(为什么最稳定/最隐蔽)
 - Vendor Hooks(GKI 引入)的官方扩展机制

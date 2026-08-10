@@ -567,7 +567,7 @@ SurfaceFlinger 通过 `HWComposer::prepare()` 询问 HWC HAL 每个 Layer 是否
 
 ### 6.1 Surface 创建
 
-Surface 不在 `addWindow()` 中创建（[02 篇](02-Window的创建与添加.md)已详述），而是在首次 `relayoutWindow()` 时创建：
+Surface 不在 `addWindow()` 中创建（[02 篇](B02-Window的创建与添加.md)已详述），而是在首次 `relayoutWindow()` 时创建：
 
 ```
 App 调用 ViewRootImpl.requestLayout()
@@ -1062,4 +1062,4 @@ Transaction 不生效      → Systrace (Transaction apply 时机)
 
 ---
 
-下一篇 [06-窗口动画与转场](06-窗口动画与转场.md) 将深入 WMS 的窗口动画框架，分析 Activity 转场动画的状态机、RemoteAnimation 机制、窗口动画期间 SurfaceControl 的操作模式，以及动画过程中的 Surface 泄漏和性能问题。
+下一篇 [06-窗口动画与转场](B06-窗口动画与转场.md) 将深入 WMS 的窗口动画框架，分析 Activity 转场动画的状态机、RemoteAnimation 机制、窗口动画期间 SurfaceControl 的操作模式，以及动画过程中的 Surface 泄漏和性能问题。

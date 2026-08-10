@@ -37,7 +37,7 @@
 
 - 上一篇：[CG-03 cgroup 三大资源维度的统一抽象](03-cgroup三大资源维度的统一抽象_Process_Memory_IO.md) 已讲 memory/cpu/io 怎么在 cgroup 里实现
 - 下一篇：[CG-05 cgroup 与稳定性的核心关系：OOM/Throttle/杀进程](05-cgroup与稳定性的核心关系_OOM_Throttle_杀进程.md) 将讲抽象在稳定性里的具体表现
-- 本系列 README：[README-cgroup系列.md](../README-cgroup系列.md)
+- 本系列 README：[README-cgroup系列.md](00-系列导读.md)
 
 # 写作标准
 

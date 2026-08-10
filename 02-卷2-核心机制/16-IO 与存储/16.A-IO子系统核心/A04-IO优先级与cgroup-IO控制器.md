@@ -6,7 +6,7 @@
 >
 > **目标读者**:Android 稳定性框架架构师(已熟悉 Process / MM / FS 基础)
 >
-> **强依赖**:[01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md)(IO 链路全景) + [02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) §6(bfq 的 cgroup 集成) + [03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) §9-§10(blk-throttle / blk-iolatency) + [Process 17-Android进程优先级与LMK](../Process/17-Android进程优先级与LMK.md)(Android 进程优先级体系)
+> **强依赖**:[01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md)(IO 链路全景) + [02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) §6(bfq 的 cgroup 集成) + [03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) §9-§10(blk-throttle / blk-iolatency) + [Process 17-Android进程优先级与LMK](../Process/17-Android进程优先级与LMK.md)(Android 进程优先级体系)
 >
 > **写作规范**:v5 单版指南(5 段作者前言 + 顶部 7-11 行元信息 + 案例 5 件套)
 
@@ -17,9 +17,9 @@
 
 - **本篇系列角色**:核心机制第 3 篇(IO 优先级 + cgroup 资源隔离,系列横切专题之一)
 - **强依赖**:
-  - [01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md)(IO 链路全景)
-  - [02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) §6(bfq 的 cgroup 集成)
-  - [03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) §9-§10(blk-throttle / blk-iolatency)
+  - [01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md)(IO 链路全景)
+  - [02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) §6(bfq 的 cgroup 集成)
+  - [03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) §9-§10(blk-throttle / blk-iolatency)
   - [Process 17-Android进程优先级与LMK](../Process/17-Android进程优先级与LMK.md)(Android 进程优先级体系)
 - **承接自**:
   - 02 已讲调度器算法
@@ -28,8 +28,8 @@
 - **衔接去**:本篇是内核主线第 3 篇。再往后是 [08-Android 存储栈](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md)(Android 特化)和 [09-存储设备与 IO 性能](09-存储设备与IO性能：UFS、eMMC、NVMe命令队列与延迟特性.md)(硬件层)
 - **不重复内容**:
   - **CFS 调度器的进程优先级(nice / cgroup)** → 详见 [Process 10-进程优先级与实时调度](../Process/10-进程优先级与实时调度.md)
-  - **bfq 的 cgroup 集成细节** → 详见 [02-IO 调度器](02-IO调度器与多队列架构.md) §6
-  - **blk-throttle 的算法实现** → 详见 [03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) §9
+  - **bfq 的 cgroup 集成细节** → 详见 [02-IO 调度器](A02-IO调度器与多队列架构.md) §6
+  - **blk-throttle 的算法实现** → 详见 [03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) §9
   - **LMK / LMKD 的进程杀策略** → 详见 [Process 17-Android进程优先级与LMK](../Process/17-Android进程优先级与LMK.md)
 - **本篇的核心价值**:让稳定性架构师能**根据进程类别配置 IO 优先级和 cgroup 权重**,理解 Android 进程优先级 ↔ IO 优先级的协同机制,能定位"前台被后台拖累"等典型 IO 反转问题。
 
@@ -49,8 +49,8 @@
 
 ## 上下文
 
-- **上一篇**:[03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) — bio/request + throttle
-- **下一篇**:[05-IO 与内存的深度耦合](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) — IO ↔ MM 桥接
+- **上一篇**:[03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) — bio/request + throttle
+- **下一篇**:[05-IO 与内存的深度耦合](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md) — IO ↔ MM 桥接
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
 ## 写作标准(沿用 v5 §3 一站式模板)
@@ -476,7 +476,7 @@ cfq 的 4 大问题（导致 5.x 废弃）：
 
 **给稳定性架构师的提醒**：
 - 在 5.10+ kernel 上**不要再配置 cfq**
-- 任何遗留的 `elevator=cfq` 配置都会触发 UE（见 [02-IO 调度器](02-IO调度器与多队列架构.md) §12 案例 2）
+- 任何遗留的 `elevator=cfq` 配置都会触发 UE（见 [02-IO 调度器](A02-IO调度器与多队列架构.md) §12 案例 2）
 - 升级 kernel 时同步清理旧调度器配置
 
 ---## 五、blk-mq 时代的 IO 优先级表达

@@ -16,13 +16,13 @@
 | :--- | :--- | :--- |
 | ANR 触发完整链路（Input / Broadcast / Service / ContentProvider） | ✓ 完整机制 | — |
 | AMS 怎么检测超时 | ✓ Input / Broadcast / Service / Provider 4 种 | — |
-| sendSignal(SIGQUIT) + SignalCatcher 协同 | ✓ 完整链路 | [01-SignalCatcher](01-SignalCatcher与信号机制.md) 详解 SignalCatcher |
+| sendSignal(SIGQUIT) + SignalCatcher 协同 | ✓ 完整链路 | [01-SignalCatcher](D01-SignalCatcher与信号机制.md) 详解 SignalCatcher |
 | 用户感知弹窗 | ✓ AppNotRespondingDialog | — |
 | **ART 17 ANR trace 增强** | ✓ ART 内部状态输出 | — |
 | **ART 17 跨进程 ANR 优化** | ✓ Binder 链路追踪 | — |
 | **ART 17 ANR 检测性能优化** | ✓ 早期检测 | — |
 
-**承接自**：[01-SignalCatcher](01-SignalCatcher与信号机制.md) 详解 SIGQUIT 接收；本篇**深入 ANR 触发**——从 AMS 检测到 traces.txt 落盘。
+**承接自**：[01-SignalCatcher](D01-SignalCatcher与信号机制.md) 详解 SIGQUIT 接收；本篇**深入 ANR 触发**——从 AMS 检测到 traces.txt 落盘。
 
 **衔接去**：[Android_Framework/ANR_Detection](../04-Tool/ANR-Detection/) 系列详解 ANR 检测框架；[03-ART17信号处理与ANR兜底 v2](03-ART17信号处理与ANR兜底v2-v2.md) 详述 ART 17 ANR 侧硬变化。
 
@@ -205,7 +205,7 @@ void appNotResponding(...) {
 
 ### 3.3 SignalCatcher 接收 SIGQUIT
 
-参见 [01-SignalCatcher 与信号机制](01-SignalCatcher与信号机制.md)：
+参见 [01-SignalCatcher 与信号机制](D01-SignalCatcher与信号机制.md)：
 - SignalCatcher 守护线程 sigwait 阻塞
 - 收到 SIGQUIT 后生成 traces.txt
 - ART 17 增强：批量信号处理 + 快速路径
@@ -801,5 +801,5 @@ ioExecutor.submit(() -> {
 
 ---
 
-> **下一篇**：[01-从 app_process 到第一行 Java 代码](../20.E-启动/01-从app_process到第一行Java代码.md) 将深入 **Android 应用启动流程**——从 Zygote fork 到 ActivityThread.main 的完整路径、ART 17 启动期优化、AppFunctions 集成。详见 [02-ART17启动期与AppFunctions集成 v2](../07-启动流程/02-ART17启动期与AppFunctions集成-v2.md)。
+> **下一篇**：[01-从 app_process 到第一行 Java 代码](02-卷2-核心机制/20-ART 运行时/20.E-启动/E01-从app_process到第一行Java代码.md) 将深入 **Android 应用启动流程**——从 Zygote fork 到 ActivityThread.main 的完整路径、ART 17 启动期优化、AppFunctions 集成。详见 [02-ART17启动期与AppFunctions集成 v2](../07-启动流程/02-ART17启动期与AppFunctions集成-v2.md)。
 

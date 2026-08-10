@@ -10,13 +10,13 @@
 
 - **系列角色**:**核心机制** - 第 5 层(Framework-Binder 层,**OEM 主战场**)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)**
-  - **[03-HAL 层 Hook](03-HAL层Hook-PowerHAL与触控优化.md)**
-  - **[04-Native 层 Hook](04-Native层Hook-Bionic与Skia渲染拦截.md)**
-  - **[05-ART 层 Hook](05-ART层Hook-ArtMethod替换与deopt.md)**
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**
+  - **[03-HAL 层 Hook](B03-HAL层Hook-PowerHAL与触控优化.md)**
+  - **[04-Native 层 Hook](B04-Native层Hook-Bionic与Skia渲染拦截.md)**
+  - **[05-ART 层 Hook](B05-ART层Hook-ArtMethod替换与deopt.md)**
 - **承接自**:**05-ART** 已讲 Java 方法拦截
-- **衔接去**:**[07-App-UI 层 Hook - RRO 与 Instrumentation 替换](07-App-UI层Hook-RRO与Instrumentation替换.md)**
+- **衔接去**:**[07-App-UI 层 Hook - RRO 与 Instrumentation 替换](B07-App-UI层Hook-RRO与Instrumentation替换.md)**
 - **不重复内容**:
   - 不重复 **Binder 系列** 已讲的 Binder 通信机制(直接引用其结论)
   - 不重复 **PLE-12/13** 已讲的进程启动与进程类型(本章聚焦 ServiceManager)
@@ -38,8 +38,8 @@
 
 ## 上下文
 
-- **上一篇**:**[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](05-ART层Hook-ArtMethod替换与deopt.md)**
-- **下一篇**:**[07-App-UI 层 Hook - RRO 与 Instrumentation 替换](07-App-UI层Hook-RRO与Instrumentation替换.md)**
+- **上一篇**:**[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](B05-ART层Hook-ArtMethod替换与deopt.md)**
+- **下一篇**:**[07-App-UI 层 Hook - RRO 与 Instrumentation 替换](B07-App-UI层Hook-RRO与Instrumentation替换.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -101,7 +101,7 @@
 
 ### 1.3 五大场景的主拦截点
 
-回顾 [01-全景图](01-OEM-Hook全景图-本质与战场.md) 中五大场景的主拦截点:
+回顾 [01-全景图](B01-OEM-Hook全景图-本质与战场.md) 中五大场景的主拦截点:
 
 | 场景 | Framework-Binder 层拦截点 | 详解 |
 |---|---|---|
@@ -489,7 +489,7 @@ public final int startActivityAsUser(IApplicationThread caller, String callingPa
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**稳定性架构师视角**:OEM 后台治理**必须维护一份"白名单 + 黑名单 + 灰名单"**。误杀关键 App(闹钟、推送、运动计步)会引发大量兼容性问题。详细场景见 [09-场景 2 后台治理](09-场景2-后台治理-cgroup_freezer与启动拦截.md)。
+**稳定性架构师视角**:OEM 后台治理**必须维护一份"白名单 + 黑名单 + 灰名单"**。误杀关键 App(闹钟、推送、运动计步)会引发大量兼容性问题。详细场景见 [09-场景 2 后台治理](B09-场景2-后台治理-cgroup_freezer与启动拦截.md)。
 
 ---
 
@@ -1189,7 +1189,7 @@ private static final String[] PARALLEL_VIEW_WHITELIST = {
 
 ## 篇尾衔接
 
-下一篇 **[07-App-UI 层 Hook - RRO 与 Instrumentation 替换](07-App-UI层Hook-RRO与Instrumentation替换.md)** 将深入:
+下一篇 **[07-App-UI 层 Hook - RRO 与 Instrumentation 替换](B07-App-UI层Hook-RRO与Instrumentation替换.md)** 将深入:
 
 - App-UI 层 Hook 的边界(哪些是 OEM 可改的,哪些受系统保护)
 - RRO(Runtime Resource Overlay)资源动态替换机制

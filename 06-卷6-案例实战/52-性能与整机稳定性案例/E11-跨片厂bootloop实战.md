@@ -11,7 +11,7 @@
 ## 本篇定位
 
 - 实战案例第 11 篇（与 OEM-BSP 强相关，把"跨片厂 bootloop"立成真实剧本）
-- 强依赖：[01-Mechanism/Kernel/Partition 系列](../../01-Mechanism/Kernel/Partition/) 8 篇 / [01-Mechanism/Hardware/A02-Bootloader](../../../01-卷1-平台基础与启动/06-Bootloader 到 Kernel/A02-Bootloader：LK体系分析与AOSP迁移.md) / [OC07-REBOOT 响应剧本](../../03-卷3-调查工具/36-Oncall%20与应急响应/OC07-REBOOT响应剧本.md) / [02-Symptom/S06-REBOOT/01-症状机制](../../04-卷4-稳定性症状/42-REBOOT/01-症状机制.md)
+- 强依赖：[01-Mechanism/Kernel/Partition 系列](../../01-Mechanism/Kernel/Partition/) 8 篇 / [01-Mechanism/Hardware/A02-Bootloader](../../../01-卷1-平台基础与启动/06-Bootloader 到 Kernel/A02-Bootloader：LK体系分析与AOSP迁移.md) / [OC07-REBOOT 响应剧本](../../03-卷3-调查工具/36-Oncall%20与应急响应/OC07-REBOOT响应剧本.md) / [02-Symptom/S06-REBOOT/01-症状机制](04-卷4-稳定性症状/38-REBOOT/01-症状机制.md)
 
 ## 校准决策日志
 

@@ -10,11 +10,11 @@
 
 - **系列角色**:**跨模块交互** - 场景演示第 3 篇
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:PMS + AMS 拦截
-  - **[07-App-UI 层 Hook](07-App-UI层Hook-RRO与Instrumentation替换.md)**:资源隔离
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:PMS + AMS 拦截
+  - **[07-App-UI 层 Hook](B07-App-UI层Hook-RRO与Instrumentation替换.md)**:资源隔离
 - **承接自**:**09-场景 2 后台治理**
-- **衔接去**:**[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**
+- **衔接去**:**[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](B11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**
 - **不重复内容**:
   - 不重复 06 已讲的 PMS 插桩机制(直接引用其结论)
   - 不重复 **PLE-12/13** 已讲的进程类型与启动(直接引用)
@@ -35,8 +35,8 @@
 
 ## 上下文
 
-- **上一篇**:**[09-场景 2 后台治理 - cgroup freezer 与启动拦截](09-场景2-后台治理-cgroup_freezer与启动拦截.md)**
-- **下一篇**:**[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**
+- **上一篇**:**[09-场景 2 后台治理 - cgroup freezer 与启动拦截](B09-场景2-后台治理-cgroup_freezer与启动拦截.md)**
+- **下一篇**:**[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](B11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -260,7 +260,7 @@ public final class UserHandle implements Parcelable {
 
 ### 4.1 PMS 拦截的核心方法
 
-详见 [06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md) 第 5.2 节。本节补充关键实现细节。
+详见 [06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md) 第 5.2 节。本节补充关键实现细节。
 
 ### 4.2 OEM 双开的 PMS 改造架构
 
@@ -800,7 +800,7 @@ String notificationKey = packageName + ":" + UserHandle.getUserId(uid);
 
 ## 篇尾衔接
 
-下一篇 **[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)** 将深入:
+下一篇 **[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](B11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)** 将深入:
 
 - 痛点场景:原生调度保守 / 游戏掉帧 / 触控延迟
 - 4 动作组合方案矩阵:三层联动(Kernel EAS + HAL PowerHAL + Framework WMS)

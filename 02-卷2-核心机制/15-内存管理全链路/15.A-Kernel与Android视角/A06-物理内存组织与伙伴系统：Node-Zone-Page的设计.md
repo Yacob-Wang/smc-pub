@@ -16,14 +16,14 @@
 # 本篇定位
 
 - **本篇系列角色**：核心机制（阶段 2 第 3 篇 · "分配"主题的 Kernel mm/ 视角）
-- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) §2.2（5 大子系统一览）、§3.2（mm_struct 枢纽），以及 [第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) §2（mm_struct 字段）、§3（VMA 缺页路径）
+- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) §2.2（5 大子系统一览）、§3.2（mm_struct 枢纽），以及 [第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) §2（mm_struct 字段）、§3（VMA 缺页路径）
 - **承接自**：第 05 篇《进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学》已覆盖"虚拟地址视角"——mm_struct / vm_area_struct 字段怎么设计、缺页中断怎么走、5 层信息流怎么传递；本篇**不重复**虚拟地址视角，本篇进入"物理地址视角"——Node / Zone / Page 三层结构、伙伴系统二进制 buddy、memblock → page_alloc 引导切换
-- **衔接去**：下一篇 [第 07 篇：内存回收子系统——LRU / MGLRU / kswapd 的演进逻辑](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) 会进入"物理页用完之后怎么回收"——LRU 四链表为什么不够用、MGLRU 怎么解决扫描开销、kswapd 怎么触发；本篇建立的"伙伴系统 + 水位线"是 07 篇的"被回收方"
+- **衔接去**：下一篇 [第 07 篇：内存回收子系统——LRU / MGLRU / kswapd 的演进逻辑](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) 会进入"物理页用完之后怎么回收"——LRU 四链表为什么不够用、MGLRU 怎么解决扫描开销、kswapd 怎么触发；本篇建立的"伙伴系统 + 水位线"是 07 篇的"被回收方"
 - **不重复内容**：
-  - 虚拟地址视角（VMA / mmap / 缺页）→ 详见 [第 05 篇](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)
-  - 5 大子系统全景 + mm_struct 枢纽 → 详见 [第 01 篇](01-Android内存分类学：5大管理职责与全景.md)
-  - Native 堆（bionic scudo）→ 详见 [第 04 篇：Native 堆与分配器的设计动机](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)
-  - 内存回收（LRU / MGLRU / kswapd）→ 详见 [第 07 篇](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)
+  - 虚拟地址视角（VMA / mmap / 缺页）→ 详见 [第 05 篇](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)
+  - 5 大子系统全景 + mm_struct 枢纽 → 详见 [第 01 篇](A01-Android内存分类学：5大管理职责与全景.md)
+  - Native 堆（bionic scudo）→ 详见 [第 04 篇：Native 堆与分配器的设计动机](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)
+  - 内存回收（LRU / MGLRU / kswapd）→ 详见 [第 07 篇](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)
   - cgroup memcg 限额与 LMKD 杀进程 → 详见 [第 08 篇](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) + [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md)
   - 一次 page fault 5 层完整协作 → 详见 [第 11 篇](11-一次page-fault的5层协作：跨层架构全景.md)
 - **本篇的核心价值**：05 篇讲"虚拟地址的地图"，本篇讲"物理地址的地图"——**虚拟地址和物理地址是同一段内存的"两个投影"**。虚拟地址子系统管"进程能看到什么"，物理内存子系统管"这些虚拟地址最终落到哪些物理页上"。**5 层协作必须双视角合一才能完整**——本篇把"另一半地图"补齐。
@@ -48,8 +48,8 @@
 
 # 上下文
 
-- **上一篇**：[第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) 已覆盖了"虚拟地址视角"——mm_struct / vm_area_struct 字段怎么设计、缺页中断怎么走、mmap lazy 分配的真实过程
-- **下一篇**：[第 07 篇：内存回收子系统——LRU / MGLRU / kswapd 的演进逻辑](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) 将覆盖"物理页用完之后怎么回收"——LRU 四链表为什么不够用、MGLRU 怎么解决扫描开销、kswapd 怎么触发、Direct Reclaim 怎么阻塞
+- **上一篇**：[第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) 已覆盖了"虚拟地址视角"——mm_struct / vm_area_struct 字段怎么设计、缺页中断怎么走、mmap lazy 分配的真实过程
+- **下一篇**：[第 07 篇：内存回收子系统——LRU / MGLRU / kswapd 的演进逻辑](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) 将覆盖"物理页用完之后怎么回收"——LRU 四链表为什么不够用、MGLRU 怎么解决扫描开销、kswapd 怎么触发、Direct Reclaim 怎么阻塞
 - **本系列 README**：[README.md](README.md)
 - **本系列设计思路**：6 阶段 × 15 篇（全景 → 分配 → 跟踪+限额 → 跨层协作 → 分配+保护协同 → 演进+未来），本篇属于阶段 2 收尾篇
 
@@ -114,7 +114,7 @@ Android 设备的物理内存从 4GB（中低端机）到 16GB（旗舰机）不
 
 ### 1.2 物理内存子系统在 5 大子系统中的位置
 
-回顾 [第 01 篇 §2.2 5 大子系统一览](01-Android内存分类学：5大管理职责与全景.md)——物理内存子系统是 5 大子系统中的"**基础设施**"：
+回顾 [第 01 篇 §2.2 5 大子系统一览](A01-Android内存分类学：5大管理职责与全景.md)——物理内存子系统是 5 大子系统中的"**基础设施**"：
 
 ```
                     用户态
@@ -161,7 +161,7 @@ Android 设备的物理内存从 4GB（中低端机）到 16GB（旗舰机）不
 
 ### 1.4 物理内存子系统的 3 大设计动机
 
-读完 [第 01 篇 §2.3](01-Android内存分类学：5大管理职责与全景.md) 我们知道，5 大子系统的划分是按"职责"对应的。但物理内存子系统内部的 Node / Zone / Page 三层切分，是按什么切？答案是 **3 大设计动机**：
+读完 [第 01 篇 §2.3](A01-Android内存分类学：5大管理职责与全景.md) 我们知道，5 大子系统的划分是按"职责"对应的。但物理内存子系统内部的 Node / Zone / Page 三层切分，是按什么切？答案是 **3 大设计动机**：
 
 **设计动机 1：NUMA 架构——多 CPU 多内存节点，需要分区**
 
@@ -1354,9 +1354,9 @@ memblock 早期分配策略是 `bottom_up = true`（从低地址开始），目�
 | 12 | `include/linux/memblock.h` | ✅ 已校对 | elixir.bootlin.com/linux/v6.6/source/include/linux/memblock.h |
 | 13 | `kernel/dma/contiguous.c` | ✅ 已校对 | elixir.bootlin.com/linux/v6.6/source/kernel/dma/contiguous.c（CMA）|
 | 14 | `mm/compaction.c` | ✅ 已校对 | elixir.bootlin.com/linux/v6.6/source/mm/compaction.c（compaction 主路径）|
-| 15 | `mm/vmscan.c` | 🟡 **本文未深入** | 回收子系统详见 [第 07 篇](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) |
+| 15 | `mm/vmscan.c` | 🟡 **本文未深入** | 回收子系统详见 [第 07 篇](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) |
 | 16 | `kernel/cgroup/memcontrol.c` | 🟡 **本文未深入** | memcg 详见 [第 08 篇](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) |
-| 17 | `art/runtime/gc/heap.cc` | 🟡 **本文未深入** | ART 堆详见 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) |
+| 17 | `art/runtime/gc/heap.cc` | 🟡 **本文未深入** | ART 堆详见 [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) |
 
 ## 附录 C：量化数据自检表
 
@@ -1435,15 +1435,15 @@ memblock 早期分配策略是 `bottom_up = true`（从低地址开始），目�
 本篇涉及的其他系列文章（按相对路径）：
 
 - **本系列 04**：[第 04 篇：Native 堆与 scudo](04-Native堆与分配器的设计动机：bionic-scudo-的取舍.md) — scudo 的 mmap 请求走 page_alloc 申请物理页
-- **本系列 05**：[第 05 篇：进程虚拟地址子系统](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) — page fault 触发 page_alloc 的核心流程
-- **本系列 07**：[第 07 篇：内存回收子系统：LRU / MGLRU / kswapd](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) — kswapd 怎么回收伙伴系统的空闲页
+- **本系列 05**：[第 05 篇：进程虚拟地址子系统](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) — page fault 触发 page_alloc 的核心流程
+- **本系列 07**：[第 07 篇：内存回收子系统：LRU / MGLRU / kswapd](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) — kswapd 怎么回收伙伴系统的空闲页
 - **本系列 09**：[第 09 篇：杀进程决策：LMKD / MemoryLimiter](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) — 水位线耗尽时 MemoryLimiter 怎么越界杀进程
 - **ART 03-GC 系统**：[ART 分代假说](../Runtime/ART/03-GC系统/05-Generational-CC/01-分代假说.md) — 对比 ART 堆分代 vs 物理页回收 LRU
 - **Process 06**：[Framework 视角的 Kernel 进程接口](../13-进程与生命周期/13.B-进程生命周期/06-Framework视角的Kernel进程接口_procfs_cgroup_pidfd.md) — cgroup memory.max 接口
 
 ---
 
-→ [下一篇：第 7 篇 · 内存回收子系统：LRU / MGLRU / kswapd 的演进逻辑](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)
+→ [下一篇：第 7 篇 · 内存回收子系统：LRU / MGLRU / kswapd 的演进逻辑](A07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 自检报告（不算正文）

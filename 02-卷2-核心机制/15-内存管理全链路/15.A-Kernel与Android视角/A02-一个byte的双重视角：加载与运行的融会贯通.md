@@ -15,13 +15,13 @@
 <!-- AUTHOR_ONLY:START -->
 # 本篇定位
 - **本篇系列角色**：核心机制（系列第 2 篇 · 阶段 1 收尾的"跨层剧本"篇）
-- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) §2.2（5 大子系统一览）、§3.2（mm_struct 枢纽）、§四（mm_struct 字段分组）
+- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) §2.2（5 大子系统一览）、§3.2（mm_struct 枢纽）、§四（mm_struct 字段分组）
 - **承接自**：第 01 篇已覆盖"5 大子系统（虚拟地址/物理组织/页分配/回收/控制）的职责切分 + mm_struct 是枢纽 + 与 ART/Framework/IO 系列的边界契约"，本篇**不重复**这些；本篇只在第 01 篇基础上**展开"双重视角剧本"**——把 5 大子系统从"静态模块图"变成"动态协作图"
-- **衔接去**：下一篇 [第 03 篇：ART 堆与 GC 的设计动机——为什么这样设计](03-ART堆与GC的设计动机：为什么这样设计.md) 会深入 ART 视角的"运行视角"——分代 GC 为什么这样设计、CC（Concurrent Copying）为什么取代 CMS、young + full-heap 协作的工程动机
+- **衔接去**：下一篇 [第 03 篇：ART 堆与 GC 的设计动机——为什么这样设计](A03-ART堆与GC的设计动机：为什么这样设计.md) 会深入 ART 视角的"运行视角"——分代 GC 为什么这样设计、CC（Concurrent Copying）为什么取代 CMS、young + full-heap 协作的工程动机
 - **不重复内容**：
-  - 5 大子系统职责切分 + mm_struct 字段表 → 详见 [第 01 篇](01-Android内存分类学：5大管理职责与全景.md) §2/§3
-  - ART 堆分代/CC/CMS 内部机制 → 详见 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md)
-  - mmap/VMA/缺页的源码走读 → 详见 [第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)
+  - 5 大子系统职责切分 + mm_struct 字段表 → 详见 [第 01 篇](A01-Android内存分类学：5大管理职责与全景.md) §2/§3
+  - ART 堆分代/CC/CMS 内部机制 → 详见 [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md)
+  - mmap/VMA/缺页的源码走读 → 详见 [第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)
   - ART 堆 / Native 堆 / mmap 三种分配方式隔离 → 详见 [第 12 篇](12-分配与回收的设计权衡：ART-堆-Native-堆-mmap-的隔离边界.md)
   - 一次 page fault 5 层协作的完整时序 → 详见 [第 11 篇：一次 page fault 的 5 层协作——跨层架构全景](11-一次page-fault的5层协作：跨层架构全景.md)（本篇只给"双视角剧本"框架，11 篇做完整 5 层协作）
   - LMKD 杀进程完整链路 + adj → 详见 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) + Framework/Process 系列
@@ -45,8 +45,8 @@
 本篇是 Memory_Management 系列的第 2 篇，主题是"一个 byte 的双重视角——加载视角 + 运行视角的 5 层协作剧本"。
 
 # 上下文
-- **上一篇**：[第 01 篇：Android 内存分类学——5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) 已覆盖了 5 大内存子系统（虚拟地址/物理组织/页分配/回收/控制）的职责切分 + mm_struct 是枢纽 + 与 ART/Framework Process/IO 系列的边界契约 + 5 类稳定性问题（OOM/泄漏/抖动/杀进程/卡顿）+ AOSP 17 第 6 类 MemoryLimiter 越界
-- **下一篇**：[第 03 篇：ART 堆与 GC 的设计动机——为什么这样设计](03-ART堆与GC的设计动机：为什么这样设计.md) 将覆盖 ART 视角的"运行视角"深入——分代 GC 为什么这样设计、CC 为什么取代 CMS、young CC + full-heap CC 协作的工程动机、为什么 ART 不把堆交给 Kernel
+- **上一篇**：[第 01 篇：Android 内存分类学——5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) 已覆盖了 5 大内存子系统（虚拟地址/物理组织/页分配/回收/控制）的职责切分 + mm_struct 是枢纽 + 与 ART/Framework Process/IO 系列的边界契约 + 5 类稳定性问题（OOM/泄漏/抖动/杀进程/卡顿）+ AOSP 17 第 6 类 MemoryLimiter 越界
+- **下一篇**：[第 03 篇：ART 堆与 GC 的设计动机——为什么这样设计](A03-ART堆与GC的设计动机：为什么这样设计.md) 将覆盖 ART 视角的"运行视角"深入——分代 GC 为什么这样设计、CC 为什么取代 CMS、young CC + full-heap CC 协作的工程动机、为什么 ART 不把堆交给 Kernel
 - **本系列的 README**：[README.md](README.md)
 - **本系列设计思路**：6 阶段 × 15 篇，详见 README "6 阶段路线图"；本篇是阶段 1 的收尾篇，承上启下
 
@@ -374,7 +374,7 @@ SYSCALL_DEFINE3(madvise, unsigned long, start, size_t, len_in, int, behavior) {
 - 内存压力下，App 释放 100MB 的延迟 = 5ms（主动）/ 200-500ms（被动 reclaim）/ N/A（被杀）。
 
 **意义 4：ART 分代 GC 是运行视角的"分阶段释放"**（AOSP 14+ 默认开启，AOSP 17 强化）。
-- AOSP 17 起，ART 默认 young CC + full-heap CC 协作（详见 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md)）。young CC 只回收新生代（~ms 级），full-heap CC 才回收老年代（~10ms-1s）。**这意味着运行视角的"释放"分两阶段——快速释放小对象、慢速释放大对象**。
+- AOSP 17 起，ART 默认 young CC + full-heap CC 协作（详见 [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md)）。young CC 只回收新生代（~ms 级），full-heap CC 才回收老年代（~10ms-1s）。**这意味着运行视角的"释放"分两阶段——快速释放小对象、慢速释放大对象**。
 
 ### 3.5 运行视角的"信息流"——5 层传什么
 
@@ -1043,7 +1043,7 @@ $ adb shell am memory-limiter status
 
 ## 篇尾衔接
 
-下一篇是 **[第 03 篇：ART 堆与 GC 的设计动机——为什么这样设计](03-ART堆与GC的设计动机：为什么这样设计.md)**。
+下一篇是 **[第 03 篇：ART 堆与 GC 的设计动机——为什么这样设计](A03-ART堆与GC的设计动机：为什么这样设计.md)**。
 
 本篇讲的是"双重视角剧本"——一次内存分配/释放跨 5 层（App / ART / FWK / Kernel mm/ / Hardware）怎么协作、传递什么信息、为什么必须 5 层。
 
@@ -1056,7 +1056,7 @@ $ adb shell am memory-limiter status
 - 一次 ART GC 跨 ART / Kernel / Hardware 3 层的信息流
 - AOSP 17 ART GC 的新变化（young + full-heap CC 协作的强化）
 
-→ [下一篇：第 03 篇 · ART 堆与 GC 的设计动机——为什么这样设计](03-ART堆与GC的设计动机：为什么这样设计.md)
+→ [下一篇：第 03 篇 · ART 堆与 GC 的设计动机——为什么这样设计](A03-ART堆与GC的设计动机：为什么这样设计.md)
 
 ---
 

@@ -6,7 +6,7 @@
 >
 > **目标读者**:Android 稳定性框架架构师(已熟悉 Process / MM / FS 基础)
 >
-> **强依赖**:[01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查) + [Memory 07-内存回收](../15-内存管理全链路/07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)(reclaim 算法) + [Memory 05-进程虚拟地址子系统](../15-内存管理全链路/05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)(Page Cache VMA)
+> **强依赖**:[01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查) + [Memory 07-内存回收](../15-内存管理全链路/07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)(reclaim 算法) + [Memory 05-进程虚拟地址子系统](../15-内存管理全链路/05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)(Page Cache VMA)
 >
 > **写作规范**:v5 单版指南(5 段作者前言 + 顶部 7-11 行元信息 + 案例 5 件套)
 
@@ -17,13 +17,13 @@
 
 - **本篇系列角色**：横切专题第 1 篇（IO ↔ MM 桥接，系列价值高地之一）
 - **强依赖**：
-  - [01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4（关键数据结构速查）
+  - [01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4（关键数据结构速查）
   - [Memory 07-内存回收](../15-内存管理全链路/07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)（reclaim 算法）
   - [Memory 05-进程虚拟地址子系统](../15-内存管理全链路/05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)（Page Cache VMA）
 - **承接自**：
   - 01 总览已建立"Page Cache 是 IO 与 MM 共享数据结构"的认知（§7.1）
   - Memory 07 已讲 reclaim 算法的内存视角，本篇从 IO 视角看 reclaim
-- **衔接去**：下一篇 [06-IO 与进程的深度耦合](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 将从 Process 视角看 IO 阻塞（D 状态、IO hang）
+- **衔接去**：下一篇 [06-IO 与进程的深度耦合](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 将从 Process 视角看 IO 阻塞（D 状态、IO hang）
 - **不重复内容**：
   - **Page Cache 的 address_space / radix tree 数据结构** → 详见 [FS 08-页缓存机制详解](../FS/08-页缓存机制详解.md)
   - **reclaim 算法的 LRU 链表、refault 机制** → 详见 [Memory 07-内存回收](../15-内存管理全链路/07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md)
@@ -49,8 +49,8 @@
 
 ## 上下文
 
-- **上一篇**:[04-IO 优先级与 cgroup](04-IO优先级与cgroup-IO控制器.md) — ionice + cgroup v1/v2 io
-- **下一篇**:[06-IO 与进程的深度耦合](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) — IO ↔ Process 桥接
+- **上一篇**:[04-IO 优先级与 cgroup](A04-IO优先级与cgroup-IO控制器.md) — ionice + cgroup v1/v2 io
+- **下一篇**:[06-IO 与进程的深度耦合](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) — IO ↔ Process 桥接
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
 ## 写作标准(沿用 v5 §3 一站式模板)
@@ -585,7 +585,7 @@ static void balance_dirty_pages(struct bdi_writeback *wb,
 [<0>] el0_svc+0x1c/0x40
 ```
 
-**看到 `balance_dirty_pages + io_schedule_timeout` 组合 = 写卡顿的根因**。详见 [06-IO 与进程](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) §4.2。
+**看到 `balance_dirty_pages + io_schedule_timeout` 组合 = 写卡顿的根因**。详见 [06-IO 与进程](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) §4.2。
 
 ### 6.3 dirty ratio 调优
 
@@ -1250,4 +1250,4 @@ IO + 内存类故障
 
 本篇揭示了**内存压力如何变成 IO 压力**——三大传导链(dirty 写回、reclaim IO、swap-out IO)是稳定性架构师排查"系统卡顿/OOM"问题的核心。
 
-下一篇 [06-IO 与进程的深度耦合](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 将从 **Process 视角**看 IO 阻塞：D 状态（uninterruptible）的细分、iowait 统计、IO hang 检测、epoll 与 IO 的协作。IO-内存耦合是"内存侧"的传导链，IO-进程耦合是"进程侧"的传导链——两篇构成"内存-IO-进程"三角的完整图景。
+下一篇 [06-IO 与进程的深度耦合](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) 将从 **Process 视角**看 IO 阻塞：D 状态（uninterruptible）的细分、iowait 统计、IO hang 检测、epoll 与 IO 的协作。IO-内存耦合是"内存侧"的传导链，IO-进程耦合是"进程侧"的传导链——两篇构成"内存-IO-进程"三角的完整图景。

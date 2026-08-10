@@ -10,11 +10,11 @@
 
 - **系列角色**:**跨模块交互** - 场景演示第 2 篇
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)**:cgroup freezer 实现
-  - **[06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:AMS 拦截实现
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**:cgroup freezer 实现
+  - **[06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:AMS 拦截实现
 - **承接自**:**08-场景 1 隐私保护**
-- **衔接去**:**[10-场景 3 应用双开 - UserHandle 多用户魔改](10-场景3-应用双开-UserHandle多用户魔改.md)**
+- **衔接去**:**[10-场景 3 应用双开 - UserHandle 多用户魔改](B10-场景3-应用双开-UserHandle多用户魔改.md)**
 - **不重复内容**:
   - 不重复 **MM_v2-06/07** 已讲的 cgroup 细节(直接引用其结论)
   - 不重复 06 已讲的 AMS 插桩机制(直接引用)
@@ -34,8 +34,8 @@
 
 ## 上下文
 
-- **上一篇**:**[08-场景 1 隐私保护 - 空白通行证与假数据返回](08-场景1-隐私保护-空白通行证与假数据.md)**
-- **下一篇**:**[10-场景 3 应用双开 - UserHandle 多用户魔改](10-场景3-应用双开-UserHandle多用户魔改.md)**
+- **上一篇**:**[08-场景 1 隐私保护 - 空白通行证与假数据返回](B08-场景1-隐私保护-空白通行证与假数据.md)**
+- **下一篇**:**[10-场景 3 应用双开 - UserHandle 多用户魔改](B10-场景3-应用双开-UserHandle多用户魔改.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -211,7 +211,7 @@ App A 在后台,尝试启动 App B
 
 ### 3.2 startActivity 拦截实现
 
-详见 [06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md) 中第 3.3 节的 MIUI 后台治理示例。本节补充关键决策点。
+详见 [06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md) 中第 3.3 节的 MIUI 后台治理示例。本节补充关键决策点。
 
 ### 3.3 OEM 后台策略引擎
 
@@ -835,7 +835,7 @@ private void freezeApp(int uid) {
 
 ## 篇尾衔接
 
-下一篇 **[10-场景 3 应用双开 - UserHandle 多用户魔改](10-场景3-应用双开-UserHandle多用户魔改.md)** 将深入:
+下一篇 **[10-场景 3 应用双开 - UserHandle 多用户魔改](B10-场景3-应用双开-UserHandle多用户魔改.md)** 将深入:
 
 - 痛点场景:微信/QQ 双开需求
 - 4 动作组合方案矩阵:UserHandle 魔改 + UID 隔离 + 沙盒

@@ -11,9 +11,9 @@
 ## 本篇定位（本规范"必含开头段"）
 
 - **本篇系列角色**：**横切专题**（7/10）· Android 17 场景
-- **强依赖**：第 06 篇 [《Target — 5 大核心 Target 详解》](06-DM-5大Target详解.md) 全部 6 大 Target 机制
+- **强依赖**：第 06 篇 [《Target — 5 大核心 Target 详解》](C06-DM-5大Target详解.md) 全部 6 大 Target 机制
 - **承接自**：01 §4 简述 Android 应用，06 深入 Target 机制，本篇把两者结合
-- **衔接去**：第 08 篇 [《源码 — dm.c/dm-table.c 关键函数精读》](08-DM-源码精读.md) 将做源码级精读
+- **衔接去**：第 08 篇 [《源码 — dm.c/dm-table.c 关键函数精读》](C08-DM-源码精读.md) 将做源码级精读
 - **不重复内容**：不重复 06 各 Target 的内部实现
 
 ---
@@ -624,7 +624,7 @@ adb shell vdc cryptfs init --wipe
 
 # 篇尾衔接
 
-下一篇 [第 08 篇 · 源码 — dm.c/dm-table.c 关键函数精读](08-DM-源码精读.md) 将深入：
+下一篇 [第 08 篇 · 源码 — dm.c/dm-table.c 关键函数精读](C08-DM-源码精读.md) 将深入：
 - dm_init / dm_make_request / dm_submit_bio / dm_bio_end_io 精读
 - dm_table_load / dm_table_find_target / dm_table_destroy 精读
 - dm_ioctl 主流程精读
@@ -632,7 +632,7 @@ adb shell vdc cryptfs init --wipe
 
 ---
 
-> **本文档**：[第 07 篇 · 安卓 — DM 在 Android 17 的应用全景](07-DM-Android17应用全景.md)
-> **所属系列**：[Device Mapper 深度解析系列 · v2](README-DM系列.md)
+> **本文档**：[第 07 篇 · 安卓 — DM 在 Android 17 的应用全景](C07-DM-Android17应用全景.md)
+> **所属系列**：[Device Mapper 深度解析系列 · v2](00-系列导读.md)
 > **基线**：AOSP 17 + android17-6.18
 

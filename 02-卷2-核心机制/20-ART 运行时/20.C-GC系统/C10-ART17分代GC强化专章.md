@@ -1,7 +1,7 @@
 # 10.1 ART 17 分代 GC 强化专章:GenCC + 软阈值 + 端侧 LLM(v2 合并单版 · v6 规范)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS,2024-11-17 发布,EOL 2026-12)
-> 本篇角色:综合专章 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) / [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md)
+> 本篇角色:综合专章 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) / [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md)
 > 合并范围:原 10-ART17分代GC强化专章 v2 + ART 17 全局硬变化(读屏障 10ns / 写屏障 30ns / 卡表 128 / Finalizer 池化 / CMS 移除)
 
 ---
@@ -11,20 +11,20 @@
 | 维度 | 本篇承担 | 本篇不涉及 |
 | :--- | :--- | :--- |
 | ART 17 强化 5 大方向(频繁低耗/CPU/卡顿/续航/端侧 LLM) | ✓ 完整覆盖 + 5 方向联动 | — |
-| 软阈值 kSoftThresholdPercent=30% 完整机制 | ✓ 与 GenCC / HeapTaskDaemon 联动 | [05-GenCC专题](05-Generational-CC专题.md) §五有基础 |
-| HeapTaskDaemon 动态间隔(0.5-2s, CPU 忙时 2s, 闲时 0.5s) | ✓ 完整源码 + ART 17 智能调度 | [07-GC调度与触发专题](07-GC调度与触发专题.md) §二有基础 |
+| 软阈值 kSoftThresholdPercent=30% 完整机制 | ✓ 与 GenCC / HeapTaskDaemon 联动 | [05-GenCC专题](C05-Generational-CC专题.md) §五有基础 |
+| HeapTaskDaemon 动态间隔(0.5-2s, CPU 忙时 2s, 闲时 0.5s) | ✓ 完整源码 + ART 17 智能调度 | [07-GC调度与触发专题](C07-GC调度与触发专题.md) §二有基础 |
 | 端侧 LLM 加载的 GC 压力 | ✓ AppFunctions 协同 + dm-pcache | — |
 | ART 17 与旧 App 兼容性的 4 大类影响 | ✓ 完整覆盖 + GC 参数变化对比 | — |
 | ART 17 GC 参数变化对比(Android 10-16 vs 17) | ✓ 完整对比表 | — |
-| 读屏障 30ns→10ns(inlined) | ✓ 强化要点 + 跨篇一致性 | [04-CC-GC专题](04-CC-GC专题.md) §三 + §八有完整机制 |
-| 写屏障 50ns→30ns(SIMD + 内联) | ✓ 强化要点 + 跨篇一致性 | [05-GenCC专题](05-Generational-CC专题.md) §七有完整机制 |
-| 卡表 kCardSize 512→128 | ✓ 强化要点 + false dirty 减少 | [01-基础理论专题](01-基础理论专题.md) §六有数据结构 |
-| Finalizer 1→4 池化 | ✓ 强化要点 + 慢对象提前标记 | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §四 + §七有完整机制 |
+| 读屏障 30ns→10ns(inlined) | ✓ 强化要点 + 跨篇一致性 | [04-CC-GC专题](C04-CC-GC专题.md) §三 + §八有完整机制 |
+| 写屏障 50ns→30ns(SIMD + 内联) | ✓ 强化要点 + 跨篇一致性 | [05-GenCC专题](C05-Generational-CC专题.md) §七有完整机制 |
+| 卡表 kCardSize 512→128 | ✓ 强化要点 + false dirty 减少 | [01-基础理论专题](C01-基础理论专题.md) §六有数据结构 |
+| Finalizer 1→4 池化 | ✓ 强化要点 + 慢对象提前标记 | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §四 + §七有完整机制 |
 | 实战案例(2 个) | ✓ 老 App 兼容性 + Finalizer 阻塞 | — |
-| GC 算法机制(CMS/CC/GenCC) | — | [03-CMS-GC专题](03-CMS-GC专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) |
-| 6 机制 × 3 算法全局视角 | — | [01-基础理论专题](01-基础理论专题.md) §八 |
+| GC 算法机制(CMS/CC/GenCC) | — | [03-CMS-GC专题](C03-CMS-GC专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| 6 机制 × 3 算法全局视角 | — | [01-基础理论专题](C01-基础理论专题.md) §八 |
 
-**承接自**:[01-基础理论专题](01-基础理论专题.md) §六-九 + [04-CC-GC专题](04-CC-GC专题.md) §八 + [05-Generational-CC专题](05-Generational-CC专题.md) §七 + [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §四 + §七 + §十 已分别讲 GC 各机制的 ART 17 强化细节;本篇是**ART 17 强化专章**——把 4 专题的 ART 17 强化汇总成全局视角,补充跨机制联动(软阈值 × HeapTaskDaemon × GenCC × Reference) + 实战案例。
+**承接自**:[01-基础理论专题](C01-基础理论专题.md) §六-九 + [04-CC-GC专题](C04-CC-GC专题.md) §八 + [05-Generational-CC专题](C05-Generational-CC专题.md) §七 + [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §四 + §七 + §十 已分别讲 GC 各机制的 ART 17 强化细节;本篇是**ART 17 强化专章**——把 4 专题的 ART 17 强化汇总成全局视角,补充跨机制联动(软阈值 × HeapTaskDaemon × GenCC × Reference) + 实战案例。
 
 **衔接去**:本系列最终篇,无衔接去(下一专题是 11-实战案例合辑,但 11 是横向整合,不属于系列主线)。
 
@@ -76,12 +76,12 @@ v1 03-GC 系统 9 大子系列(109 篇)系统讲过 GC 基础 + 各代实现 + �
 
 | 强化项 | 涉及专题 | 关键变化 | 性能收益 |
 |------|----------|---------|---------|
-| **读屏障 inlined** | [04-CC-GC专题](04-CC-GC专题.md) §三 + §八 | 函数调用 30ns → AOT 内联 10ns | **3x 加速** |
-| **写屏障 SIMD + 内联** | [05-Generational-CC专题](05-Generational-CC专题.md) §七 | 50ns → 30ns(SIMD + 内联)+ 同代检查 20ns → 3ns(异或) | **1.7x 加速** |
-| **卡表 kCardSize 512→128** | [01-基础理论专题](01-基础理论专题.md) §六 | 粒度变细 4 倍, false dirty 减少 ~75% | **Minor GC 扫描 -30%** |
-| **Finalizer 1→4 池化** | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §四 + §七 | 4 线程并行 + 优先级调度 + 慢对象提前标记 | **-75% finalize 排队** |
-| **软阈值 kSoftThresholdPercent=30%** | [05-Generational-CC专题](05-Generational-CC专题.md) §五 | 软阈值比硬阈值(10%)更早触发 Minor GC | **频繁低耗** |
-| **CMS 移除** | [01-基础理论专题](01-基础理论专题.md) §九 | API 37+ 完全移除 CMS, 默认 GenCC | **GC 算法统一** |
+| **读屏障 inlined** | [04-CC-GC专题](C04-CC-GC专题.md) §三 + §八 | 函数调用 30ns → AOT 内联 10ns | **3x 加速** |
+| **写屏障 SIMD + 内联** | [05-Generational-CC专题](C05-Generational-CC专题.md) §七 | 50ns → 30ns(SIMD + 内联)+ 同代检查 20ns → 3ns(异或) | **1.7x 加速** |
+| **卡表 kCardSize 512→128** | [01-基础理论专题](C01-基础理论专题.md) §六 | 粒度变细 4 倍, false dirty 减少 ~75% | **Minor GC 扫描 -30%** |
+| **Finalizer 1→4 池化** | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §四 + §七 | 4 线程并行 + 优先级调度 + 慢对象提前标记 | **-75% finalize 排队** |
+| **软阈值 kSoftThresholdPercent=30%** | [05-Generational-CC专题](C05-Generational-CC专题.md) §五 | 软阈值比硬阈值(10%)更早触发 Minor GC | **频繁低耗** |
+| **CMS 移除** | [01-基础理论专题](C01-基础理论专题.md) §九 | API 37+ 完全移除 CMS, 默认 GenCC | **GC 算法统一** |
 
 **对读者有什么用**:这 6 项硬变化是 ART 17 GC 性能跃迁的"基础设施"——读屏障/写屏障/卡表/Finalizer 池化是底层机制优化,软阈值/CMS 移除是上层策略调整。**所以呢**:升级 Android 17 后,所有 6 项都是自动收益,无需 App 主动适配;但老 App 的 GC 调优参数(对象池 / 反射关闭 / 软阈值假设)会失效,需要重新评估。
 
@@ -790,7 +790,7 @@ Step 5: 验证:Minor GC 频率从 2-3 次/秒降到 0.5-1 次/秒
 
 ## 八、实战案例 2:Finalizer 阻塞 200ms→< 50ms(ART 17 池化)
 
-> **本案例基于典型模式构造**(与 [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §九.3 案例 3 对齐)
+> **本案例基于典型模式构造**(与 [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §九.3 案例 3 对齐)
 
 ### 8.1 现象
 
@@ -877,7 +877,7 @@ public class NativeResource {
 
 ### 8.5 ART 17 Finalizer 池化关键源码
 
-**FinalizerThreadPool 核心实现**(与 [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §七对齐):
+**FinalizerThreadPool 核心实现**(与 [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §七对齐):
 
 ```java
 // E:\smc-pub\01-Mechanism\Runtime\ART\03-GC系统\libcore\libart\src\main\java\java\lang\Daemons.java
@@ -1089,7 +1089,7 @@ HeapTaskDaemon 动态间隔(0.5-2s)+ Finalizer 4 线程池化是 ART 17 GC 的�
 
 ### Takeaway 4:v1 9 大子系列 + v2 专章 = 完整 ART GC 全景
 
-- **v1 系统讲 GC 基础 + 5 代实现 + 风险治理** —— [01-基础理论专题](01-基础理论专题.md) / [03-CMS-GC专题](03-CMS-GC专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) / [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) / [09-GC诊断与治理专题](09-GC诊断与治理专题.md)
+- **v1 系统讲 GC 基础 + 5 代实现 + 风险治理** —— [01-基础理论专题](C01-基础理论专题.md) / [03-CMS-GC专题](C03-CMS-GC专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) / [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) / [09-GC诊断与治理专题](C09-GC诊断与治理专题.md)
 - **v2 讲 ART 17 强化 + 软阈值 + 端侧 LLM + 兼容性** —— 本篇
 - **一起读** —— ART GC 全景(从 CMS → CC → GenCC → ART 17 强化)
 
@@ -1148,7 +1148,7 @@ HeapTaskDaemon 动态间隔(0.5-2s)+ Finalizer 4 线程池化是 ART 17 GC 的�
 
 | 序号 | 量化描述 | 数量级 | 依据 |
 |------|---------|--------|------|
-| 1 | Android 10-16 Minor GC 频率 | 0.1-1 次/秒 | §二.1 + [05-GenCC专题](05-Generational-CC专题.md) §五 |
+| 1 | Android 10-16 Minor GC 频率 | 0.1-1 次/秒 | §二.1 + [05-GenCC专题](C05-Generational-CC专题.md) §五 |
 | 2 | ART 17 Minor GC 频率 | 0.5-3 次/秒 | §二.1 + §三.1 |
 | 3 | ART 17 CPU 占用降低 | 5-15% | §二.2(官方公告) |
 | 4 | ART 17 续航提升 | 3-8% | §二.4(官方公告) |
@@ -1163,16 +1163,16 @@ HeapTaskDaemon 动态间隔(0.5-2s)+ Finalizer 4 线程池化是 ART 17 GC 的�
 | 13 | Heap 布局变化率 | 20% | §六.1 |
 | 14 | Reference 变化率 | 15% | §六.1 |
 | 15 | 第三方库不兼容率 | 10% | §六.1 |
-| 16 | 读屏障开销(AOSP 14) | ~30ns(函数调用) | [04-CC-GC专题](04-CC-GC专题.md) §三.4 |
-| 17 | 读屏障开销(AOSP 17) | ~10ns(inlined) | [04-CC-GC专题](04-CC-GC专题.md) §三.4 + §八 |
-| 18 | 写屏障开销(AOSP 14) | ~50ns | [05-GenCC专题](05-Generational-CC专题.md) §七 |
-| 19 | 写屏障开销(AOSP 17) | ~30ns(SIMD + 内联) | [05-GenCC专题](05-Generational-CC专题.md) §七 |
-| 20 | 卡表 kCardSize(AOSP 14) | 512 B | [01-基础理论专题](01-基础理论专题.md) §六.3 |
-| 21 | 卡表 kCardSize(AOSP 17) | 128 B | [01-基础理论专题](01-基础理论专题.md) §六.3 |
-| 22 | Finalizer 线程数(AOSP 14) | 1(单线程) | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §四 |
-| 23 | Finalizer 线程数(AOSP 17) | 4(池化) | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §四 + §七 |
-| 24 | 1000 个 finalize() 总耗时(AOSP 14) | 30000s(8h) | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §九.3 |
-| 25 | 1000 个 finalize() 总耗时(AOSP 17) | 7500s(2h) | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) §九.3 |
+| 16 | 读屏障开销(AOSP 14) | ~30ns(函数调用) | [04-CC-GC专题](C04-CC-GC专题.md) §三.4 |
+| 17 | 读屏障开销(AOSP 17) | ~10ns(inlined) | [04-CC-GC专题](C04-CC-GC专题.md) §三.4 + §八 |
+| 18 | 写屏障开销(AOSP 14) | ~50ns | [05-GenCC专题](C05-Generational-CC专题.md) §七 |
+| 19 | 写屏障开销(AOSP 17) | ~30ns(SIMD + 内联) | [05-GenCC专题](C05-Generational-CC专题.md) §七 |
+| 20 | 卡表 kCardSize(AOSP 14) | 512 B | [01-基础理论专题](C01-基础理论专题.md) §六.3 |
+| 21 | 卡表 kCardSize(AOSP 17) | 128 B | [01-基础理论专题](C01-基础理论专题.md) §六.3 |
+| 22 | Finalizer 线程数(AOSP 14) | 1(单线程) | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §四 |
+| 23 | Finalizer 线程数(AOSP 17) | 4(池化) | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §四 + §七 |
+| 24 | 1000 个 finalize() 总耗时(AOSP 14) | 30000s(8h) | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §九.3 |
+| 25 | 1000 个 finalize() 总耗时(AOSP 17) | 7500s(2h) | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) §九.3 |
 | 26 | 单个 finalize() 阻塞 200ms 业务影响(AOSP 14) | 200ms 队列串行 | §八.4 |
 | 27 | 单个 finalize() 阻塞 200ms 业务影响(AOSP 17) | < 50ms 池化均摊 | §八.6 |
 | 28 | Finalizer 队列长度(AOSP 14) | 234 | §八.6 |

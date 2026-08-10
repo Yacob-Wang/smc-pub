@@ -6,7 +6,7 @@
 >
 > **目标读者**:Android 稳定性框架架构师(已熟悉 Process / MM / FS 基础)
 >
-> **强依赖**:[01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md)(IO 链路全景) + [10-IO 风险全景与诊断工具链](10-IO稳定性风险全景与诊断工具链.md) §9-§10(ftrace / Perfetto 工具) + 所有前 9 篇(eBPF 可观测本系列涉及的所有 IO 子系统)
+> **强依赖**:[01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md)(IO 链路全景) + [10-IO 风险全景与诊断工具链](10-IO稳定性风险全景与诊断工具链.md) §9-§10(ftrace / Perfetto 工具) + 所有前 9 篇(eBPF 可观测本系列涉及的所有 IO 子系统)
 >
 > **写作规范**:v5 单版指南(5 段作者前言 + 顶部 7-11 行元信息 + 案例 5 件套)
 
@@ -17,7 +17,7 @@
 
 - **本篇系列角色**：延伸专题（横切型，单篇收官）—— 把现有 IO 系列"工具箱"从 ftrace / Perfetto 提升到 eBPF
 - **强依赖**：
-  - [01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md)（IO 链路全景）
+  - [01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md)（IO 链路全景）
   - [10-IO 风险全景与诊断工具链](10-IO稳定性风险全景与诊断工具链.md) §9-§10（ftrace / Perfetto 工具）
   - 所有前 9 篇（eBPF 可观测本系列涉及的所有 IO 子系统）
 - **承接自**：
@@ -29,7 +29,7 @@
 - **不重复内容**：
   - **ftrace / Perfetto 基础用法** → 详见 [10 §9-§10](10-IO稳定性风险全景与诊断工具链.md)
   - **blktrace / btt 的块层追踪** → 详见 [10 §9.4](10-IO稳定性风险全景与诊断工具链.md)
-  - **IO 调度器 / Block 层 / Page Cache 的实现细节** → 详见 [02](02-IO调度器与多队列架构.md) / [03](03-Block层核心机制：bio-request-plug-merge-throttle.md) / [05](05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md)
+  - **IO 调度器 / Block 层 / Page Cache 的实现细节** → 详见 [02](A02-IO调度器与多队列架构.md) / [03](A03-Block层核心机制：bio-request-plug-merge-throttle.md) / [05](A05-IO与内存的深度耦合：Page-Cache脏页回写、回收路径、swap-IO.md)
 - **本篇的核心价值**：让稳定性架构师**用 eBPF 工具深入到内核内部**，回答"为什么 ftrace 看不到、blktrace 不够灵活"的问题——例如**条件过滤(只追踪某个进程)、动态聚合(实时 IO 延迟分布)、生产环境低开销追踪**。
 
 ## 校准决策日志
@@ -968,7 +968,7 @@ cat /proc/$(pidof system_server)/task/*/stack 2>/dev/null | grep sdcard
 2. 等待的 completion 永远不发生
 3. sdcard daemon 整个 IO 链路卡死
 
-**根因**：底层 ext4 IO hang（参考 [06 §11 案例 1](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md)）。
+**根因**：底层 ext4 IO hang（参考 [06 §11 案例 1](A06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md)）。
 
 ### 修复方案
 

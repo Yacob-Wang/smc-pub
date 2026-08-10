@@ -374,7 +374,7 @@ for (int i = 0; i < 1000; i++) {
 | 模块 | 路径 | 关键 |
 |:-----|:-----|:-----|
 | Window 机制 | [01-Mechanism/Framework/Window 系列](../../01-Mechanism/Framework/Window/) 11 篇 | Window |
-| Choreographer | [01-Mechanism/Framework/Window/05-Surface管理与SurfaceFlinger交互](../../02-卷2-核心机制/19-显示与渲染/05-Surface管理与SurfaceFlinger交互.md) | SurfaceFlinger |
+| Choreographer | [01-Mechanism/Framework/Window/05-Surface管理与SurfaceFlinger交互](02-卷2-核心机制/19-显示与渲染/19.B-Window系统/B05-Surface管理与SurfaceFlinger交互.md) | SurfaceFlinger |
 | Perfetto | [04-Tool/Perfetto 系列](../../04-Tool/Perfetto/) 5 篇 | 抓 trace |
 | OC02 ANR | [OC02-ANR 响应剧本](../../03-卷3-调查工具/36-Oncall%20与应急响应/OC02-ANR响应剧本.md) | 黄金 5/15/30 |
 | S01-ANR | [02-Symptom/S01-ANR/01-症状机制](../../../04-卷4-稳定性症状/35-ANR 深度/01-症状机制.md) | ANR |

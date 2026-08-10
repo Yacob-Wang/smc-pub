@@ -10,10 +10,10 @@
 
 - **系列角色**:**核心机制** - 第 2 层(HAL 层)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**:理解"6 层 × 4 动作"
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)**:理解 Kernel 层 Vendor Hook
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**:理解"6 层 × 4 动作"
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**:理解 Kernel 层 Vendor Hook
 - **承接自**:**02-Kernel 层** 已讲 Kernel 侧触控中断 + EAS 调度
-- **衔接去**:**[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](04-Native层Hook-Bionic与Skia渲染拦截.md)**
+- **衔接去**:**[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](B04-Native层Hook-Bionic与Skia渲染拦截.md)**
 - **不重复内容**:
   - 不重复 **Input-02/03** 已讲的 InputReader 事件分发(直接引用其结论)
   - 不重复 02 已讲的内核侧触控中断(本章聚焦 HAL 用户态接口)
@@ -34,8 +34,8 @@
 
 ## 上下文
 
-- **上一篇**:**[02-Kernel 层 Hook - Vendor Hook 与 eBPF](02-Kernel层Hook-Vendor_Hook与eBPF.md)**
-- **下一篇**:**[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](04-Native层Hook-Bionic与Skia渲染拦截.md)**
+- **上一篇**:**[02-Kernel 层 Hook - Vendor Hook 与 eBPF](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**
+- **下一篇**:**[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](B04-Native层Hook-Bionic与Skia渲染拦截.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -938,7 +938,7 @@ ndk::ScopedAStatus TouchImpl::setSamplingRate(int rateHz) {
 
 ## 篇尾衔接
 
-下一篇 **[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](04-Native层Hook-Bionic与Skia渲染拦截.md)** 将深入:
+下一篇 **[04-Native 层 Hook - Bionic 与 Skia 渲染拦截](B04-Native层Hook-Bionic与Skia渲染拦截.md)** 将深入:
 
 - Native 层 Hook 的特殊价值(比 Framework 早,比 ART 灵活)
 - Bionic 库拦截:malloc/free/pthread 的 OEM 魔改

@@ -15,13 +15,13 @@
 <!-- AUTHOR_ONLY:START -->
 # 本篇定位
 - **本篇系列角色**：核心机制（阶段 2 第 1 篇 · 分配视角的"N 堆"篇）
-- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) §2.1 全景图、§3.2 mm_struct 枢纽、§3.3 子系统耦合点；以及 [第 03 篇：ART 堆与 GC 的设计动机](03-ART堆与GC的设计动机：为什么这样设计.md) §1.4 ART vs Native 堆边界
+- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) §2.1 全景图、§3.2 mm_struct 枢纽、§3.3 子系统耦合点；以及 [第 03 篇：ART 堆与 GC 的设计动机](A03-ART堆与GC的设计动机：为什么这样设计.md) §1.4 ART vs Native 堆边界
 - **承接自**：第 03 篇已覆盖 ART 堆为什么独立（Kernel 看不到对象头、GC 兼容性、JNI 引用追踪），本篇进入 Native 堆视角——为什么 libc 也要有自己一套分配器、为什么 Android 不复用 jemalloc / tcmalloc、scudo 的"安全优先"哲学是什么
 - **衔接去**：第 05 篇《进程虚拟地址子系统：mmap / VMA / 缺页的设计哲学》会进入 Kernel mm/ 视角——把 Native 堆的 mmap 请求"翻译"成 vaddr + VMA 字段
 - **不重复内容**：
-  - 5 大子系统职责切分 + mm_struct 字段表 → [第 01 篇](01-Android内存分类学：5大管理职责与全景.md) §2/§3
-  - ART 堆设计动机（5 Space / GC 演进 / GenCC） → [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §1-§3
-  - ART 堆与 Native 堆的协作边界（mmap / 引用追踪） → [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §4 + §1.4
+  - 5 大子系统职责切分 + mm_struct 字段表 → [第 01 篇](A01-Android内存分类学：5大管理职责与全景.md) §2/§3
+  - ART 堆设计动机（5 Space / GC 演进 / GenCC） → [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) §1-§3
+  - ART 堆与 Native 堆的协作边界（mmap / 引用追踪） → [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) §4 + §1.4
   - 一次 page fault 跨 5 层协作完整时序 → [第 11 篇：一次 page fault 的 5 层协作——跨层架构全景](11-一次page-fault的5层协作：跨层架构全景.md)
   - cgroup memcg / LMKD / MemoryLimiter 杀进程 → [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md)
 - **本篇的核心价值**：第 03 篇讲"ART 堆为什么独立"（ART 视角），本篇讲"Native 堆为什么也独立"（libc 视角）。两篇合在一起回答"Android 进程内为什么有 2 套独立的堆"——这是稳定性架构师必须建立的**"二象限分配"**认知。
@@ -42,8 +42,8 @@
 我是一名 Android 稳定性架构师，正在系统学习 Android 内存管理。本篇是 Memory_Management 系列的第 4 篇，主题是"Native 堆与分配器的设计动机"——**不讲 scudo 怎么用，讲 scudo 为什么要这样设计、为什么 Android 不复用 jemalloc / tcmalloc**。
 
 # 上下文
-- **上一篇**：[第 03 篇：ART 堆与 GC 的设计动机](03-ART堆与GC的设计动机：为什么这样设计.md) 已覆盖 ART 堆为什么独立（Kernel 看不到对象头、GC 兼容性、JNI 引用追踪）、5 Space 设计动机、GC 演进（CMS → CC → GenCC）、AOSP 17 软阈值 + Humongous Region + 动态配额
-- **下一篇**：[第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) 将覆盖 Kernel mm/ 视角——Native 堆的 mmap 请求怎么翻译成 vaddr + VMA 字段
+- **上一篇**：[第 03 篇：ART 堆与 GC 的设计动机](A03-ART堆与GC的设计动机：为什么这样设计.md) 已覆盖 ART 堆为什么独立（Kernel 看不到对象头、GC 兼容性、JNI 引用追踪）、5 Space 设计动机、GC 演进（CMS → CC → GenCC）、AOSP 17 软阈值 + Humongous Region + 动态配额
+- **下一篇**：[第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) 将覆盖 Kernel mm/ 视角——Native 堆的 mmap 请求怎么翻译成 vaddr + VMA 字段
 - **本系列的 README**：[README.md](README.md)
 - **本系列设计思路**：6 阶段 × 15 篇（全景 → 分配 → 跟踪+限额 → 跨层协作 → 分配+保护协同 → 演进+未来），本篇属于阶段 2 开头
 
@@ -1759,12 +1759,12 @@ adb shell logcat -s libc | grep -E "scudo|ImageProc"
 - **ART 03-GC 系统**：[ART 分代假说](../Runtime/ART/03-GC系统/05-Generational-CC/01-分代假说.md) — 对比 ART 堆和 Native 堆的"自治"哲学
 - **ART 05-JNI 02**：[ART17-JNI 优化与 Hook 兼容性](../Runtime/ART/05-JNI/02-ART17-JNI优化与Hook兼容性-v2.md) — 验证 §1 Native 堆 vs JNI 协作
 - **Process 06**：[Framework 视角的 Kernel 进程接口](../13-进程与生命周期/13.B-进程生命周期/06-Framework视角的Kernel进程接口_procfs_cgroup_pidfd.md) — cgroup memory.max 限额接口
-- **本系列 03**：[第 03 篇：ART 堆与 GC](03-ART堆与GC的设计动机：为什么这样设计.md) — 对比 ART 堆和 Native 堆的"双堆对照"
-- **本系列 05**：[第 05 篇：进程虚拟地址子系统](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) — Native 堆的 mmap 请求"翻译"成 vaddr + VMA 字段
+- **本系列 03**：[第 03 篇：ART 堆与 GC](A03-ART堆与GC的设计动机：为什么这样设计.md) — 对比 ART 堆和 Native 堆的"双堆对照"
+- **本系列 05**：[第 05 篇：进程虚拟地址子系统](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) — Native 堆的 mmap 请求"翻译"成 vaddr + VMA 字段
 
 ---
 
-→ [下一篇：第 5 篇 · 进程虚拟地址子系统：mmap / VMA / 缺页的设计哲学](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)
+→ [下一篇：第 5 篇 · 进程虚拟地址子系统：mmap / VMA / 缺页的设计哲学](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md)
 
 ---
 

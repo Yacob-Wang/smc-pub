@@ -28,8 +28,8 @@
   - 5 大内存子系统全景 + mm_struct 字段 → 详见 [第 01 篇](01-Android内存分类学：5大管理职责与全景.md)
   - cgroup v1→v2 memcg 节点级限额 → 详见 [第 08 篇](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md)
   - ART 堆分代 + Concurrent Copying + full-heap CC → 详见 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md)
-  - page fault 跨 5 层协作完整剧本 → 详见 [第 11 篇](11-一次page-fault的5层协作：跨层架构全景.md)
-  - LMKD / MemoryLimiter 杀进程决策链 + adj 体系 → 详见 [第 13 篇](13-保护与释放的协同：adj体系与4大释放源.md)
+  - page fault 跨 5 层协作完整剧本 → 详见 [第 11 篇](B11-一次page-fault的5层协作：跨层架构全景.md)
+  - LMKD / MemoryLimiter 杀进程决策链 + adj 体系 → 详见 [第 13 篇](B13-保护与释放的协同：adj体系与4大释放源.md)
   - Native 堆 / scudo 分配器取舍 → 详见 [第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)
 - **本篇的核心价值**：第 08 篇讲"Kernel 账本怎么记、怎么限"，第 10 篇（本篇）讲"Framework 账本怎么记、为什么必须自己记"——把第 01 篇 §3.2 留的"Framework 账本角色"挖到字段层面：每一维是 1 个 long、每个字段都有 trigger 时机、每次写入都有 1 把锁。**架构师读完后应能回答：dumpsys meminfo 那个数字到底从哪来、几秒前采的、谁采的、跟 cgroup 那个数字为什么不一致。**
 
@@ -53,7 +53,7 @@
 
 # 上下文
 - **上一篇**：[第 09 篇：杀进程决策子系统——LMKD / MemoryLimiter 的协同](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) 已覆盖了 LMKD 杀进程决策（事件触发 + adj 决策树 + kill 执行），但**没讲** adj 决策**依赖**的内存账本字段是怎么来的、几秒前采的、谁采的——本篇接续
-- **下一篇**：[第 11 篇：一次 page fault 的 5 层协作——跨层架构全景](11-一次page-fault的5层协作：跨层架构全景.md) 将用一次完整内存事件，把 5 层（App / ART / FWK / Kernel mm/ / Hardware）串成完整时序剧本——本篇是"F WK 层账本"的独立切片
+- **下一篇**：[第 11 篇：一次 page fault 的 5 层协作——跨层架构全景](B11-一次page-fault的5层协作：跨层架构全景.md) 将用一次完整内存事件，把 5 层（App / ART / FWK / Kernel mm/ / Hardware）串成完整时序剧本——本篇是"F WK 层账本"的独立切片
 - **本系列的 README**：[README.md](README.md)
 - **本篇的强依赖**：第 01 篇 §3.2（Framework 账本角色）、第 02 篇（Framework 账本与 Kernel 账本协作）、第 08 篇（memcg 账本作为对比）
 
@@ -416,7 +416,7 @@ void updateTrimMemoryLevel(...) {
 }
 ```
 
-> **架构师视角**：`trimMemoryLevel` 是**单调递增**的——已经从 `RUNNING_MODERATE` 通知过的进程，下次 trimMemory 计算结果**不能低**于这个等级，否则 App 收到的通知会"倒退"（违反 [第 13 篇](13-保护与释放的协同：adj体系与4大释放源.md) 设计的"等级只升不降"约束）。
+> **架构师视角**：`trimMemoryLevel` 是**单调递增**的——已经从 `RUNNING_MODERATE` 通知过的进程，下次 trimMemory 计算结果**不能低**于这个等级，否则 App 收到的通知会"倒退"（违反 [第 13 篇](B13-保护与释放的协同：adj体系与4大释放源.md) 设计的"等级只升不降"约束）。
 
 ### 写入路径 4：dumpsys meminfo 读取时（被动更新）
 
@@ -693,7 +693,7 @@ ActivityManager: Process com.tencent.mm (pid 32100) has died
 
 # 篇尾衔接
 
-下一篇 [第 11 篇：一次 page fault 的 5 层协作——跨层架构全景](11-一次page-fault的5层协作：跨层架构全景.md) 会用一次完整内存事件（malloc → page fault → minor fault → zero page → page reclaim），把 5 层（App / ART / FWK / Kernel mm/ / Hardware）串成完整时序剧本。本篇是 **"FWK 层账本"** 的独立切片——下一篇会把 FWK 层的 14 字段放回 5 层剧本中看：账本在 page fault 时刻**被谁读、被谁写、读到时新鲜度如何**。
+下一篇 [第 11 篇：一次 page fault 的 5 层协作——跨层架构全景](B11-一次page-fault的5层协作：跨层架构全景.md) 会用一次完整内存事件（malloc → page fault → minor fault → zero page → page reclaim），把 5 层（App / ART / FWK / Kernel mm/ / Hardware）串成完整时序剧本。本篇是 **"FWK 层账本"** 的独立切片——下一篇会把 FWK 层的 14 字段放回 5 层剧本中看：账本在 page fault 时刻**被谁读、被谁写、读到时新鲜度如何**。
 
 ---
 

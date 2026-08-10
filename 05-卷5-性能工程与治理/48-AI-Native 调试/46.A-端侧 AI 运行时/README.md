@@ -94,4 +94,4 @@ R01（总览）→ R02（AI HAL）→ R03（NNAPI）→ R04（TFLite）→ R05�
 
 ---
 
-> **子系列导航**：[← AI Native X 总览](../README-AI_Native_X系列.md) | [02 AI_Native_OS →](../02_AI_Native_OS/README.md) | [03 AI_for_Stability →](../../../05-Governance/AI-Native/03_AI_for_Stability/README.md)
+> **子系列导航**：[← AI Native X 总览](../README-AI_Native_X系列.md) | [02 AI_Native_OS →](../02_AI_Native_OS/README.md) | [03 AI_for_Stability →](07-卷7-APM与工程治理/46-AI-Native 调试/00-AI_for_Stability导读.md)

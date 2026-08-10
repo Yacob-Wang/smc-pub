@@ -32,7 +32,7 @@
 
 - 上一篇：无（系列起点）
 - 下一篇：[CG-02 cgroup 核心抽象](02-cgroup核心抽象_subsys_css_cftype_cgroup_file.md) 将讲 cgroup 的 4 个核心数据结构
-- 本系列 README：[README-cgroup系列.md](../README-cgroup系列.md)
+- 本系列 README：[README-cgroup系列.md](00-系列导读.md)
 
 # 写作标准
 

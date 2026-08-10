@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · 网络切换问题
 >
-> **强依赖**：[01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) · [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) · [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md)
+> **强依赖**：[01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) · [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) · [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 ConnectivityService 怎么在 WiFi / Mobile / Ethernet / VPN 多个网络间"选路 / 评分 / 切换"讲清楚——oncall 5 秒定位"为什么 app 用了错的网络"
-- **不是**：不复述 [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) / [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md)（本文是上层"选路"层）；不复述 [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md)（本文偏 java framework 层）
-- **承接自**：[03 DNS / DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) 5 秒流程 → 本文讲"5 秒里第 0 秒选哪张网卡"
-- **衔接去**：[05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) / [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) / [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md)
+- **不是**：不复述 [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) / [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md)（本文是上层"选路"层）；不复述 [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md)（本文偏 java framework 层）
+- **承接自**：[03 DNS / DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) 5 秒流程 → 本文讲"5 秒里第 0 秒选哪张网卡"
+- **衔接去**：[05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) / [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) / [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md)
 
 ## 校准决策日志
 
@@ -437,12 +437,12 @@ $ adb shell settings put global captive_portal_server "captive.apple.com"
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
-| [02 TCP/IP 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | 上篇 |
-| [03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) | 上篇 |
-| [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) | 续篇 |
-| [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
-| [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
+| [01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
+| [02 TCP/IP 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | 上篇 |
+| [03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) | 上篇 |
+| [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) | 续篇 |
+| [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
+| [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
 | [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md) | 卡顿 |
 | [03-Forensics/F04-NE/01-取证机制](../../../../04-卷4-稳定性症状/37-Native 异常/01-取证机制.md) | NE 取证 |
 
@@ -465,9 +465,9 @@ $ adb shell settings put global captive_portal_server "captive.apple.com"
 ConnectivityService 在网络栈里属于**"选路层"**——4+ 网络并存时，CS 决定"app 走哪张网卡"。
 
 下一步推荐读：
-- [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) — iptables / 路由
-- [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) — WiFi 协议栈
-- [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) — Mobile Data 协议栈
+- [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) — iptables / 路由
+- [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) — WiFi 协议栈
+- [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) — Mobile Data 协议栈
 
 ---
 

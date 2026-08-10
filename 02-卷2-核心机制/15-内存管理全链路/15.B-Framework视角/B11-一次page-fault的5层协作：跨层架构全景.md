@@ -17,7 +17,7 @@
 - **本篇系列角色**：横切专题——阶段 4 跨层协作的"价值最高一篇"（README §阶段 4 标注）
 - **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) §2.2（5 大子系统一览）、§3.2（mm_struct 枢纽）、§3.3（虚拟地址 ↔ 页分配耦合点）；[第 02 篇：一个 byte 的双重视角](02-一个byte的双重视角：加载与运行的融会贯通.md) §4（一次分配 + 一次回收的 5 层信息流时序）；[第 05 篇：进程虚拟地址子系统——mmap / VMA / 缺页的设计哲学](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) §5（缺页 5 层协作骨架）；[第 06 篇：物理内存组织与伙伴系统——Node / Zone / Page 的设计](06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md) §7（page_alloc 物理页分配）
 - **承接自**：[第 02 篇 §4](02-一个byte的双重视角：加载与运行的融会贯通.md) 已给"一次分配的 5 层信息流"（自上而下 + ACK 自下而上），[第 05 篇 §5.2](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) 已给"缺页 5 层协作骨架"——本篇**不重复** 5 层基础架构和骨架时序，只**展开 4 个方面**：(a) 一次 page fault 的**完整 4 阶段时序**（触发 → 路由 → 执行 → 记账，含每步函数调用栈和典型延迟）；(b) page fault 路径上的**4 大决策点**（anonymous vs file / cold vs warm / reclaim 触发 / OOM 触发）分别在 5 层的哪一段决定；(c) page fault 路径上的**5 层账本同步**（mm_struct / PTE / ART GC / FWK ProcessRecord / cgroup memory.current）——5 层账本不是"实时一致"，是有 1-100ms 同步延迟；(d) page fault 触发的**延伸路径**（reclaim 路径、OOM 路径、MemoryLimiter 越界）——page fault 不是"局部事件"，是 5 层系统里"可观测的窗口"
-- **衔接去**：[第 12 篇：分配与回收的设计权衡——ART 堆 / Native 堆 / mmap 的隔离边界](12-分配与回收的设计权衡：ART堆-Native堆-mmap的隔离边界.md) 会从 page fault 这个"分配入口"出发，**讲清 3 种分配方式（ART 堆 / Native 堆 / mmap）的隔离边界**——为什么 App 申请内存要分 3 套、各自走哪条 page fault 路径；[第 13 篇：保护与释放的协同——adj 体系与 4 大释放源](13-保护与释放的协同：adj体系与4大释放源.md) 会从 page fault 触发的 OOM 路径**下沉到 adj 体系**——page fault 失败 → cgroup OOM → adj 决策 → LMKD / MemoryLimiter 杀进程
+- **衔接去**：[第 12 篇：分配与回收的设计权衡——ART 堆 / Native 堆 / mmap 的隔离边界](12-分配与回收的设计权衡：ART堆-Native堆-mmap的隔离边界.md) 会从 page fault 这个"分配入口"出发，**讲清 3 种分配方式（ART 堆 / Native 堆 / mmap）的隔离边界**——为什么 App 申请内存要分 3 套、各自走哪条 page fault 路径；[第 13 篇：保护与释放的协同——adj 体系与 4 大释放源](B13-保护与释放的协同：adj体系与4大释放源.md) 会从 page fault 触发的 OOM 路径**下沉到 adj 体系**——page fault 失败 → cgroup OOM → adj 决策 → LMKD / MemoryLimiter 杀进程
 - **不重复内容**：
   - 5 大子系统职责切分 + mm_struct 字段总览 → 详见 [第 01 篇](01-Android内存分类学：5大管理职责与全景.md) §2/§3
   - 一次内存分配 / 释放跨 5 层信息流时序（"双视角剧本"）→ 详见 [第 02 篇](02-一个byte的双重视角：加载与运行的融会贯通.md) §4
@@ -52,7 +52,7 @@
 我是一名 Android 稳定性架构师，正在系统学习 Android 内存管理。本篇是 Memory_Management 系列的第 11 篇，主题是"一次 page fault 的 5 层协作——跨层架构全景"。本篇是阶段 4"跨层协作"的唯一一篇（README §阶段 4 标注"价值最高的一篇"），承上（第 05 / 06 篇单点深入）启下（第 12 / 13 篇隔离边界 + adj 体系）。
 
 # 上下文
-- **上一篇**：[第 10 篇：Framework 层内存账本——ProcessRecord 5 维 14 字段的设计](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) 已展开 Framework 层的内存账本（ProcessRecord 5 维 14 字段）——本篇**不重复** Framework 账本字段，只讲 page fault 路径上 **Framework 怎么介入**（onTrimMemory / ProcessList.updateOomAdj / LMKD 触发）
+- **上一篇**：[第 10 篇：Framework 层内存账本——ProcessRecord 5 维 14 字段的设计](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) 已展开 Framework 层的内存账本（ProcessRecord 5 维 14 字段）——本篇**不重复** Framework 账本字段，只讲 page fault 路径上 **Framework 怎么介入**（onTrimMemory / ProcessList.updateOomAdj / LMKD 触发）
 - **下一篇**：[第 12 篇：分配与回收的设计权衡——ART 堆 / Native 堆 / mmap 的隔离边界](12-分配与回收的设计权衡：ART堆-Native堆-mmap的隔离边界.md) 会从 page fault 这个"分配入口"出发，**讲清 3 种分配方式的隔离边界**——为什么 App 申请内存要分 3 套、各自走哪条 page fault 路径、跨进程共享机制（ashmem / gralloc / binder）为什么需要
 - **本系列的 README**：[README.md](README.md)
 - **本系列设计思路**：6 阶段 × 15 篇，本篇属于阶段 4"跨层协作"——是单点深入（阶段 2-3）到横切综合（阶段 5）的"过渡桥"
@@ -1225,7 +1225,7 @@ void Heap::TryAllocate(...) {
 
 ### 5.6 账本 5：FWK ProcessRecord 记账（Framework）—— 100ms 同步延迟
 
-**数据结构**：`ProcessRecord` 5 维 14 字段（[第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)）
+**数据结构**：`ProcessRecord` 5 维 14 字段（[第 10 篇](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)）
 **page fault 时更新**：`ProcessRecord.lastPss` 异步采样（不是每次 page fault 都更新）
 **同步延迟**：~100ms（采样周期：`dumpsys meminfo` 刷新周期）
 **对账方式**：`dumpsys meminfo` 的 `TOTAL PSS` / `Java Heap` / `Native Heap` 等
@@ -1252,7 +1252,7 @@ private void updateProcessStats(...) {
 **架构师视角**：
 - **FWK 账本有 100ms 同步延迟**——`dumpsys meminfo` 看到的 PSS 可能是 100ms 前的数据。
 - **生产环境**:`adb shell dumpsys meminfo <pid>` 看到的是 `lastPss`（上次采样）+ `currentPss`（本次采样）的差值。
-- **AOSP 17 优化**：FWK 账本采样周期从 100ms 降到 50ms（[第 10 篇 §3](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)），延迟减半。
+- **AOSP 17 优化**：FWK 账本采样周期从 100ms 降到 50ms（[第 10 篇 §3](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)），延迟减半。
 
 ### 5.7 账本 6：cgroup memory.current 记账（Kernel cgroup）—— 立即同步
 
@@ -1874,7 +1874,7 @@ static void shrink_lruvec(...) {
 | 44 | vm.swappiness Android 默认 | 100 | Linux vm 系统参数 |
 | 45 | vm.min_free_kbytes Android 默认 | RAM × 0.4% | Linux vm 系统参数 |
 | 46 | cgroup memory.events 字段 | low / high / max / oom / oom_kill | `kernel/cgroup/memcontrol.c` |
-| 47 | AOSP 17 FWK 账本采样周期 | 50ms（AOSP 17 优化前 100ms）| [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) |
+| 47 | AOSP 17 FWK 账本采样周期 | 50ms（AOSP 17 优化前 100ms）| [第 10 篇](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) |
 
 ## 附录 D：工程基线表
 

@@ -10,9 +10,9 @@
 ## 本篇定位
 
 - **目的**：把 Android 网络栈从 app `socket()` 系统调用 → 内核 TCP/IP 协议栈 → 网卡驱动的完整链路讲清楚——oncall 5 分钟定位"卡在网络哪一段"
-- **不是**：不复述 [02 TCP/IP 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md)（下篇展开）；不复述具体 WiFi/Mobile Data（[06](06-WiFi协议栈：wpa-supplicant-HAL-连接.md)/[07](07-Mobile-Data：RIL-数据业务-漫游.md) 展开）
+- **不是**：不复述 [02 TCP/IP 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md)（下篇展开）；不复述具体 WiFi/Mobile Data（[06](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md)/[07](B07-Mobile-Data：RIL-数据业务-漫游.md) 展开）
 - **承接自**：[06-Foundation/README §3 抓问题前必看](../../README.md) 网络基础
-- **衔接去**：[02 TCP/IP 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) / [08 网络栈诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) / [02-Symptom/S09-jank/](../../../02-Symptom/S09-jank/01-症状机制.md)
+- **衔接去**：[02 TCP/IP 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) / [08 网络栈诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) / [02-Symptom/S09-jank/](../../../02-Symptom/S09-jank/01-症状机制.md)
 
 ## 校准决策日志
 
@@ -121,7 +121,7 @@ AOSP 17 网络栈含 800+ 文件、100+ 服务、5 大子系统。理解全链�
 
 [5] Kernel TCP 协议栈
     - 创建 TCP socket
-    - 触发 TCP 三次握手（见 [02](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md)）
+    - 触发 TCP 三次握手（见 [02](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md)）
     - 分配 sk_buff
     - 走 IPv4 / IPv6 协议栈
 
@@ -489,13 +489,13 @@ Passive 6789
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [02 TCP/IP 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | 下篇 |
-| [03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) | 续篇 |
-| [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) | 续篇 |
-| [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) | 续篇 |
-| [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
-| [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
-| [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
+| [02 TCP/IP 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | 下篇 |
+| [03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) | 续篇 |
+| [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) | 续篇 |
+| [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) | 续篇 |
+| [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
+| [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
+| [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
 | [01-Mechanism/Kernel/IO/11-eBPF](../../../../02-卷2-核心机制/16-IO 与存储/11-eBPF在IO性能分析中的实战：从bpftrace到Android落地.md) | eBPF 工具 |
 | [06-Foundation/SELinux/04-AVC与avc_denied](../../01-卷1-平台基础与启动/05-安全基础（SELinux%20·%20AVB）/SELinux/04-AVC与avc_denied：从一次denied反推策略.md) | N05 修法 |
 | [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md) | 卡顿 |
@@ -506,7 +506,7 @@ Passive 6789
 
 ### 9.1 下一篇
 
-[02 TCP/IP 协议栈：SYN/ACK/FIN/RST 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) 讲清：
+[02 TCP/IP 协议栈：SYN/ACK/FIN/RST 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) 讲清：
 - TCP 11 个状态完整图
 - 三次握手 / 四次挥手每步栈
 - RST 触发场景

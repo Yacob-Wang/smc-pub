@@ -37,7 +37,7 @@
 
 - 上一篇：[CG-04 Android17 cgroup 树与 libprocessgroup](04-Android17_cgroup树与libprocessgroup.md) 已讲 Android 17 上 cgroup 树怎么落地
 - 下一篇：[CG-06 cgroup 可观测性全景与风险地图](06-cgroup可观测性全景与风险地图_实战收口.md) 将讲可观测性 SOP
-- 本系列 README：[README-cgroup系列.md](../README-cgroup系列.md)
+- 本系列 README：[README-cgroup系列.md](00-系列导读.md)
 
 # 写作标准
 

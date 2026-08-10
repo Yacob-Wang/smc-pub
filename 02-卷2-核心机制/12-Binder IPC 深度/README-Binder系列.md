@@ -195,7 +195,7 @@ Binder 会在什么地方出问题？（风险地图）                         
 |---|---|---|---|
 | 01 总览 | epoll | [01-epoll 总览](../14-线程与%20Handler%20消息机制/14.A-epoll%20与事件循环/01-epoll总览与核心机制.md) | Binder 驱动用 epoll 监听 `/dev/binder` |
 | 01 总览 | socket | [01-socket 总览](../socket/01-socket总览.md) | Linux 标准 IPC 对比 |
-| 02 驱动 | Process | [02-task_struct 全景拆解](../13-进程与生命周期/13.B-进程生命周期/02-task_struct全景拆解.md) | binder_proc 中的 `task_struct *tsk` |
+| 02 驱动 | Process | [02-task_struct 全景拆解](02-卷2-核心机制/13-进程与生命周期/13.B-Kernel进程子系统/02-task_struct全景拆解.md) | binder_proc 中的 `task_struct *tsk` |
 | 02 驱动 | Memory_Management | [06-SLAB 分配器](../../Memory_Management/MM_v2/06-SLAB分配器.md) | binder_buffer 分配依赖 slab（**6.18 后需评估 sheaves**）|
 | 02 驱动 | epoll | [01-epoll 总览](../14-线程与%20Handler%20消息机制/14.A-epoll%20与事件循环/01-epoll总览与核心机制.md) | binder_poll 实现 |
 | 03 调用旅程 | Android_Framework/Input | [01-Input 系统总览](../18-输入系统/18.A-Framework%20输入链路/01-Input系统总览.md) | Input 通路依赖 Binder |

@@ -16,7 +16,7 @@
 # 本篇定位
 
 - **本篇系列角色**：核心机制（阶段 1 收尾，承上启下——把 01 篇的"5 大管理职责"和 02 篇的"一次内存事件跨 5 层"映射到 ART 内部）
-- **强依赖**：[第 01 篇：5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) 已建立 5 层架构（App / ART / FWK / Kernel mm/ / Hardware），本篇聚焦 ART 这一层的内部机制
+- **强依赖**：[第 01 篇：5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) 已建立 5 层架构（App / ART / FWK / Kernel mm/ / Hardware），本篇聚焦 ART 这一层的内部机制
 - **承接自**：第 02 篇《一个 byte 的双重视角——加载与运行的融会贯通》已展示"加载视角"和"运行视角"两条线，**本篇进入 ART 视角的"内部剧场"——为什么 ART 堆要分 5 Space，为什么 GC 从 CMS 演进到 CC 再到分代 CC**
 - **衔接去**：第 04 篇《Native 堆与分配器的设计动机：bionic scudo 的取舍》会进入 Native 堆（libc malloc / scudo）—— ART 堆和 Native 堆是 Android 进程内"两大堆"的对立面；本篇建立"ART 堆为什么独立"的认知后，下一篇讲 Native 堆为什么也独立
 - **不重复内容**：
@@ -41,7 +41,7 @@
 
 # 上下文
 
-- **上一篇**：[第 02 篇：双重视角](02-一个byte的双重视角：加载与运行的融会贯通.md) 已用"加载视角 + 运行视角"双线展示了一次 byte 跨 5 层（App / ART / FWK / Kernel mm/ / Hardware）的协作
+- **上一篇**：[第 02 篇：双重视角](A02-一个byte的双重视角：加载与运行的融会贯通.md) 已用"加载视角 + 运行视角"双线展示了一次 byte 跨 5 层（App / ART / FWK / Kernel mm/ / Hardware）的协作
 - **下一篇**：第 04 篇《Native 堆与分配器的设计动机：bionic scudo 的取舍》会进入 Native 堆—— 为什么 bionic 不用 jemalloc / tcmalloc，scudo 的取舍是什么
 - **本系列 README**：[README.md](README.md)
 - **本系列设计思路**：6 阶段 × 15 篇（全景 → 分配 → 跟踪+限额 → 跨层协作 → 分配+保护协同 → 演进+未来），本篇属于阶段 1 收尾
@@ -1527,7 +1527,7 @@ Zygote Space 共享 + Fork 累积 VMA → ART 堆与 Kernel mmap 协作失败。
 - 同一个 App 的 Native 内存和 Java 内存怎么相互影响
 - 端侧 LLM 推理的 Native 堆挑战（KV Cache / 模型权重）
 
-→ [下一篇：第 4 篇 · Native 堆与分配器的设计动机](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)
+→ [下一篇：第 4 篇 · Native 堆与分配器的设计动机](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)
 
 ---
 

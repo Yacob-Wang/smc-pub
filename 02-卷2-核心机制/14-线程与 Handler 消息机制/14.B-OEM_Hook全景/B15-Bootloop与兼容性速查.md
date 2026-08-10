@@ -10,8 +10,8 @@
 
 - **系列角色**:**诊断治理**(全系列收尾篇)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)** ~ **[14-OEM Hook 演进](14-OEM_Hook演进-从运行时到编译期.md)**:所有已讲内容
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)** ~ **[14-OEM Hook 演进](B14-OEM_Hook演进-从运行时到编译期.md)**:所有已讲内容
 - **承接自**:**14-OEM Hook 演进**
 - **衔接去**:**无**(系列完结)
 - **不重复内容**:
@@ -33,7 +33,7 @@
 
 ## 上下文
 
-- **上一篇**:**[14-OEM Hook 演进 - 从运行时到编译期](14-OEM_Hook演进-从运行时到编译期.md)**
+- **上一篇**:**[14-OEM Hook 演进 - 从运行时到编译期](B14-OEM_Hook演进-从运行时到编译期.md)**
 - **本系列完结**
 
 ---
@@ -74,13 +74,13 @@
 | **系统循环重启** | Framework-Binder(AMS)或 Kernel | Bootloop 类(详见第 2 节) |
 | **App 启动崩溃** | ART 或 App-UI | 案例 1(详见第 3 节) |
 | **抢不到红包** | Framework-Binder(后台拦截)或 Kernel(cgroup) | 案例 2(详见第 3 节) |
-| **闹钟失灵** | Framework-Binder(Alarm) | 详见 [09-场景 2](09-场景2-后台治理-cgroup_freezer与启动拦截.md) |
-| **折叠屏 UI 错乱** | Framework-Binder(WMS/ATMS) | 详见 [12-场景 5](12-场景5-折叠屏适配-平行视界与TaskFragment.md) |
-| **发热严重** | HAL(PowerHAL)或 Kernel(EAS) | 详见 [03-HAL](03-HAL层Hook-PowerHAL与触控优化.md) |
-| **银行 App 拒绝运行** | Framework-Binder(假数据被检测) | 详见 [08-场景 1](08-场景1-隐私保护-空白通行证与假数据.md) |
-| **微信被踢下线** | Framework-Binder(双开被检测) | 详见 [10-场景 3](10-场景3-应用双开-UserHandle多用户魔改.md) |
-| **界面闪烁** | App-UI(RRO)或 Native(Skia) | 详见 [07-App-UI](07-App-UI层Hook-RRO与Instrumentation替换.md) |
-| **游戏掉帧** | Kernel(EAS)或 HAL(PowerHAL) | 详见 [11-场景 4](11-场景4-游戏调度-Vendor_Hook与PowerHAL.md) |
+| **闹钟失灵** | Framework-Binder(Alarm) | 详见 [09-场景 2](B09-场景2-后台治理-cgroup_freezer与启动拦截.md) |
+| **折叠屏 UI 错乱** | Framework-Binder(WMS/ATMS) | 详见 [12-场景 5](B12-场景5-折叠屏适配-平行视界与TaskFragment.md) |
+| **发热严重** | HAL(PowerHAL)或 Kernel(EAS) | 详见 [03-HAL](B03-HAL层Hook-PowerHAL与触控优化.md) |
+| **银行 App 拒绝运行** | Framework-Binder(假数据被检测) | 详见 [08-场景 1](B08-场景1-隐私保护-空白通行证与假数据.md) |
+| **微信被踢下线** | Framework-Binder(双开被检测) | 详见 [10-场景 3](B10-场景3-应用双开-UserHandle多用户魔改.md) |
+| **界面闪烁** | App-UI(RRO)或 Native(Skia) | 详见 [07-App-UI](B07-App-UI层Hook-RRO与Instrumentation替换.md) |
+| **游戏掉帧** | Kernel(EAS)或 HAL(PowerHAL) | 详见 [11-场景 4](B11-场景4-游戏调度-Vendor_Hook与PowerHAL.md) |
 
 ---
 
@@ -303,19 +303,19 @@ static void iqoo_game_boost_tick(void *data, struct rq *rq) {
 
 ### 3.1 微信/银行 App 闪退
 
-详见 [08-场景 1](08-场景1-隐私保护-空白通行证与假数据.md) 第 9 节实战案例。
+详见 [08-场景 1](B08-场景1-隐私保护-空白通行证与假数据.md) 第 9 节实战案例。
 
 ### 3.2 抢红包被冻结
 
-详见 [09-场景 2](09-场景2-后台治理-cgroup_freezer与启动拦截.md) 第 7.1 节实战案例。
+详见 [09-场景 2](B09-场景2-后台治理-cgroup_freezer与启动拦截.md) 第 7.1 节实战案例。
 
 ### 3.3 实战案例 4:微信双开被检测为多设备
 
-详见 [10-场景 3](10-场景3-应用双开-UserHandle多用户魔改.md) 第 8.1 节实战案例。
+详见 [10-场景 3](B10-场景3-应用双开-UserHandle多用户魔改.md) 第 8.1 节实战案例。
 
 ### 3.4 实战案例 5:折叠屏 App 启动错乱
 
-详见 [12-场景 5](12-场景5-折叠屏适配-平行视界与TaskFragment.md) 第 8.1 节实战案例。
+详见 [12-场景 5](B12-场景5-折叠屏适配-平行视界与TaskFragment.md) 第 8.1 节实战案例。
 
 ---
 
@@ -335,7 +335,7 @@ static void iqoo_game_boost_tick(void *data, struct rq *rq) {
 │    └─ 性能问题 → 跳到第 5 节                                │
 │                                                             │
 │  Step 2:看 OEM 厂商(1 秒)                                    │
-│    查 [13-五大 OEM 对比](13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)│
+│    查 [13-五大 OEM 对比](B13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)│
 │    → 锁定是哪个 OEM 的 Hook                                 │
 │                                                             │
 │  Step 3:看 OEM 的功能开关(1 秒)                             │
@@ -578,12 +578,12 @@ adb shell cat /sys/class/devfreq/gpu/governor
 │           本系列 15 篇的内部速查                              │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
-│  全景图 → [01-全景图](01-OEM-Hook全景图-本质与战场.md)      │
-│  6 层基础设施 → [02-07](02-Kernel层Hook-Vendor_Hook与eBPF.md)|
-│  5 大场景 → [08-12](08-场景1-隐私保护-空白通行证与假数据.md) │
-│  厂商对比 → [13-OEM 对比](13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)│
-│  演进趋势 → [14-演进](14-OEM_Hook演进-从运行时到编译期.md)  │
-│  实战速查 → [本篇 15](15-Bootloop与兼容性速查.md)            │
+│  全景图 → [01-全景图](B01-OEM-Hook全景图-本质与战场.md)      │
+│  6 层基础设施 → [02-07](B02-Kernel层Hook-Vendor_Hook与eBPF.md)|
+│  5 大场景 → [08-12](B08-场景1-隐私保护-空白通行证与假数据.md) │
+│  厂商对比 → [13-OEM 对比](B13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)│
+│  演进趋势 → [14-演进](B14-OEM_Hook演进-从运行时到编译期.md)  │
+│  实战速查 → [本篇 15](B15-Bootloop与兼容性速查.md)            │
 │                                                             │
 │  跨系列引用:                                                 │
 │  ├── PLE 系列:程序加载(对应 Hook 的"载体")                │

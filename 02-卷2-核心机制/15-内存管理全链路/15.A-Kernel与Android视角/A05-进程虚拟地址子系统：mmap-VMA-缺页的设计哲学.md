@@ -16,14 +16,14 @@
 # 本篇定位
 
 - **本篇系列角色**：核心机制（阶段 2 第 2 篇 · 虚拟地址子系统的设计哲学）
-- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) §2.2（5 大子系统一览表）、§3.2（mm_struct 枢纽）、§3.3（虚拟地址 ↔ 页分配耦合点）；[第 02 篇：一个 byte 的双重视角](02-一个byte的双重视角：加载与运行的融会贯通.md) §4.2（一次分配的 5 层信息流）；[第 04 篇：Native 堆与分配器的设计动机](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)（子线程正在写，本篇 §4.4 衔接 scudo mmap 路径）
+- **强依赖**：必须先读 [第 01 篇：Android 内存分类学——5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) §2.2（5 大子系统一览表）、§3.2（mm_struct 枢纽）、§3.3（虚拟地址 ↔ 页分配耦合点）；[第 02 篇：一个 byte 的双重视角](A02-一个byte的双重视角：加载与运行的融会贯通.md) §4.2（一次分配的 5 层信息流）；[第 04 篇：Native 堆与分配器的设计动机](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)（子线程正在写，本篇 §4.4 衔接 scudo mmap 路径）
 - **承接自**：第 01 篇 §3.2 已建立"mm_struct 是 5 大子系统的数据结构枢纽"——本篇**展开** mm_struct 全部 30+ 关键字段（按子系统分组），并**深入**虚拟地址子系统的 4 大核心数据结构（mm_struct / vm_area_struct / anon_vma / vm_ops）；第 04 篇已展开 Native 堆（bionic scudo）怎么用 mmap 拿到大块内存——本篇**接续**讲 mmap 本身的设计哲学
-- **衔接去**：[第 06 篇：物理内存组织与伙伴系统——Node / Zone / Page 的设计](06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md) 会从"虚拟地址子系统"下沉到"物理页子系统"——讲 mmap 建好的 VMA 在 page fault 时怎么从伙伴系统拿到物理页；[第 11 篇：一次 page fault 的 5 层协作](11-一次page-fault的5层协作：跨层架构全景.md) 会用本篇 §5 的 5 层协作剧本做完整时序展开
+- **衔接去**：[第 06 篇：物理内存组织与伙伴系统——Node / Zone / Page 的设计](A06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md) 会从"虚拟地址子系统"下沉到"物理页子系统"——讲 mmap 建好的 VMA 在 page fault 时怎么从伙伴系统拿到物理页；[第 11 篇：一次 page fault 的 5 层协作](11-一次page-fault的5层协作：跨层架构全景.md) 会用本篇 §5 的 5 层协作剧本做完整时序展开
 - **不重复内容**：
-  - 5 大子系统职责切分 + mm_struct 字段总览 → 详见 [第 01 篇](01-Android内存分类学：5大管理职责与全景.md) §2.2 / §3.2
-  - 一次内存分配跨 5 层协作（双视角剧本）→ 详见 [第 02 篇](02-一个byte的双重视角：加载与运行的融会贯通.md) §4
-  - Native 堆（bionic scudo）的设计动机 → 详见 [第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)
-  - 物理页分配（伙伴系统 / SLUB）→ 详见 [第 06 篇](06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md)
+  - 5 大子系统职责切分 + mm_struct 字段总览 → 详见 [第 01 篇](A01-Android内存分类学：5大管理职责与全景.md) §2.2 / §3.2
+  - 一次内存分配跨 5 层协作（双视角剧本）→ 详见 [第 02 篇](A02-一个byte的双重视角：加载与运行的融会贯通.md) §4
+  - Native 堆（bionic scudo）的设计动机 → 详见 [第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)
+  - 物理页分配（伙伴系统 / SLUB）→ 详见 [第 06 篇](A06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md)
   - cgroup memcg 限额（memory.max）→ 详见 [第 08 篇](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md)
   - 一次 page fault 跨 5 层完整时序（含每层每步延迟）→ 详见 [第 11 篇](11-一次page-fault的5层协作：跨层架构全景.md)
 - **本篇的核心价值**：第 01 篇讲"地图 + mm_struct 枢纽"，本篇讲"VMA 设计哲学 + 5 层 page fault 协作"——把 mm_struct 的 30+ 字段按子系统分组，每个字段给"作用 + 排查路径 + 真实代码位置"。本篇不讲 ART GC、不讲 Native 堆、不讲物理页——只讲"进程虚拟地址空间怎么被管理"。**虚拟地址子系统是 5 大子系统中唯一"用户态能直接观察"的**（通过 `/proc/<pid>/smaps`、`/proc/<pid>/maps`、`/proc/<pid>/smaps_rollup`）——所以它是稳定性架构师排查时**最常进入的子系统**。
@@ -51,8 +51,8 @@
 
 # 上下文
 
-- **上一篇**：[第 04 篇：Native 堆与分配器的设计动机——bionic scudo 的取舍](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)（子线程正在写）已展开 Native 堆的设计动机，**本篇不重复 Native 堆内部**，只讲 Native 堆**怎么用 mmap 向虚拟地址子系统申请内存**
-- **下一篇**：[第 06 篇：物理内存组织与伙伴系统——Node / Zone / Page 的设计](06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md) 将从"虚拟地址"下沉到"物理页"——讲伙伴系统怎么在 page fault 时给 VMA 分配物理页
+- **上一篇**：[第 04 篇：Native 堆与分配器的设计动机——bionic scudo 的取舍](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)（子线程正在写）已展开 Native 堆的设计动机，**本篇不重复 Native 堆内部**，只讲 Native 堆**怎么用 mmap 向虚拟地址子系统申请内存**
+- **下一篇**：[第 06 篇：物理内存组织与伙伴系统——Node / Zone / Page 的设计](A06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md) 将从"虚拟地址"下沉到"物理页"——讲伙伴系统怎么在 page fault 时给 VMA 分配物理页
 - **本系列的 README**：[README.md](README.md)
 - **本系列设计思路**：6 阶段 × 15 篇（全景 → 分配 → 跟踪+限额 → 跨层协作 → 分配+保护协同 → 演进+未来），本篇属于阶段 2 分配篇，是从"5 大子系统全景"下沉到"虚拟地址子系统内部"的第一个核心机制篇
 
@@ -185,7 +185,7 @@ unsigned long do_mmap(struct file *file, unsigned long addr,
 - **`mmap()` 本身只建 VMA + 在 mm_struct 注册 + 检查 vaddr 限额**——不分配 1 个物理页。
 - 物理页分配发生在**第一次访问**——CPU 触发 page fault → `handle_mm_fault()` → `alloc_pages()`。
 - **所以"50MB .so mmap 后立刻占 50MB 物理页"是错的**——实际只占 VMA（KB 级） + 按需 page fault（典型 3000-5000 次）。
-- **这意味着冷启动优化不能盯着"分配大小"，要盯着"page fault 次数"**——这是为什么 [第 02 篇 §7.2 案例 A](02-一个byte的双重视角：加载与运行的融会贯通.md) 的 50MB .so 冷启动慢 4.5s 根因是 3800 次 page fault，不是 50MB 物理页。
+- **这意味着冷启动优化不能盯着"分配大小"，要盯着"page fault 次数"**——这是为什么 [第 02 篇 §7.2 案例 A](A02-一个byte的双重视角：加载与运行的融会贯通.md) 的 50MB .so 冷启动慢 4.5s 根因是 3800 次 page fault，不是 50MB 物理页。
 
 **所以呢**：本篇后面所有"page fault 延迟 / TLB shootdown / COW"内容，**核心问题是"什么时候 / 多少次 / 多贵"**，不是"分配多少"。
 
@@ -427,7 +427,7 @@ void __vma_link(struct mm_struct *mm, struct vm_area_struct *vma,
 - **冷启动期 VMA 数量会瞬时涨到 1000+**——链表 O(n) 查找会变慢（单次查找 1000 步），**所以内核用红黑树**。
 - **红黑树的"查找"是 page fault 的关键路径**——`find_vma()` 是 `handle_mm_fault()` 的第一个调用，**红黑树查找慢 1 个数量级，page fault 慢 1 个数量级**。
 - **zygote 累积 15000+ VMA 时**（典型模式 30 次 fork），page fault 的 `find_vma()` 会从 O(log 1000) ≈ 10 步涨到 O(log 15000) ≈ 14 步——**对单次 page fault 影响小（μs 级），但 10000+ 次 page fault 累积成 ms 级**。
-- **所以"zygote 累积 150MB + VMA 涨到 15000+"的真正成本不是 150MB 物理页，是 page fault 的红黑树查找延迟**——这是 [第 01 篇 §8.1 案例](01-Android内存分类学：5大管理职责与全景.md) 没明说的细节。
+- **所以"zygote 累积 150MB + VMA 涨到 15000+"的真正成本不是 150MB 物理页，是 page fault 的红黑树查找延迟**——这是 [第 01 篇 §8.1 案例](A01-Android内存分类学：5大管理职责与全景.md) 没明说的细节。
 
 ### 3.4 mm_struct + 红黑树 + VMA 链表 ASCII 架构图
 
@@ -519,8 +519,8 @@ void __vma_link(struct mm_struct *mm, struct vm_area_struct *vma,
 
 **架构师视角**（每个动机的"对稳定性有什么用"）：
 
-- **大块内存**：> 128KB 用 mmap，< 128KB 用 malloc——这是 bionic scudo 的设计（[第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)）。**错用会导致 scudo 内部碎片化**（典型：malloc(200MB) 走 scudo 切分 → 实际占 1.2GB 物理页）。
-- **共享映射**：zygote 进程的 30MB Zygote Space 就是 MAP_SHARED + MAP_PRIVATE 混合映射——所有 App 共享同一段物理页，**省 10-100 倍内存**（[第 03 篇 §2.4](03-ART堆与GC的设计动机：为什么这样设计.md)）。
+- **大块内存**：> 128KB 用 mmap，< 128KB 用 malloc——这是 bionic scudo 的设计（[第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)）。**错用会导致 scudo 内部碎片化**（典型：malloc(200MB) 走 scudo 切分 → 实际占 1.2GB 物理页）。
+- **共享映射**：zygote 进程的 30MB Zygote Space 就是 MAP_SHARED + MAP_PRIVATE 混合映射——所有 App 共享同一段物理页，**省 10-100 倍内存**（[第 03 篇 §2.4](A03-ART堆与GC的设计动机：为什么这样设计.md)）。
 - **文件映射**：.so / .dex 加载用 mmap MAP_PRIVATE 代替 read()——**避免 copy_to_user 一次（典型 2-5MB）**。
 - **缺页机制**：50MB .so 启动时只占 VMA（KB 级）——**冷启动优化"减少 page fault"的核心抓手**。
 
@@ -583,7 +583,7 @@ void* mmap(void* addr, size_t length, int prot, int flags,
 
 ### 4.4 Native 堆（scudo）怎么用 mmap 拿大块——接第 04 篇
 
-[第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) 讲 scudo 的设计动机——本篇**不重复** scudo 内部，但**衔接** scudo 怎么用 mmap 拿大块：
+[第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) 讲 scudo 的设计动机——本篇**不重复** scudo 内部，但**衔接** scudo 怎么用 mmap 拿大块：
 
 ```c
 // bionic/libc/scudo/standalone/scudo.cpp  (AOSP 17 简化版)
@@ -636,7 +636,7 @@ page fault 不是"单一现象"——它至少有 4 种不同的触发原因，�
 
 ### 5.2 缺页 5 层协作——每层扮演什么角色
 
-把 [第 02 篇 §4](02-一个byte的双重视角：加载与运行的融会贯通.md) 的"5 层"映射到 page fault 场景：
+把 [第 02 篇 §4](A02-一个byte的双重视角：加载与运行的融会贯通.md) 的"5 层"映射到 page fault 场景：
 
 | 层 | 角色 | 关键调用 | 关键字段 / 数据 | 不做什么 |
 |----|------|---------|---------------|----------|
@@ -786,7 +786,7 @@ Hardware (恢复)
 - **文件映射缺页是冷启动慢的"主要贡献者"**——3500 次 × 1ms = 3.5s
 - **匿名页缺页是冷启动慢的"次要贡献者"**——300 次 × 3μs = 1ms（**几乎可忽略**）
 - **所以冷启动优化的核心是"减少文件映射缺页"**——不是"减少分配大小"
-- **AOSP 17 + 6.18 的 THP 把 4KB 文件缺页变成 2MB 文件缺页**——3500 次 → ~25 次，**冷启动 -37%**（这是 [第 02 篇 §7.2 案例 A](02-一个byte的双重视角：加载与运行的融会贯通.md) 没明说的细节补充）
+- **AOSP 17 + 6.18 的 THP 把 4KB 文件缺页变成 2MB 文件缺页**——3500 次 → ~25 次，**冷启动 -37%**（这是 [第 02 篇 §7.2 案例 A](A02-一个byte的双重视角：加载与运行的融会贯通.md) 没明说的细节补充）
 
 **所以呢**（这一节对排查的"so what"）：
 
@@ -875,7 +875,7 @@ void ZygoteSpace::ForkAndInit() {
 }
 ```
 
-**Zygote Space 的工程价值**（[第 03 篇 §2.4](03-ART堆与GC的设计动机：为什么这样设计.md) 也讲过）：
+**Zygote Space 的工程价值**（[第 03 篇 §2.4](A03-ART堆与GC的设计动机：为什么这样设计.md) 也讲过）：
 
 - 节省内存：所有 App 共享同一份 preloaded-classes（~30MB），**10 个 App 节省 270MB**
 - 加快启动：App fork 后无需加载预加载类，**冷启动 -1-2s**
@@ -964,7 +964,7 @@ struct page* get_zeroed_page(gfp_t gfp) {
 
 **架构师视角**：
 
-- **THP 让 50MB .so 冷启动 -37%**——这是 [第 02 篇 §7.2 案例 A](02-一个byte的双重视角：加载与运行的融会贯通.md) 提到的优化点
+- **THP 让 50MB .so 冷启动 -37%**——这是 [第 02 篇 §7.2 案例 A](A02-一个byte的双重视角：加载与运行的融会贯通.md) 提到的优化点
 - **THP 让 page fault 次数从 10000+ 降到 1000+**（4KB 缺页变成 2MB 缺页）
 - **THP 的副作用**：内存碎片化（2MB 分配可能浪费 1.5MB）——但 AOSP 17 + 6.18 的 THP defragmentation 优化
 
@@ -1245,7 +1245,7 @@ $ adb shell dumpsys meminfo zygote
 # 冷启动时间恢复
 ```
 
-**案例标注**：典型模式（基于 AOSP 14 + 5.15 行为模式，01 篇 [§8.1](01-Android内存分类学：5大管理职责与全景.md) 已建基线）。
+**案例标注**：典型模式（基于 AOSP 14 + 5.15 行为模式，01 篇 [§8.1](A01-Android内存分类学：5大管理职责与全景.md) 已建基线）。
 
 ### 9.3 案例 C：mprotect 错误导致 SIGSEGV（权限误用）
 
@@ -1301,7 +1301,7 @@ void GameLogic::ProtectData(void* data, size_t size) {
 
 **AOSP 17 target SDK 37+ 的相关变化**：
 
-AOSP 17 起，target SDK 37+ 的 App 的 `static final` 字段在 .dex 加载后会被 ART 设为只读（拒绝 reflection 修改）——**这条规则是在"加载阶段"生效的**，**本质上是 ART 用 mprotect(PROT_READ) 把字段区变成只读**。如果游戏代码用 reflection 改 static final，会在加载阶段直接 crash（[第 02 篇 §2.4](02-一个byte的双重视角：加载与运行的融会贯通.md) 也讲过）。
+AOSP 17 起，target SDK 37+ 的 App 的 `static final` 字段在 .dex 加载后会被 ART 设为只读（拒绝 reflection 修改）——**这条规则是在"加载阶段"生效的**，**本质上是 ART 用 mprotect(PROT_READ) 把字段区变成只读**。如果游戏代码用 reflection 改 static final，会在加载阶段直接 crash（[第 02 篇 §2.4](A02-一个byte的双重视角：加载与运行的融会贯通.md) 也讲过）。
 
 **修复**（3 种方案）：
 
@@ -1417,7 +1417,7 @@ void GameLogic::ProtectData(void* data, size_t size) {
 | 13 | COW 缺页延迟 | 5-20μs | `mm/memory.c` do_wp_page |
 | 14 | swap-in 缺页延迟 | 1-10ms | `mm/swap_state.c` |
 | 15 | mmap 系统调用延迟 | 50-200μs | `mm/mmap.c` do_mmap |
-| 16 | 冷启动期典型 page fault 总数（普通 App）| 1000-5000 | 行业基准（[第 02 篇 §7.2 案例 A](02-一个byte的双重视角：加载与运行的融会贯通.md) 实测 3800）|
+| 16 | 冷启动期典型 page fault 总数（普通 App）| 1000-5000 | 行业基准（[第 02 篇 §7.2 案例 A](A02-一个byte的双重视角：加载与运行的融会贯通.md) 实测 3800）|
 | 17 | 冷启动期典型 page fault 总数（重 App）| 5000-20000 | 行业基准 |
 | 18 | 冷启动期典型 page fault 总数（大型游戏）| 10000-50000 | 行业基准 |
 | 19 | 简单 App 长期 VMA 数量 | 50-200 | 实测模式 |
@@ -1433,7 +1433,7 @@ void GameLogic::ProtectData(void* data, size_t size) {
 | 29 | THP 让冷启动 | -37% | 行业基准（AOSP 17 + 6.18 实测 Pixel 8）|
 | 30 | scudo mmap 大块阈值 | 16KB | 沿用 04 篇 |
 | 31 | scudo mmap 大块节省物理页 | 1.2-2x | 沿用 04 篇 |
-| 32 | mmap vs malloc 边界 | 128KB | 行业基准（[第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)）|
+| 32 | mmap vs malloc 边界 | 128KB | 行业基准（[第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md)）|
 | 33 | vvar / vdso 大小 | 4-8KB | `arch/arm64/kernel/vdso.c` |
 | 34 | 5 大子系统 = 虚拟地址 / 物理组织 / 页分配 / 回收 / 控制 | — | 沿用 01 篇 §2.2 |
 | 35 | 4 大 mm_struct 字段分组 = 虚拟地址布局 / 物理页统计 / cgroup 关联 / 锁引用 | — | 本篇自定义切分（§2.1）|
@@ -1494,7 +1494,7 @@ void GameLogic::ProtectData(void* data, size_t size) {
 
 ## 篇尾衔接
 
-下一篇是 **[第 06 篇：物理内存组织与伙伴系统——Node / Zone / Page 的设计](06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md)**。
+下一篇是 **[第 06 篇：物理内存组织与伙伴系统——Node / Zone / Page 的设计](A06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md)**。
 
 本篇讲的是"进程虚拟地址子系统"——mmap / VMA / 缺页 / COW 怎么协作、mm_struct 30+ 字段按子系统分组、缺页 5 层协作的"骨架"。
 
@@ -1507,7 +1507,7 @@ void GameLogic::ProtectData(void* data, size_t size) {
 - memblock → page_alloc 切换为什么发生在 boot 早期
 - 一次 page fault 怎么从伙伴系统拿到 1 个 4KB 物理页
 
-→ [下一篇：第 06 篇 · 物理内存组织与伙伴系统](06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md)
+→ [下一篇：第 06 篇 · 物理内存组织与伙伴系统](A06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md)
 
 ---
 
@@ -1538,7 +1538,7 @@ void GameLogic::ProtectData(void* data, size_t size) {
 
 **4.3 系列一致性（5 项）**：
 - ✅ #17 跨篇引用——[第 01 篇](...) [第 02 篇](...) [第 03 篇](...) [第 04 篇](...) [第 06 篇](...) [第 11 篇](...) Markdown 链接
-- ✅ #18 跨系列引用——[第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) + [第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) 简提
+- ✅ #18 跨系列引用——[第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) + [第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) 简提
 - ✅ #19 术语一致——"虚拟地址子系统"/"VMA"/"mm_struct"/"page fault"在 §1-§10 全文统一
 - ✅ #20 AOSP 版本统一——AOSP 17.0.0_r1（API 37, CinnamonBun）+ android17-6.18 GKI
 - ✅ #21 内核版本统一——多版本矩阵明确标注

@@ -8,7 +8,7 @@
 
 - **Input 事件无响应的常见根因**：InputDispatcher 在 epoll_wait 唤醒后处理 wakeup 慢，导致 Input 事件积压
 - **触摸丢事件 / 卡顿**：ET 模式误用、fd 漏关、缓冲区满
-- **主线程假死**：主线程在 epoll_wait 唤醒后做了同步 IO（详见 [Handler 系列](../README-Handler系列.md)）
+- **主线程假死**：主线程在 epoll_wait 唤醒后做了同步 IO（详见 [Handler 系列](02-卷2-核心机制/14-线程与 Handler 消息机制/14.A-Handler消息机制/00-系列导读.md)）
 - **FD 资源耗尽**：epoll_ctl(ADD) 失败、进程 fd 数超过 `RLIMIT_NOFILE`
 - **Zygote fork 慢**：socket + epoll 配合问题导致进程启动 ANR
 
@@ -16,7 +16,7 @@
 
 ## epoll 与 socket 是什么关系
 
-**这是本系列与 [socket 系列](../../17-网络与连接/README-Socket系列.md) 的核心关系，必须先讲清楚：**
+**这是本系列与 [socket 系列](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/00-系列导读.md) 的核心关系，必须先讲清楚：**
 
 - **socket 解决"数据怎么走"**——`socket()` / `bind()` / `listen()` / `accept()` / `connect()` / `send()` / `recv()`，背后是协议族实现（TCP/UDS/UDP）
 - **epoll 解决"什么时候知道数据到了"**——监听**任意 fd**（包括 socket，但不仅限 socket）什么时候就绪
@@ -52,10 +52,10 @@
 
 **强依赖关系**：
 
-- 本系列强依赖 [socket 04-缓冲区与数据收发](../../17-网络与连接/04-Socket缓冲区与数据收发.md) §4（阻塞与非阻塞）
+- 本系列强依赖 [socket 04-缓冲区与数据收发](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A04-Socket缓冲区与数据收发.md) §4（阻塞与非阻塞）
 - 本系列强依赖 [IO 07-IO 与进程阻塞](../../IO/07-IO与进程阻塞.md)（D 状态、wait queue 唤醒）
 - 本系列强依赖 [Interrupt 软中断与 ksoftirqd](../../Interrupt/深度解密：中断的“上半部”与“下半部” (Hard IRQ vs SoftIRQ).md)（epoll 利用的 softirq 上下文）
-- [socket 01-Socket总览](../../17-网络与连接/01-Socket总览.md) §2.2（struct socket ↔ struct sock ↔ struct file）也对理解本系列有帮助
+- [socket 01-Socket总览](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A01-Socket总览.md) §2.2（struct socket ↔ struct sock ↔ struct file）也对理解本系列有帮助
 
 ## 系列设计思路
 
@@ -104,12 +104,12 @@ epoll 是什么？解决 select/poll 的什么痛点？（定位）
 
 **关联阅读**：
 
-- 理解 socket 端点视角：[socket 01-Socket总览](../../17-网络与连接/01-Socket总览.md)
-- 理解 socket 阻塞与 epoll 的对接：[socket 04-缓冲区与数据收发](../../17-网络与连接/04-Socket缓冲区与数据收发.md) §4
+- 理解 socket 端点视角：[socket 01-Socket总览](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A01-Socket总览.md)
+- 理解 socket 阻塞与 epoll 的对接：[socket 04-缓冲区与数据收发](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A04-Socket缓冲区与数据收发.md) §4
 - 理解 wait queue 与 D 状态：[IO 07-IO 与进程阻塞](../../IO/07-IO与进程阻塞.md)
-- 理解 epoll 与 socket 的协作原理：[socket/bridge/01-socket与epoll的关系](../../17-网络与连接/01-socket与epoll的关系.md)
+- 理解 epoll 与 socket 的协作原理：[socket/bridge/01-socket与epoll的关系](02-卷2-核心机制/17-网络与连接/17.B-网络栈与连接/B2-socket与epoll的关系.md)
 - 理解 InputDispatcher 端到端：[Input 系列](../01-Mechanism/Framework/Input/)
-- 理解主线程消息机制：[Handler 系列](../README-Handler系列.md)
+- 理解主线程消息机制：[Handler 系列](02-卷2-核心机制/14-线程与 Handler 消息机制/14.A-Handler消息机制/00-系列导读.md)
 
 每篇文章的设计逻辑是：
 ```
@@ -125,10 +125,10 @@ epoll 是什么？解决 select/poll 的什么痛点？（定位）
 | 本系列章节 | 引用系列 | 引用文章 | 引用原因 |
 |-----------|---------|----------|----------|
 | §1.2 select/poll 痛点 | IO | [IO 01-IO 子系统总览](../../IO/01-IO子系统总览.md) | 阻塞 IO 模型 |
-| §3 架构与交互 | socket | [socket 01-Socket总览](../../17-网络与连接/01-Socket总览.md) §2 | socket 的 VFS 绑定层 |
+| §3 架构与交互 | socket | [socket 01-Socket总览](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A01-Socket总览.md) §2 | socket 的 VFS 绑定层 |
 | §3 架构与交互 | Interrupt | [Interrupt 软中断与 ksoftirqd](../../Interrupt/深度解密：中断的“上半部”与“下半部” (Hard IRQ vs SoftIRQ).md) | epoll_callback 在 softirq 上下文 |
 | §4 三态数据结构 | IO | [IO 07-IO 与进程阻塞](../../IO/07-IO与进程阻塞.md) | wait queue 基础 |
 | §7 InputDispatcher | Input | [Input 系列](../01-Mechanism/Framework/Input/) | 端到端 Input 事件链路 |
-| §7 Looper | Handler | [Handler 系列](../README-Handler系列.md) | Java/Native Looper 关系 |
-| §7 Java NIO Selector | socket | [socket 06-UDS 与 Android](../../17-网络与连接/06-Unix_Domain_Socket与Android使用.md) | Java NIO 与 UDS |
-| §9 实战案例 | socket | [socket 04-缓冲区与数据收发](../../17-网络与连接/04-Socket缓冲区与数据收发.md) | 缓冲区与 ANR 关联 |
+| §7 Looper | Handler | [Handler 系列](02-卷2-核心机制/14-线程与 Handler 消息机制/14.A-Handler消息机制/00-系列导读.md) | Java/Native Looper 关系 |
+| §7 Java NIO Selector | socket | [socket 06-UDS 与 Android](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A06-Unix_Domain_Socket与Android使用.md) | Java NIO 与 UDS |
+| §9 实战案例 | socket | [socket 04-缓冲区与数据收发](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A04-Socket缓冲区与数据收发.md) | 缓冲区与 ANR 关联 |

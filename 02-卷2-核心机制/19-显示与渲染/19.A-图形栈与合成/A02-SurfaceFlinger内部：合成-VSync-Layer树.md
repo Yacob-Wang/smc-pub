@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · SurfaceFlinger 卡顿问题
 >
-> **强依赖**：[01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) · [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md)
+> **强依赖**：[01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) · [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 SurfaceFlinger 内部 4 大子系统（启动 / VSync / Layer 树 / 合成）讲清楚——oncall 5 秒定位"卡顿是 VSync 错 / Layer 错 / 合成慢"
-- **不是**：不复述 [01 §1 5 层架构](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md)（本文深入 SF）；不复述 [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md)（下篇专门讲 HWC）
-- **承接自**：[01 §3 12 步全链路](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) → 本文展开 SF 内部
-- **衔接去**：[03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) / [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) / [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md)
+- **不是**：不复述 [01 §1 5 层架构](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md)（本文深入 SF）；不复述 [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md)（下篇专门讲 HWC）
+- **承接自**：[01 §3 12 步全链路](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) → 本文展开 SF 内部
+- **衔接去**：[03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) / [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) / [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md)
 
 ## 校准决策日志
 
@@ -588,11 +588,11 @@ $ adb shell setprop debug.sf.phase_offset 0
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
-| [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) | 续篇 |
-| [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) | 续篇 |
-| [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
-| [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
+| [01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
+| [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) | 续篇 |
+| [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) | 续篇 |
+| [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
+| [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
 | [04-Tool/Perfetto/01-Perfetto系统总览与架构设计](../../../../03-卷3-调查工具/22-Perfetto 全栈使用/01-Perfetto系统总览与架构设计.md) | trace 工具 |
 | [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md) | jank 症状 |
 
@@ -615,9 +615,9 @@ $ adb shell setprop debug.sf.phase_offset 0
 SurfaceFlinger 在图形栈里属于**"合成层"**——管 100+ Layer、VSync、合成。
 
 下一步推荐读：
-- [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) — 跨进程 buffer
-- [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) — VSync 协调
-- [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) — HWC 深入
+- [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) — 跨进程 buffer
+- [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) — VSync 协调
+- [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) — HWC 深入
 
 ---
 

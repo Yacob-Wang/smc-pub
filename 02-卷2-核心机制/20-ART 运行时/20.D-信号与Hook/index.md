@@ -22,15 +22,15 @@
 
 | 信号 | 编号 | 默认行为 | 触发场景 | ART 处理路径 | 详解章节 |
 |:--|:--:|:--|:--|:--|:--|
-| **SIGQUIT** | 3 | Core + Term | **ANR 主路径** | SignalCatcher 守护线程 → traces.txt | [02 §3-§5](02-ANR_Trace完整链路.md) |
-| **SIGSEGV** | 11 | Core + Term | Native Crash 头号（~60%） | Crash handler → tombstone | [01 §4](01-SignalCatcher与信号机制.md) |
-| **SIGBUS** | 7 | Core + Term | mmap 失败 / unaligned 访问 | Crash handler → tombstone | [01 §4](01-SignalCatcher与信号机制.md) |
-| **SIGABRT** | 6 | Core + Term | abort() / fortify / double free | Crash handler → tombstone | [01 §4](01-SignalCatcher与信号机制.md) |
-| **SIGFPE** | 8 | Core + Term | 除零 / FPU 异常 | Crash handler → tombstone | [01 §4](01-SignalCatcher与信号机制.md) |
-| **SIGILL** | 4 | Core + Term | 非法指令 / hook 失败 | Crash handler → tombstone | [01 §5](01-SignalCatcher与信号机制.md) |
-| **SIGTRAP** | 5 | Core + Term | 调试器断点 | debuggerd → gdb 接管 | [01 §5](01-SignalCatcher与信号机制.md) |
-| **SIGPIPE** | 13 | Term | socket 关闭后写 | **静默忽略**（ART 默认） | [01 §2.1](01-SignalCatcher与信号机制.md) |
-| **SIGCHLD** | 17 | Ignore | 父进程回收 | Zygote 默认 | [01 §2.1](01-SignalCatcher与信号机制.md) |
+| **SIGQUIT** | 3 | Core + Term | **ANR 主路径** | SignalCatcher 守护线程 → traces.txt | [02 §3-§5](D02-ANR_Trace完整链路.md) |
+| **SIGSEGV** | 11 | Core + Term | Native Crash 头号（~60%） | Crash handler → tombstone | [01 §4](D01-SignalCatcher与信号机制.md) |
+| **SIGBUS** | 7 | Core + Term | mmap 失败 / unaligned 访问 | Crash handler → tombstone | [01 §4](D01-SignalCatcher与信号机制.md) |
+| **SIGABRT** | 6 | Core + Term | abort() / fortify / double free | Crash handler → tombstone | [01 §4](D01-SignalCatcher与信号机制.md) |
+| **SIGFPE** | 8 | Core + Term | 除零 / FPU 异常 | Crash handler → tombstone | [01 §4](D01-SignalCatcher与信号机制.md) |
+| **SIGILL** | 4 | Core + Term | 非法指令 / hook 失败 | Crash handler → tombstone | [01 §5](D01-SignalCatcher与信号机制.md) |
+| **SIGTRAP** | 5 | Core + Term | 调试器断点 | debuggerd → gdb 接管 | [01 §5](D01-SignalCatcher与信号机制.md) |
+| **SIGPIPE** | 13 | Term | socket 关闭后写 | **静默忽略**（ART 默认） | [01 §2.1](D01-SignalCatcher与信号机制.md) |
+| **SIGCHLD** | 17 | Ignore | 父进程回收 | Zygote 默认 | [01 §2.1](D01-SignalCatcher与信号机制.md) |
 | **SIGTERM** | 15 | Term | 进程优雅退出 | ActivityManager.killProcess | — |
 | **SIGKILL** | 9 | Term | OOM killer / 强制杀 | **不可捕获** | — |
 
@@ -64,10 +64,10 @@ AppNotRespondingDialog 弹窗
 
 ## 文件清单
 
-- [01-SignalCatcher与信号机制](01-SignalCatcher与信号机制.md) — ART 信号基础 + 9 种信号分类 + Async-Signal-Safety
-- [02-ANR_Trace完整链路](02-ANR_Trace完整链路.md) — ANR 4 类型 + SIGQUIT 主路径 + traces.txt 解读方法论
-- [03-Hook框架与ART](03-Hook框架与ART.md) — ART 层 Hook 实现
-- [04-监控与诊断基础设施](04-监控与诊断基础设施.md) — ART 层监控与诊断基础设施
+- [01-SignalCatcher与信号机制](D01-SignalCatcher与信号机制.md) — ART 信号基础 + 9 种信号分类 + Async-Signal-Safety
+- [02-ANR_Trace完整链路](D02-ANR_Trace完整链路.md) — ANR 4 类型 + SIGQUIT 主路径 + traces.txt 解读方法论
+- [03-Hook框架与ART](D03-Hook框架与ART.md) — ART 层 Hook 实现
+- [04-监控与诊断基础设施](D04-监控与诊断基础设施.md) — ART 层监控与诊断基础设施
 
 ---
 

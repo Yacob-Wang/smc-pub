@@ -10,10 +10,10 @@
 
 - **系列角色**:**演进专题 - 时间维度**(全系列唯一时间维度)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)** ~ **[13-五大 OEM 风格对比](13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**:所有已讲内容的"现在"
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)** ~ **[13-五大 OEM 风格对比](B13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**:所有已讲内容的"现在"
 - **承接自**:**13-五大 OEM 风格对比**
-- **衔接去**:**[15-Bootloop 与兼容性速查](15-Bootloop与兼容性速查.md)**(系列收尾)
+- **衔接去**:**[15-Bootloop 与兼容性速查](B15-Bootloop与兼容性速查.md)**(系列收尾)
 - **不重复内容**:
   - 不重复 02-13 各篇已讲的当前机制(本章讲演进趋势)
 
@@ -32,8 +32,8 @@
 
 ## 上下文
 
-- **上一篇**:**[13-五大 OEM 风格对比](13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**
-- **下一篇**:**[15-Bootloop 与兼容性速查](15-Bootloop与兼容性速查.md)**(系列收尾)
+- **上一篇**:**[13-五大 OEM 风格对比](B13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**
+- **下一篇**:**[15-Bootloop 与兼容性速查](B15-Bootloop与兼容性速查.md)**(系列收尾)
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -744,7 +744,7 @@ Android 大版本升级后,OEM Hook 失效
 
 ## 篇尾衔接
 
-下一篇 **[15-Bootloop 与兼容性速查](15-Bootloop与兼容性速查.md)** 将深入:
+下一篇 **[15-Bootloop 与兼容性速查](B15-Bootloop与兼容性速查.md)** 将深入:
 
 - 速查矩阵总览(5 大类故障 × OEM × 层级)
 - Bootloop 类故障(OEM Hook 修改 system_server 引发的循环重启)

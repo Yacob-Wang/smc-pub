@@ -547,7 +547,7 @@ tar czf /data/local/tmp/reboot_evidence.tar.gz last_kmsg.log pstore.log
 | [F04](../F04-NE/01-取证机制.md) | NE 取证 | 症状 4/7 | tombstone 16 段 + 符号化服务 |
 | [F05](../F05-KE/01-取证机制.md) | KE 取证 | 症状 5/7 | dmesg + pstore + last_kmsg + ramoops |
 | [F06](../F06-HANG-OOM/01-取证机制.md) | HANG + OOM 取证 | 症状 6/7 | systrace/ftrace/hprof + 主动监控 |
-| [F07](01-取证机制.md) | 取证治理 | 治理 | APM + bugreport + 商业符号化 |
+| [F07](01-取证治理：APM接入与bugreport自动化.md) | 取证治理 | 治理 | APM + bugreport + 商业符号化 |
 
 > **完结打卡**：8 篇全到位，~145KB / 4000+ 行 + 1 个 README + 3 个 Reference 基础设施。
 
@@ -714,7 +714,7 @@ Reference 基础设施（Reference/）
 >
 > **如果排查问题**：先看 [F00 §6 排查路径速查](../F00-Overview/01-取证机制.md#62-排查路径速查)) → 直接跳到对应症状取证篇
 >
-> **如果团队建设**：先看 [F07 取证治理](01-取证机制.md) §6 建设路线图
+> **如果团队建设**：先看 [F07 取证治理](01-取证治理：APM接入与bugreport自动化.md) §6 建设路线图
 
 > **系列导航**：[← F06-HANG + OOM 取证](../F06-HANG-OOM/01-取证机制.md) | [本系列 README](../README.md) | [Stability 系列](../Stability/)
 >

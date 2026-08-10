@@ -10,14 +10,14 @@
 
 - **系列角色**:**核心机制** - 第 6 层(App-UI 层)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)**
-  - **[03-HAL 层 Hook](03-HAL层Hook-PowerHAL与触控优化.md)**
-  - **[04-Native 层 Hook](04-Native层Hook-Bionic与Skia渲染拦截.md)**
-  - **[05-ART 层 Hook](05-ART层Hook-ArtMethod替换与deopt.md)**
-  - **[06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**
+  - **[03-HAL 层 Hook](B03-HAL层Hook-PowerHAL与触控优化.md)**
+  - **[04-Native 层 Hook](B04-Native层Hook-Bionic与Skia渲染拦截.md)**
+  - **[05-ART 层 Hook](B05-ART层Hook-ArtMethod替换与deopt.md)**
+  - **[06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
 - **承接自**:**06-Framework-Binder** 已讲 OEM 主战场
-- **衔接去**:**[08-场景 1 隐私保护 - 空白通行证与假数据返回](08-场景1-隐私保护-空白通行证与假数据.md)**(进入 Chunk 3 场景演示)
+- **衔接去**:**[08-场景 1 隐私保护 - 空白通行证与假数据返回](B08-场景1-隐私保护-空白通行证与假数据.md)**(进入 Chunk 3 场景演示)
 - **不重复内容**:
   - 不重复 **PLE-10** 已讲的资源加载机制(直接引用其结论)
   - 不重复 06 已讲的 WMS 拦截(本章聚焦应用层)
@@ -38,8 +38,8 @@
 
 ## 上下文
 
-- **上一篇**:**[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
-- **下一篇**:**[08-场景 1 隐私保护 - 空白通行证与假数据返回](08-场景1-隐私保护-空白通行证与假数据.md)**
+- **上一篇**:**[06-Framework-Binder 层 Hook - ServiceManager 代理与 AMS/WMS/PMS 插桩](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**
+- **下一篇**:**[08-场景 1 隐私保护 - 空白通行证与假数据返回](B08-场景1-隐私保护-空白通行证与假数据.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -996,10 +996,10 @@ public class MiuiOEMUtility {  // 类名带 OEM 后缀
 
 接下来进入 **Chunk 3 - 跨模块交互(5 大典型场景)**:
 
-- **[08-场景 1 隐私保护 - 空白通行证与假数据返回](08-场景1-隐私保护-空白通行证与假数据.md)**:用 Framework-Binder 层 + App-UI 层 Hook 实现隐私欺骗
-- **[09-场景 2 后台治理 - cgroup freezer 与启动拦截](09-场景2-后台治理-cgroup_freezer与启动拦截.md)**:用 Kernel 层 + Framework-Binder 层 Hook 实现后台冻结
-- **[10-场景 3 应用双开 - UserHandle 多用户魔改](10-场景3-应用双开-UserHandle多用户魔改.md)**:用 Framework-Binder 层 Hook 实现应用双开
-- **[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**:用 Kernel + HAL + Framework 多层联动实现游戏模式
-- **[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment 魔改](12-场景5-折叠屏适配-平行视界与TaskFragment.md)**:用 Framework-Binder 层 + App-UI 层 Hook 实现折叠屏适配
+- **[08-场景 1 隐私保护 - 空白通行证与假数据返回](B08-场景1-隐私保护-空白通行证与假数据.md)**:用 Framework-Binder 层 + App-UI 层 Hook 实现隐私欺骗
+- **[09-场景 2 后台治理 - cgroup freezer 与启动拦截](B09-场景2-后台治理-cgroup_freezer与启动拦截.md)**:用 Kernel 层 + Framework-Binder 层 Hook 实现后台冻结
+- **[10-场景 3 应用双开 - UserHandle 多用户魔改](B10-场景3-应用双开-UserHandle多用户魔改.md)**:用 Framework-Binder 层 Hook 实现应用双开
+- **[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](B11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**:用 Kernel + HAL + Framework 多层联动实现游戏模式
+- **[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment 魔改](B12-场景5-折叠屏适配-平行视界与TaskFragment.md)**:用 Framework-Binder 层 + App-UI 层 Hook 实现折叠屏适配
 
 > Chunk 2 给了我们"工具箱"(6 层 Hook 机制),Chunk 3 演示"怎么用工具箱解决 5 大典型问题"。

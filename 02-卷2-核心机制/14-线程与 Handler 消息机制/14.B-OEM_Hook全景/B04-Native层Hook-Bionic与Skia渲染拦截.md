@@ -10,11 +10,11 @@
 
 - **系列角色**:**核心机制** - 第 3 层(Native 层)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)**
-  - **[03-HAL 层 Hook](03-HAL层Hook-PowerHAL与触控优化.md)**
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**
+  - **[03-HAL 层 Hook](B03-HAL层Hook-PowerHAL与触控优化.md)**
 - **承接自**:**03-HAL** 已讲 HAL 层硬件抽象
-- **衔接去**:**[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](05-ART层Hook-ArtMethod替换与deopt.md)**
+- **衔接去**:**[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](B05-ART层Hook-ArtMethod替换与deopt.md)**
 - **不重复内容**:
   - 不重复 **PLE-03** 已讲的 Bionic 动态链接器(直接引用)
   - 不重复 **PLE-04** 已讲的 PLT/GOT 符号解析(直接引用其结论)
@@ -35,8 +35,8 @@
 
 ## 上下文
 
-- **上一篇**:**[03-HAL 层 Hook - PowerHAL 与触控优化](03-HAL层Hook-PowerHAL与触控优化.md)**
-- **下一篇**:**[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](05-ART层Hook-ArtMethod替换与deopt.md)**
+- **上一篇**:**[03-HAL 层 Hook - PowerHAL 与触控优化](B03-HAL层Hook-PowerHAL与触控优化.md)**
+- **下一篇**:**[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](B05-ART层Hook-ArtMethod替换与deopt.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -1053,7 +1053,7 @@ void OemInputLogThread::run() {
 
 ## 篇尾衔接
 
-下一篇 **[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](05-ART层Hook-ArtMethod替换与deopt.md)** 将深入:
+下一篇 **[05-ART 层 Hook - ArtMethod 替换与 deopt 回退](B05-ART层Hook-ArtMethod替换与deopt.md)** 将深入:
 
 - ART 层 Hook 的两面性(性能 vs 灵活性)
 - ArtMethod 结构体详解(entry_point / dex_code_item_offset)

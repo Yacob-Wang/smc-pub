@@ -8,9 +8,9 @@
 >
 > **目标读者**:Android 稳定性框架架构师
 >
-> **前置阅读**:[01-Socket 总览](01-Socket总览.md) / [02-Socket 内核 API 与数据结构](02-Socket内核API与数据结构.md)
+> **前置阅读**:[01-Socket 总览](A01-Socket总览.md) / [02-Socket 内核 API 与数据结构](A02-Socket内核API与数据结构.md)
 >
-> **下一篇**:[04-Socket 缓冲区与数据收发](04-Socket缓冲区与数据收发.md)
+> **下一篇**:[04-Socket 缓冲区与数据收发](A04-Socket缓冲区与数据收发.md)
 
 ---
 
@@ -18,13 +18,13 @@
 
 - **本篇系列角色**:Socket 系列第 3 篇「连接生命周期:从创建到关闭」(socket 系列 8 篇规划"第二篇章:核心机制深潜"的收口;与 02 API+数据结构对应——02 讲"是什么 / 怎么组织",03 讲"怎么变化 / 走完一生")
 - **强依赖**:
-  - [Socket 01-Socket总览](01-Socket总览.md)(6 大场景基线)
-  - [Socket 02-Socket内核API与数据结构](02-Socket内核API与数据结构.md)(系统调用入口与三大结构体——本篇所有调用链的基础)
-  - [Socket 04-Socket缓冲区与数据收发](04-Socket缓冲区与数据收发.md)(接收/发送队列——本篇 FIN 发送/接收的关键路径)
-  - [Socket 05-listen_backlog与连接队列](05-listen_backlog与连接队列.md)(backlog 与半连接/全连接队列——本篇 listen 段会引用)
-  - [Socket 06-Unix_Domain_Socket与Android使用](06-Unix_Domain_Socket与Android使用.md)(UDS 路径型/abstract 创建、Zygote 等场景细节)
-  - [Socket 07-Socket稳定性风险全景](07-Socket稳定性风险全景.md)(5 大类风险——本篇每段标注对应的风险类型)
-  - [Socket 08-Socket诊断工具与治理体系](08-Socket诊断工具与治理体系.md)(监控指标——本篇每种状态给出对应监控点)
+  - [Socket 01-Socket总览](A01-Socket总览.md)(6 大场景基线)
+  - [Socket 02-Socket内核API与数据结构](A02-Socket内核API与数据结构.md)(系统调用入口与三大结构体——本篇所有调用链的基础)
+  - [Socket 04-Socket缓冲区与数据收发](A04-Socket缓冲区与数据收发.md)(接收/发送队列——本篇 FIN 发送/接收的关键路径)
+  - [Socket 05-listen_backlog与连接队列](A05-listen_backlog与连接队列.md)(backlog 与半连接/全连接队列——本篇 listen 段会引用)
+  - [Socket 06-Unix_Domain_Socket与Android使用](A06-Unix_Domain_Socket与Android使用.md)(UDS 路径型/abstract 创建、Zygote 等场景细节)
+  - [Socket 07-Socket稳定性风险全景](A07-Socket稳定性风险全景.md)(5 大类风险——本篇每段标注对应的风险类型)
+  - [Socket 08-Socket诊断工具与治理体系](A08-Socket诊断工具与治理体系.md)(监控指标——本篇每种状态给出对应监控点)
   - [epoll 01-epoll总览与核心机制](../14-线程与%20Handler%20消息机制/14.A-epoll%20与事件循环/01-epoll总览与核心机制.md)(非阻塞与 epoll 唤醒机制)
   - [IO 06-IO 与进程的深度耦合](../16-IO%20与存储/06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md)(D 状态、wait queue 唤醒——connect/accept/close 阻塞时关联)
 - **承接自**:02 §2 系统调用入口与 §3 数据结构——本篇把 syscall 按"生命周期"重组

@@ -10,12 +10,12 @@
 
 - **系列角色**:**跨模块交互** - 场景演示第 4 篇
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md)**:EAS 调度干预
-  - **[03-HAL 层 Hook](03-HAL层Hook-PowerHAL与触控优化.md)**:PowerHAL 调频
-  - **[06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:WMS 焦点识别
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md)**:EAS 调度干预
+  - **[03-HAL 层 Hook](B03-HAL层Hook-PowerHAL与触控优化.md)**:PowerHAL 调频
+  - **[06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:WMS 焦点识别
 - **承接自**:**10-场景 3 应用双开**
-- **衔接去**:**[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment](12-场景5-折叠屏适配-平行视界与TaskFragment.md)**
+- **衔接去**:**[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment](B12-场景5-折叠屏适配-平行视界与TaskFragment.md)**
 - **不重复内容**:
   - 不重复 02 已讲的 Vendor Hooks(直接引用其结论)
   - 不重复 03 已讲的 PowerHAL(直接引用)
@@ -36,8 +36,8 @@
 
 ## 上下文
 
-- **上一篇**:**[10-场景 3 应用双开 - UserHandle 多用户魔改](10-场景3-应用双开-UserHandle多用户魔改.md)**
-- **下一篇**:**[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment](12-场景5-折叠屏适配-平行视界与TaskFragment.md)**
+- **上一篇**:**[10-场景 3 应用双开 - UserHandle 多用户魔改](B10-场景3-应用双开-UserHandle多用户魔改.md)**
+- **下一篇**:**[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment](B12-场景5-折叠屏适配-平行视界与TaskFragment.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -349,7 +349,7 @@ register_trace_android_vh_scheduler_tick(iqoo_game_boost_tick, NULL);
 
 ### 4.3 一加 HyperBoost 的 fork 钩子
 
-详见 [02-Kernel 层 Hook](02-Kernel层Hook-Vendor_Hook与eBPF.md) 第 6.3 节。
+详见 [02-Kernel 层 Hook](B02-Kernel层Hook-Vendor_Hook与eBPF.md) 第 6.3 节。
 
 ---
 
@@ -357,7 +357,7 @@ register_trace_android_vh_scheduler_tick(iqoo_game_boost_tick, NULL);
 
 ### 5.1 PowerHAL 在游戏模式下的改造
 
-详见 [03-HAL 层 Hook](03-HAL层Hook-PowerHAL与触控优化.md) 第 6 节。本节补充游戏模式特定的 PowerHAL 改造。
+详见 [03-HAL 层 Hook](B03-HAL层Hook-PowerHAL与触控优化.md) 第 6 节。本节补充游戏模式特定的 PowerHAL 改造。
 
 ### 5.2 OEM 游戏模式 PowerHAL 的核心改造
 
@@ -434,7 +434,7 @@ ndk::ScopedAStatus PowerImpl::setProfile(int profile) {
 
 ### 6.1 触控优化的 OEM 实现
 
-详见 [03-HAL 层 Hook](03-HAL层Hook-PowerHAL与触控优化.md) 第 3 节。本节补充游戏场景特定的触控优化。
+详见 [03-HAL 层 Hook](B03-HAL层Hook-PowerHAL与触控优化.md) 第 3 节。本节补充游戏场景特定的触控优化。
 
 ### 6.2 触控延迟优化的三层联动
 
@@ -732,7 +732,7 @@ ndk::ScopedAStatus PowerImpl::setProfile(int profile) {
 
 ## 篇尾衔接
 
-下一篇 **[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment 魔改](12-场景5-折叠屏适配-平行视界与TaskFragment.md)** 将深入:
+下一篇 **[12-场景 5 折叠屏适配 - 平行视界与 TaskFragment 魔改](B12-场景5-折叠屏适配-平行视界与TaskFragment.md)** 将深入:
 
 - 痛点场景:第三方 App 未适配折叠屏 / UI 拉伸
 - 4 动作组合方案矩阵:WMS 魔改 + ATMS TaskFragment + WindowInsets 注入

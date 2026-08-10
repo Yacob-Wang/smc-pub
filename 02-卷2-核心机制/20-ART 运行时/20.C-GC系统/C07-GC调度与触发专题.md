@@ -1,7 +1,7 @@
 # 7.1 GC 调度与触发专题:13 种 GcCause + HeapTaskDaemon + 线程模型(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS)
-> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [02-Heap与分配器专题](02-Heap与分配器专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md)
+> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [02-Heap与分配器专题](C02-Heap与分配器专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md)
 > 合并范围:原 07-GC调度与触发 8 篇(GcCause / HeapTaskDaemon / ConcurrentGCTask / GC_FOR_ALLOC / Native 触发 / Trim / Background-Foreground / 线程模型)
 
 ---
@@ -21,15 +21,15 @@
 | GC 线程模型 | ✓ 5 类线程 + ART 17 4-8 线程池化 | — |
 | 实战案例(3 个,选最经典) | ✓ 频繁 GC 触发 / 软阈值频繁触发 / 后台 GC 异常 | — |
 | **ART 17 硬变化专章** | ✓ 13 种 GcCause / 软阈值联动 / HeapTaskDaemon 动态间隔 / 后台 GenCC 优化 | [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md) 专章 |
-| Heap 5 Space / 分配器(RosAlloc / Region / Concurrent) | — | [02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六 |
-| GenCC 算法本身(Minor / Major / 晋升 / 写屏障) | — | [05-Generational-CC专题](05-Generational-CC专题.md) |
-| CC / CMS 算法 | — | [03-CMS-GC专题](03-CMS-GC专题.md) / [04-CC-GC专题](04-CC-GC专题.md) |
-| Reference 4 种 + Finalizer 守护线程 | — | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) |
-| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](09-GC诊断与治理专题.md) |
+| Heap 5 Space / 分配器(RosAlloc / Region / Concurrent) | — | [02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六 |
+| GenCC 算法本身(Minor / Major / 晋升 / 写屏障) | — | [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| CC / CMS 算法 | — | [03-CMS-GC专题](C03-CMS-GC专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) |
+| Reference 4 种 + Finalizer 守护线程 | — | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) |
+| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) |
 
-**承接自**:[01-基础理论专题](01-基础理论专题.md) 已讲可达性分析 + 三色不变式 + 写屏障;[02-Heap与分配器专题](02-Heap与分配器专题.md) 已讲 5 Space + 分配器;[05-Generational-CC专题](05-Generational-CC专题.md) 已讲 GenCC Minor / Major GC。本篇进入 **GC 的"指挥层"——13 种 GcCause 如何触发、HeapTaskDaemon 如何调度、后台任务如何执行、同步路径如何走、Native 内存压力如何联动 Trim、Background / Foreground 如何协作、5 类 GC 线程如何分工** 的完整机制。
+**承接自**:[01-基础理论专题](C01-基础理论专题.md) 已讲可达性分析 + 三色不变式 + 写屏障;[02-Heap与分配器专题](C02-Heap与分配器专题.md) 已讲 5 Space + 分配器;[05-Generational-CC专题](C05-Generational-CC专题.md) 已讲 GenCC Minor / Major GC。本篇进入 **GC 的"指挥层"——13 种 GcCause 如何触发、HeapTaskDaemon 如何调度、后台任务如何执行、同步路径如何走、Native 内存压力如何联动 Trim、Background / Foreground 如何协作、5 类 GC 线程如何分工** 的完整机制。
 
-**衔接去**:[08-GC与其他子系统专题](08-GC与其他子系统专题.md) 深入 GC 与 Reference / Native / JNI 的集成;[09-GC诊断与治理专题](09-GC诊断与治理专题.md) 深入 GC 调优工具链(dumpsys / Perfetto)。
+**衔接去**:[08-GC与其他子系统专题](C08-GC与其他子系统专题.md) 深入 GC 与 Reference / Native / JNI 的集成;[09-GC诊断与治理专题](C09-GC诊断与治理专题.md) 深入 GC 调优工具链(dumpsys / Perfetto)。
 
 ---
 
@@ -1705,4 +1705,4 @@ ART 17 的 Native 分配监控与 Linux 6.18 内核深度联动:
 
 ---
 
-> **下一篇**:[08-GC与其他子系统专题](08-GC与其他子系统专题.md) 深入 GC 与 Native / JNI / Reference 的集成机制。
+> **下一篇**:[08-GC与其他子系统专题](C08-GC与其他子系统专题.md) 深入 GC 与 Native / JNI / Reference 的集成机制。

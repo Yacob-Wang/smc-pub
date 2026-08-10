@@ -11,9 +11,9 @@
 ## 本篇定位（本规范"必含开头段"）
 
 - **本篇系列角色**：**核心机制**（2/10）· "双态协同"
-- **强依赖**：第 01 篇 [《开篇 — Device Mapper 是什么、为什么需要它》](01-DM开篇-DeviceMapper是什么.md) §6.2（Android 设备实际栈图）
+- **强依赖**：第 01 篇 [《开篇 — Device Mapper 是什么、为什么需要它》](C01-DM开篇-DeviceMapper是什么.md) §6.2（Android 设备实际栈图）
 - **承接自**：01 已讲"DM 是什么、为什么需要它、Android 17 应用全景"——本篇**不重复**这部分
-- **衔接去**：第 03 篇 [《原理 — DM 设备诞生 + IO 旅程全流程》](03-DM原理-设备诞生与IO旅程.md) 将深入 `mapped_device` / `dm_table` / `dm_target` 三大数据结构 + ioctl 时序 + bio 拦截/映射/转发
+- **衔接去**：第 03 篇 [《原理 — DM 设备诞生 + IO 旅程全流程》](C03-DM原理-设备诞生与IO旅程.md) 将深入 `mapped_device` / `dm_table` / `dm_target` 三大数据结构 + ioctl 时序 + bio 拦截/映射/转发
 - **不重复内容**：
   - 不深入 `mapped_device` / `dm_table` / `dm_target` 数据结构（→ 03）
   - 不展开 5 大 Target 实现（→ 06）
@@ -988,7 +988,7 @@ dmsetup ls / table / status / info / messages
 
 # 篇尾衔接
 
-下一篇 [第 03 篇 · 原理 — DM 设备诞生 + IO 旅程全流程](03-DM原理-设备诞生与IO旅程.md) 将深入：
+下一篇 [第 03 篇 · 原理 — DM 设备诞生 + IO 旅程全流程](C03-DM原理-设备诞生与IO旅程.md) 将深入：
 - `mapped_device` / `dm_table` / `dm_target` 三大数据结构字段详解
 - 设备诞生 5 阶段时序（`dmsetup create` 完整 ioctl 序列）
 - IO 旅程 4 阶段（拦截→映射→转发→完成）
@@ -996,8 +996,8 @@ dmsetup ls / table / status / info / messages
 
 ---
 
-> **本文档**：[第 02 篇 · 架构 — 用户态/内核态"双态协同"](02-DM架构-双态协同.md)
-> **所属系列**：[Device Mapper 深度解析系列 · v2](README-DM系列.md)
+> **本文档**：[第 02 篇 · 架构 — 用户态/内核态"双态协同"](C02-DM架构-双态协同.md)
+> **所属系列**：[Device Mapper 深度解析系列 · v2](00-系列导读.md)
 > **基线**：AOSP 17 + android17-6.18
 > **写作规范**：[PROMPT-技术系列文章写作指南.md](../../../PROMPT-技术系列文章写作指南.md)
 

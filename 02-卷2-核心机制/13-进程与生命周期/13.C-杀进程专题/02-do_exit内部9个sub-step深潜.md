@@ -27,7 +27,7 @@
 # 上下文
 - 上一篇:[01-杀进程全链路](01-杀进程全链路：从AMS触发到进程完全退出.md), 已画 5 阶段 × 4 层栈全景
 - 下一篇:[03-杀进程慢的真正根因](03-杀进程慢的真正根因：诱因-根因-证伪.md), 讲根因判定
-- 本系列 README:[README-杀进程系列](../README-杀进程系列.md)
+- 本系列 README:[README-杀进程系列](00-系列导读.md)
 - 跨系列引用:[Process 09 实战](09-杀进程慢的根因定位实战.md) / [Kernel Process 05 do_exit](05-进程的退出_do_exit与资源回收.md) / [MM_v2 15 治理](../../Kernel/Memory_Management/MM_v2/15-线上动态内存治理：不杀进程下的诊断与梳理.md)
 
 # 写作标准
@@ -752,7 +752,7 @@ exit_mm 估算 = 12.234s - 其他 sub-step 估算
 
 ### 12.3 跨系列引用
 
-- [Process 01-08 主序列](../README-进程架构演进系列.md) — 进程诞生+调度+治理
+- [Process 01-08 主序列](02-卷2-核心机制/13-进程与生命周期/13.A-Framework进程与生命周期/00-系列导读.md) — 进程诞生+调度+治理
 - [Process 09 杀进程慢的根因定位实战](09-杀进程慢的根因定位实战.md) — Process 09 案真实 case
 - [Kernel Process 05 do_exit 与资源回收](05-进程的退出_do_exit与资源回收.md) — Kernel 层 do_exit 内部细节
 - [MM_v2 15 线上动态内存治理](../../Kernel/Memory_Management/MM_v2/15-线上动态内存治理：不杀进程下的诊断与梳理.md) — 不杀进程治理视角

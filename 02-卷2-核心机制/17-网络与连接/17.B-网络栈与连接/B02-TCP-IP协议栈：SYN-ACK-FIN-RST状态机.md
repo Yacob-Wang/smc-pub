@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · 网络问题排查
 >
-> **强依赖**：[01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) · [08 网络栈诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
+> **强依赖**：[01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) · [08 网络栈诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 TCP 11 个状态 + 三次握手 + 四次挥手 + RST 触发场景 + AOSP 17 默认参数讲清楚——oncall 5 分钟从 `netstat` 输出判断 TCP 状态
-- **不是**：不复述 [01 §2 12 步全链路](01-网络栈总览：从app-socket到网卡的全链路.md)（本文深入 TCP 协议层）；不复述具体调优 case（[08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)）
-- **承接自**：[01 §2.2 真实时间分布](01-网络栈总览：从app-socket到网卡的全链路.md) → 本文展开"TCP 握手为什么 1-50ms"
-- **衔接去**：[03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) / [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
+- **不是**：不复述 [01 §2 12 步全链路](B1-网络栈总览：从app-socket到网卡的全链路.md)（本文深入 TCP 协议层）；不复述具体调优 case（[08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)）
+- **承接自**：[01 §2.2 真实时间分布](B1-网络栈总览：从app-socket到网卡的全链路.md) → 本文展开"TCP 握手为什么 1-50ms"
+- **衔接去**：[03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) / [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
 
 ## 校准决策日志
 
@@ -644,10 +644,10 @@ $ adb shell "lsof -p $(pidof server) | wc -l"
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
-| [03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) | 续篇 |
-| [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) | 续篇 |
-| [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
+| [01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
+| [03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) | 续篇 |
+| [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) | 续篇 |
+| [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
 | [01-Mechanism/Kernel/IO/11-eBPF](../../../../02-卷2-核心机制/16-IO 与存储/11-eBPF在IO性能分析中的实战：从bpftrace到Android落地.md) | eBPF 工具 |
 | [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md) | 卡顿 |
 
@@ -671,9 +671,9 @@ $ adb shell "lsof -p $(pidof server) | wc -l"
 TCP 在稳定性架构师的能力模型里属于**"取证落地"层**——网络慢 5 秒从 TCP 状态定位根因。
 
 下一步推荐读：
-- [03 DNS/DHCP](03-DNS-DHCP：从解析到连接的5秒流程.md) — TCP 之前的 5 秒
-- [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
-- [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) — 网络选路
+- [03 DNS/DHCP](B03-DNS-DHCP：从解析到连接的5秒流程.md) — TCP 之前的 5 秒
+- [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
+- [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) — 网络选路
 
 ---
 

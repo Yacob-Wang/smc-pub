@@ -10,9 +10,9 @@
 
 - **系列角色**:**核心机制** - 第 1 层(Kernel 层)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**:理解"6 层 × 4 动作"坐标系
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**:理解"6 层 × 4 动作"坐标系
 - **承接自**:**无**(本层是工具箱起点,从底层往上走)
-- **衔接去**:**[03-HAL 层 Hook - PowerHAL 与触控优化](03-HAL层Hook-PowerHAL与触控优化.md)**
+- **衔接去**:**[03-HAL 层 Hook - PowerHAL 与触控优化](B03-HAL层Hook-PowerHAL与触控优化.md)**
 - **不重复内容**:
   - 不重复 **MM_v2-06/07** 已讲的 cgroup 细节(直接引用其 freezer 机制结论)
   - 不重复 **IO-04/05** 已讲的 eBPF 在 IO 调度中的应用(本章聚焦 Hook 框架本身)
@@ -33,8 +33,8 @@
 
 ## 上下文
 
-- **上一篇**:**[01-全景图](01-OEM-Hook全景图-本质与战场.md)**(已建立"6 层 × 4 动作"框架)
-- **下一篇**:**[03-HAL 层 Hook - PowerHAL 与触控优化](03-HAL层Hook-PowerHAL与触控优化.md)**(用户态硬件抽象层)
+- **上一篇**:**[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**(已建立"6 层 × 4 动作"框架)
+- **下一篇**:**[03-HAL 层 Hook - PowerHAL 与触控优化](B03-HAL层Hook-PowerHAL与触控优化.md)**(用户态硬件抽象层)
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -1090,7 +1090,7 @@ int trace_part3(...) { /* 100K 指令 */ }
 
 ## 篇尾衔接
 
-下一篇 **[03-HAL 层 Hook - PowerHAL 与触控优化](03-HAL层Hook-PowerHAL与触控优化.md)** 将深入:
+下一篇 **[03-HAL 层 Hook - PowerHAL 与触控优化](B03-HAL层Hook-PowerHAL与触控优化.md)** 将深入:
 
 - HAL 在 Android 架构中的位置(HIDL → AIDL 演进)
 - PowerHAL 拦截:CPU/GPU 调频策略的 OEM 魔改

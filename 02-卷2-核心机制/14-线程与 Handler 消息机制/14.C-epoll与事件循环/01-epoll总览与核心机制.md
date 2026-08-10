@@ -2,7 +2,7 @@
 
 - **本篇系列角色**：epoll 横切专题（单篇收官，不再拆 02/03）
 - **强依赖**：
-  - [Socket 04-缓冲区与数据收发](../../17-网络与连接/04-Socket缓冲区与数据收发.md) §4 阻塞与非阻塞（已讲 fd 等待队列、O_NONBLOCK、EAGAIN）
+  - [Socket 04-缓冲区与数据收发](02-卷2-核心机制/17-网络与连接/17.A-Socket内核/A04-Socket缓冲区与数据收发.md) §4 阻塞与非阻塞（已讲 fd 等待队列、O_NONBLOCK、EAGAIN）
   - [IO 07-IO 与进程阻塞](../../IO/07-IO与进程阻塞.md) §1-3 进程状态与 D 状态唤醒（已讲 wait queue、io_schedule 唤醒）
   - [Interrupt-软中断与 ksoftirqd](../../Interrupt/深度解密：中断的“上半部”与“下半部” (Hard IRQ vs SoftIRQ).md)（epoll 利用的 softirq 上下文）
 - **承接自**：Socket 04 在「阻塞与非阻塞」一节留下了"详细机制见 epoll 专题"这一悬念

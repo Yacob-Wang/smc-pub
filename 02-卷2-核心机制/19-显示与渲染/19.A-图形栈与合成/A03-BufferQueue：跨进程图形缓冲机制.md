@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · 跨进程图形 / buffer 卡顿
 >
-> **强依赖**：[01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md)
+> **强依赖**：[01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 BufferQueue 跨进程 buffer 队列讲清楚——oncall 5 秒定位"buffer 卡在 app 还是 SF"
-- **不是**：不复述 [02 §5 BufferQueue 简述](02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文深入跨进程机制）；不复述 [04 HWUI](04-HWUI-RenderThread：硬件加速渲染.md) / [05 Choreographer](05-Choreographer-VSync：UI节奏协调.md)（下篇专题）
-- **承接自**：[02 §5 BufferQueue 4 状态](02-SurfaceFlinger内部：合成-VSync-Layer树.md) → 本文深入跨进程 / 同步 / 分配
-- **衔接去**：[04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) / [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) / [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md)
+- **不是**：不复述 [02 §5 BufferQueue 简述](A02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文深入跨进程机制）；不复述 [04 HWUI](A04-HWUI-RenderThread：硬件加速渲染.md) / [05 Choreographer](A05-Choreographer-VSync：UI节奏协调.md)（下篇专题）
+- **承接自**：[02 §5 BufferQueue 4 状态](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) → 本文深入跨进程 / 同步 / 分配
+- **衔接去**：[04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) / [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) / [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md)
 
 ## 校准决策日志
 
@@ -602,12 +602,12 @@ $ adb shell setprop debug.sf.disable_buffer_cache 1
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
-| [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
-| [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) | 续篇 |
-| [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) | 续篇 |
-| [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
-| [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
+| [01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
+| [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
+| [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) | 续篇 |
+| [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) | 续篇 |
+| [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
+| [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
 | [01-Mechanism/Kernel/Memory_Management/02-一个byte的双重视角](../15-内存管理全链路/02-一个byte的双重视角：加载与运行的融会贯通.md) | 内存机制 |
 
 ---
@@ -629,9 +629,9 @@ $ adb shell setprop debug.sf.disable_buffer_cache 1
 BufferQueue 在图形栈里属于**"传输层"**——app → SF 的跨进程 buffer 流水线。
 
 下一步推荐读：
-- [04 HWUI / RenderThread](04-HWUI-RenderThread：硬件加速渲染.md) — 渲染线程
-- [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) — VSync 协调
-- [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
+- [04 HWUI / RenderThread](A04-HWUI-RenderThread：硬件加速渲染.md) — 渲染线程
+- [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) — VSync 协调
+- [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
 
 ---
 

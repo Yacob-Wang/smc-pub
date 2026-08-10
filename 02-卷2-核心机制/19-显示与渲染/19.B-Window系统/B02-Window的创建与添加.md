@@ -1423,4 +1423,4 @@ Window 创建异常排查路径：
 
 ---
 
-下一篇 [03-WindowContainer 层级体系与窗口组织](03-WindowContainer层级体系与窗口组织.md) 将深入 WMS 内部的 WindowContainer 层级树结构，分析 DisplayContent → TaskDisplayArea → Task → ActivityRecord → WindowState 的完整层级关系，以及窗口 Z-Order 的计算机制和层级变更对稳定性的影响。
+下一篇 [03-WindowContainer 层级体系与窗口组织](B03-WindowContainer层级体系与窗口组织.md) 将深入 WMS 内部的 WindowContainer 层级树结构，分析 DisplayContent → TaskDisplayArea → Task → ActivityRecord → WindowState 的完整层级关系，以及窗口 Z-Order 的计算机制和层级变更对稳定性的影响。

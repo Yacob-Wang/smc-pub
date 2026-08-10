@@ -1,7 +1,7 @@
 ﻿# 5.1 Generational-CC 专题:分代假说的 ART 实践(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS)
-> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [02-Heap与分配器专题](02-Heap与分配器专题.md) / [04-CC-GC专题](04-CC-GC专题.md)
+> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [02-Heap与分配器专题](C02-Heap与分配器专题.md) / [04-CC-GC专题](C04-CC-GC专题.md)
 > 合并范围:原 05-Generational-CC 8 篇(分代假说 / Young-Old 划分 / Card Table / RSet / Minor-Major / 晋升 / 写屏障 / 实战)
 
 ---
@@ -19,15 +19,15 @@
 | 写屏障双重角色(Post-Write + Card Table 维护) | ✓ Young GC + Full GC 共用屏障 | — |
 | 实战案例(3 个,经典) | ✓ 频繁 Minor GC / 晋升过快 / Hot 优先 | — |
 | ART 17 硬变化(软阈值 30% / GenCC 默认 / kCardSize 128) | ✓ 5 大强化 | [10-ART17分代GC强化专章](10-ART17分代GC强化专章-v2.md) 专章 |
-| 读屏障 / 三色不变式 | — | [01-基础理论专题](01-基础理论专题.md) §三 / [04-CC-GC专题](04-CC-GC专题.md) §三/四 |
-| 分配器(RosAlloc / Region / Concurrent) | — | [02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六 |
-| Reference 体系 / Finalizer 守护线程 | — | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) |
-| GC 调度与触发(9 种 GcCause) | — | [07-GC调度与触发专题](07-GC调度与触发专题.md) |
-| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](09-GC诊断与治理专题.md) |
+| 读屏障 / 三色不变式 | — | [01-基础理论专题](C01-基础理论专题.md) §三 / [04-CC-GC专题](C04-CC-GC专题.md) §三/四 |
+| 分配器(RosAlloc / Region / Concurrent) | — | [02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六 |
+| Reference 体系 / Finalizer 守护线程 | — | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) |
+| GC 调度与触发(9 种 GcCause) | — | [07-GC调度与触发专题](C07-GC调度与触发专题.md) |
+| 诊断工具链(dumpsys / Perfetto / LeakCanary) | — | [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) |
 
-**承接自**:[01-基础理论专题](01-基础理论专题.md) 已讲可达性分析 + 三色不变式 + 写屏障 + 卡表基础;[02-Heap与分配器专题](02-Heap与分配器专题.md) 已讲 5 Space + RosAlloc/Region/Concurrent 分配器;[04-CC-GC专题](04-CC-GC专题.md) 已讲 CC 算法的 3 阶段 + 读屏障 + Region 角色;本篇进入 **GenCC(分代并发复制)的完整机制**——分代假说理论 + Young/Old 物理布局 + Card Table(kCardSize=128)+ RSet + Minor/Major GC + 晋升 + 写屏障双重角色 + ART 17 强化。
+**承接自**:[01-基础理论专题](C01-基础理论专题.md) 已讲可达性分析 + 三色不变式 + 写屏障 + 卡表基础;[02-Heap与分配器专题](C02-Heap与分配器专题.md) 已讲 5 Space + RosAlloc/Region/Concurrent 分配器;[04-CC-GC专题](C04-CC-GC专题.md) 已讲 CC 算法的 3 阶段 + 读屏障 + Region 角色;本篇进入 **GenCC(分代并发复制)的完整机制**——分代假说理论 + Young/Old 物理布局 + Card Table(kCardSize=128)+ RSet + Minor/Major GC + 晋升 + 写屏障双重角色 + ART 17 强化。
 
-**衔接去**:[06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) 深入 Reference 体系如何与 GenCC 写屏障交互;[07-GC调度与触发专题](07-GC调度与触发专题.md) 深入 9 种 GcCause 如何触发 GenCC;[09-GC诊断与治理专题](09-GC诊断与治理专题.md) 深入 GenCC 调优工具链。
+**衔接去**:[06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) 深入 Reference 体系如何与 GenCC 写屏障交互;[07-GC调度与触发专题](C07-GC调度与触发专题.md) 深入 9 种 GcCause 如何触发 GenCC;[09-GC诊断与治理专题](C09-GC诊断与治理专题.md) 深入 GenCC 调优工具链。
 
 ---
 
@@ -35,7 +35,7 @@
 # 本篇定位
 - 承接自:01/02/04 已覆盖可达性 + 分配器 + CC 读屏障,本篇进入 GenCC 完整机制
 - 衔接去:06-Reference 专题讲解 Reference 与写屏障交互;07-GC 调度专题讲解 9 种 GcCause 触发
-- 不重复内容:读屏障机制 → 见 [04-CC-GC专题](04-CC-GC专题.md) §三;分配器(RosAlloc/Region)→ 见 [02-Heap与分配器专题](02-Heap与分配器专题.md) §四-六
+- 不重复内容:读屏障机制 → 见 [04-CC-GC专题](C04-CC-GC专题.md) §三;分配器(RosAlloc/Region)→ 见 [02-Heap与分配器专题](C02-Heap与分配器专题.md) §四-六
 # 校准决策日志(合并单版 · 3 轮)
 | 轮 | 决策 | 理由 | 影响 |
 | 1 结构 | 原 8 篇 → 1 篇合并单版 | 用户指令 264KB → 80KB 裁剪 | 全文 |
@@ -768,7 +768,7 @@ bool Heap::ShouldCollect() {
    │
    ▼
 3. 扫描 Young Gen 的所有 Root
-   - GC Roots(详见 [01-基础理论专题](01-基础理论专题.md) §3.4)
+   - GC Roots(详见 [01-基础理论专题](C01-基础理论专题.md) §3.4)
    - 业务线程栈引用
    - Card Table 中的 dirty card(来自 Old Gen)
    - Region RSet(§四 详解)
@@ -861,11 +861,11 @@ bool Heap::ShouldRunFullGc() {
 3. 标记阶段(全堆)
    - 扫描所有 GC Roots
    - 三色标记 + 弱三色不变式
-   - 读屏障维护(详见 [04-CC-GC专题](04-CC-GC专题.md) §四)
+   - 读屏障维护(详见 [04-CC-GC专题](C04-CC-GC专题.md) §四)
    │
    ▼
 4. 处理 Reference(软/弱/虚引用)
-   - 详见 [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md)
+   - 详见 [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md)
    │
    ▼
 5. 回收死对象
@@ -927,7 +927,7 @@ bool Heap::ShouldRunFullGc() {
 | `kGcCauseOOM` | Full GC | 极低 | OOM 触发 |
 | `kGcCauseTrim` | Concurrent | 中 | 内存回收 |
 
-详见 [07-GC调度与触发专题](07-GC调度与触发专题.md)。
+详见 [07-GC调度与触发专题](C07-GC调度与触发专题.md)。
 
 ---
 
@@ -2023,4 +2023,4 @@ key changes:
 
 ---
 
-> **下一篇**:[06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) 深入 **Reference 体系**——Soft/Weak/Phantom/Final 4 种引用 + FinalizerDaemon + ART 17 Cleaner 强化。
+> **下一篇**:[06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) 深入 **Reference 体系**——Soft/Weak/Phantom/Final 4 种引用 + FinalizerDaemon + ART 17 Cleaner 强化。

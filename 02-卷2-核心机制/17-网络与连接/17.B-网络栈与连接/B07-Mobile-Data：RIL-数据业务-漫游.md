@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · Mobile Data 问题
 >
-> **强依赖**：[01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) · [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) · [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md)
+> **强依赖**：[01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) · [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) · [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 Mobile Data（4G/5G）从 RIL（Radio Interface Layer）→ 数据业务 → 漫游完整讲清楚——oncall 5 秒定位"4G/5G 切不到 / 没流量 / 漫游失败"
-- **不是**：不复述 [04 CS 选路](04-ConnectivityService：网络选路-评分-切换.md)（本文深入 Modem 协议）；不复述 [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md)（本文是蜂窝）
-- **承接自**：[06 §1.3 Mobile Data NetworkAgent](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) → 本文展开 Modem 协议
-- **衔接去**：[05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) / [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
+- **不是**：不复述 [04 CS 选路](B04-ConnectivityService：网络选路-评分-切换.md)（本文深入 Modem 协议）；不复述 [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md)（本文是蜂窝）
+- **承接自**：[06 §1.3 Mobile Data NetworkAgent](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) → 本文展开 Modem 协议
+- **衔接去**：[05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) / [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
 
 ## 校准决策日志
 
@@ -468,11 +468,11 @@ $ adb shell settings put global data_roaming 1
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
-| [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) | 上篇 |
-| [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) | 续篇 |
-| [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
-| [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
+| [01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
+| [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) | 上篇 |
+| [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) | 续篇 |
+| [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
+| [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
 
 ---
 
@@ -493,9 +493,9 @@ $ adb shell settings put global data_roaming 1
 Mobile Data 在网络栈里属于**"蜂窝链路"**——RIL + Modem + NAS 信令 + 漫游。
 
 下一步推荐读：
-- [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
-- [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) — 网络策略回看
-- [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) — 选路回看
+- [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
+- [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) — 网络策略回看
+- [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) — 选路回看
 
 ---
 

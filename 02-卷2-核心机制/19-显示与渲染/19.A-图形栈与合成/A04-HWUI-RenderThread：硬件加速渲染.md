@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · 渲染卡顿问题
 >
-> **强依赖**：[01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) · [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md)
+> **强依赖**：[01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) · [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) · [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 HWUI native 渲染 + RenderThread 异步线程 + DisplayList / RenderNode 树讲清楚——oncall 5 秒定位"渲染慢在主线程还是 RenderThread"
-- **不是**：不复述 [01 §1.1 app 层](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md)（本文深入 app native 渲染）；不复述 [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文讲 app 渲染）
-- **承接自**：[03 §4.2 app HWUI producer 时序](03-BufferQueue：跨进程图形缓冲机制.md) → 本文深入 app 渲染
-- **衔接去**：[05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) / [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) / [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md)
+- **不是**：不复述 [01 §1.1 app 层](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md)（本文深入 app native 渲染）；不复述 [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md)（本文讲 app 渲染）
+- **承接自**：[03 §4.2 app HWUI producer 时序](A03-BufferQueue：跨进程图形缓冲机制.md) → 本文深入 app 渲染
+- **衔接去**：[05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) / [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) / [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md)
 
 ## 校准决策日志
 
@@ -533,12 +533,12 @@ $ adb shell setprop debug.hwui.disable_vsync 1
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 图形栈总览](01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
-| [02 SurfaceFlinger 内部](02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
-| [03 BufferQueue](03-BufferQueue：跨进程图形缓冲机制.md) | 上篇 |
-| [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) | 续篇 |
-| [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
-| [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
+| [01 图形栈总览](A01-图形栈总览：app-WindowManager-SurfaceFlinger-HWC-Display.md) | 上篇 |
+| [02 SurfaceFlinger 内部](A02-SurfaceFlinger内部：合成-VSync-Layer树.md) | 上篇 |
+| [03 BufferQueue](A03-BufferQueue：跨进程图形缓冲机制.md) | 上篇 |
+| [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) | 续篇 |
+| [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) | 续篇 |
+| [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) | 续篇 |
 | [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md) | jank 症状 |
 | [04-Tool/Perfetto/01-Perfetto系统总览与架构设计](../../../../03-卷3-调查工具/22-Perfetto 全栈使用/01-Perfetto系统总览与架构设计.md) | trace 工具 |
 
@@ -561,9 +561,9 @@ $ adb shell setprop debug.hwui.disable_vsync 1
 HWUI / RenderThread 在图形栈里属于**"渲染层"**——app 进程的 native 渲染 + 异步线程。
 
 下一步推荐读：
-- [05 Choreographer / VSync](05-Choreographer-VSync：UI节奏协调.md) — VSync 协调
-- [07 jank 实战](07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
-- [06 HWC](06-HWC（Hardware-Composer）：display-HAL抽象.md) — HWC 深入
+- [05 Choreographer / VSync](A05-Choreographer-VSync：UI节奏协调.md) — VSync 协调
+- [07 jank 实战](A07-卡顿-jank实战：trace+logcat5分钟定位.md) — 综合实战
+- [06 HWC](A06-HWC（Hardware-Composer）：display-HAL抽象.md) — HWC 深入
 
 ---
 

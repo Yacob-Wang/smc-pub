@@ -16,14 +16,14 @@
 # 本篇定位
 
 - **本篇系列角色**：核心机制（阶段 5 收尾 · 3 套分配器隔离边界 + 跨进程共享机制专题 · 是分配视角的"N 堆 + M 机制"篇）
-- **强依赖**：[第 01 篇：5 大管理职责与全景](01-Android内存分类学：5大管理职责与全景.md) §2.1 全景图 + §3.2 mm_struct 枢纽 + §3.3 子系统耦合点；[第 03 篇：ART 堆与 GC 的设计动机](03-ART堆与GC的设计动机：为什么这样设计.md) §1.4 ART vs Native 堆边界 + §2 5 Space 模型；[第 04 篇：Native 堆与分配器](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §3 scudo 内部 + §4 scudo 跟 mmap 接口；[第 05 篇：进程虚拟地址子系统](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) §4 mmap 系统调用 + §5 缺页 5 层协作
+- **强依赖**：[第 01 篇：5 大管理职责与全景](A01-Android内存分类学：5大管理职责与全景.md) §2.1 全景图 + §3.2 mm_struct 枢纽 + §3.3 子系统耦合点；[第 03 篇：ART 堆与 GC 的设计动机](A03-ART堆与GC的设计动机：为什么这样设计.md) §1.4 ART vs Native 堆边界 + §2 5 Space 模型；[第 04 篇：Native 堆与分配器](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §3 scudo 内部 + §4 scudo 跟 mmap 接口；[第 05 篇：进程虚拟地址子系统](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) §4 mmap 系统调用 + §5 缺页 5 层协作
 - **承接自**：第 03 篇 + 第 04 篇 + 第 05 篇合起来讲了"ART 堆 / Native 堆 / mmap 各自的内部机制"——本篇**接续**讲"3 套分配器为什么必须独立、它们之间怎么协作、跨进程共享为什么需要 3 套专门机制（ashmem / gralloc / binder）"；**第 11 篇**（一次 page fault 的 5 层协作）讲了单次事件跨 5 层的时序——本篇**展开**讲 3 套分配器长期并存的边界治理
 - **衔接去**：[第 13 篇：保护与释放的协同——adj 体系与 4 大释放源](13-保护与释放的协同：adj体系与4大释放源.md) 将讲"4 大释放源（trimMemory / GC / kswapd / LMKD）怎么协同"——本篇讲的 3 套账本是 13 篇"释放协同"的数据基础
 - **不重复内容**：
-  - 5 大子系统职责切分 + mm_struct 字段全清单 → [第 01 篇](01-Android内存分类学：5大管理职责与全景.md) §2-§3
-  - ART 堆内部（5 Space / GenCC / 软阈值）→ [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §2-§3
-  - Native 堆（scudo Quarantine / Anti-Forensic）→ [第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §3-§4
-  - mmap 内部（VMA 红黑树 / 缺页 5 层协作）→ [第 05 篇](05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) §3-§5
+  - 5 大子系统职责切分 + mm_struct 字段全清单 → [第 01 篇](A01-Android内存分类学：5大管理职责与全景.md) §2-§3
+  - ART 堆内部（5 Space / GenCC / 软阈值）→ [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) §2-§3
+  - Native 堆（scudo Quarantine / Anti-Forensic）→ [第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §3-§4
+  - mmap 内部（VMA 红黑树 / 缺页 5 层协作）→ [第 05 篇](A05-进程虚拟地址子系统：mmap-VMA-缺页的设计哲学.md) §3-§5
   - 一次 page fault 完整时序 → [第 11 篇](11-一次page-fault的5层协作：跨层架构全景.md)
   - 4 大释放源协同 + adj 体系 → [第 13 篇](13-保护与释放的协同：adj体系与4大释放源.md)
 - **本篇的核心价值**：前 11 篇讲"3 套分配器各自怎么工作、一次事件怎么跨层"——本篇讲"3 套分配器为什么必须独立（Kernel 看不到 chunk、Kernel 看不到对象、Kotlin/Java 看不到 vaddr）+ 跨进程共享为什么需要 3 套机制（ashmem / gralloc / binder 不能用一个 mmap 替代）+ 3 套账本（ART / Native / mmap）怎么独立维护但又汇合到 cgroup memory.max"——这是稳定性架构师排查"为什么这个进程内存这么大 / 为什么 OOM 选了这个 / 为什么共享内存泄漏"必须建立的"二象限 + 三机制 + 三账本"认知。
@@ -157,7 +157,7 @@ Kernel **不知道**这块 4KB 物理页里装的是：
 
 > 这和 ART 堆的"对象头"问题同源但不同面——ART 看不到的对象头是 Java 类型；Kernel 看不到的是 chunk 边界 + 引用语义。
 >
-> **所以 Native 堆必须独立——Kernel 管不了 chunk 语义**。这条边界详见 [第 04 篇](04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §1.4 "Kernel 不认识 chunk"。
+> **所以 Native 堆必须独立——Kernel 管不了 chunk 语义**。这条边界详见 [第 04 篇](A04-Native堆与分配器的设计动机：bionic-scudo的取舍.md) §1.4 "Kernel 不认识 chunk"。
 
 ### 1.3 Kernel 看不到对象头——ART 堆必须独立
 
@@ -187,7 +187,7 @@ Kernel 看到的是"4KB 匿名页"，不知道里面装的是 String 还是 Hash
 >
 > 所以 GC 必须由 ART 触发，Kernel 的 kswapd 只回收 anon 页，不回收"对象"。
 >
-> 这是 ART 堆独立的第二原因——**Kernel 管不了 Java 对象引用**。这条边界详见 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §1.2 "GC 兼容性"。
+> 这是 ART 堆独立的第二原因——**Kernel 管不了 Java 对象引用**。这条边界详见 [第 03 篇](A03-ART堆与GC的设计动机：为什么这样设计.md) §1.2 "GC 兼容性"。
 
 ### 1.4 Kernel 看到的 mmap 区域——直接走 Kernel mm
 

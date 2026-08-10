@@ -1088,10 +1088,10 @@ VSYNC-app 信号到达
 
 | 风险类型 | 描述 | 典型占比 | 深入文章 |
 |---------|------|---------|---------|
-| **BadTokenException** | addWindow 时 token 无效（Activity 已 finish 但仍调用 Dialog.show） | Java Crash 中占比 5-10% | [02-Window 的创建与添加](02-Window的创建与添加.md) |
-| **WindowLeaked** | Activity 销毁时未 dismiss 的 Dialog/PopupWindow，WindowState 残留 | 内存泄漏隐患 | [02-Window 的创建与添加](02-Window的创建与添加.md) |
+| **BadTokenException** | addWindow 时 token 无效（Activity 已 finish 但仍调用 Dialog.show） | Java Crash 中占比 5-10% | [02-Window 的创建与添加](B02-Window的创建与添加.md) |
+| **WindowLeaked** | Activity 销毁时未 dismiss 的 Dialog/PopupWindow，WindowState 残留 | 内存泄漏隐患 | [02-Window 的创建与添加](B02-Window的创建与添加.md) |
 | **黑屏** | Surface 创建失败或时序异常（屏幕旋转/Configuration 变更/App 切换） | 用户投诉高频项 | [05-Surface 与 SurfaceFlinger](05-Surface与SurfaceFlinger.md) |
-| **焦点丢失 → ANR** | Activity 启动慢导致 FocusedWindow 为 null，InputDispatcher 5 秒超时 | 占 Input ANR 的 30%+ | [07-WMS 与 Input 焦点管理](07-WMS与Input焦点管理.md) |
+| **焦点丢失 → ANR** | Activity 启动慢导致 FocusedWindow 为 null，InputDispatcher 5 秒超时 | 占 Input ANR 的 30%+ | [07-WMS 与 Input 焦点管理](B07-WMS与Input焦点管理.md) |
 | **WMS 锁竞争 → Watchdog** | mGlobalLock 被长时间持有（动画/布局/窗口数量多），Watchdog 检测到 60 秒未释放 | system_server 重启的重要原因 | [10-WMS 锁与 Watchdog](10-WMS锁与Watchdog.md) |
 | **Surface 泄漏** | WindowState 清理异常导致 SurfaceControl 未 release，显存持续增长 | OOM / SurfaceFlinger 崩溃 | [05-Surface 与 SurfaceFlinger](05-Surface与SurfaceFlinger.md) |
 | **窗口动画卡顿** | 转场动画帧率低、动画期间 Surface 状态不一致 | 用户感知体验差 | [06-动画与转场](06-动画与转场.md) |
@@ -1445,12 +1445,12 @@ WMS Watchdog          → traces.txt 中 mGlobalLock 的持有者
 
 | 篇目 | 标题 | 核心内容 |
 |------|------|---------|
-| 02 | [Window 的创建与添加](02-Window的创建与添加.md) | addView → addWindow 全流程源码走读，Token 机制，BadTokenException 根因 |
+| 02 | [Window 的创建与添加](B02-Window的创建与添加.md) | addView → addWindow 全流程源码走读，Token 机制，BadTokenException 根因 |
 | 03 | [WindowContainer 层级体系](03-WindowContainer层级体系.md) | WindowContainer 树结构，Z-order 计算，层级异常排查 |
 | 04 | [布局与 Insets](04-布局与Insets.md) | performSurfacePlacement、Insets 计算、IME 适配、Cutout 处理 |
 | 05 | [Surface 与 SurfaceFlinger](05-Surface与SurfaceFlinger.md) | Surface 生命周期、BufferQueue、SurfaceFlinger 合成、黑屏排查 |
 | 06 | [动画与转场](06-动画与转场.md) | 窗口动画框架、Activity 转场、SurfaceAnimationRunner |
-| 07 | [WMS 与 Input 焦点管理](07-WMS与Input焦点管理.md) | InputMonitor、焦点同步、焦点丢失 → ANR 排查 |
+| 07 | [WMS 与 Input 焦点管理](B07-WMS与Input焦点管理.md) | InputMonitor、焦点同步、焦点丢失 → ANR 排查 |
 | 08 | [TTID/TTFD 与启动优化](08-TTID与TTFD.md) | Window 视角的启动耗时分解、优化策略 |
 | 09 | [稳定性风险全景](09-稳定性风险全景.md) | Window 系统全类型稳定性问题的分类与治理 |
 | 10 | [WMS 锁与 Watchdog](10-WMS锁与Watchdog.md) | mGlobalLock 竞争分析、Watchdog 超时、死锁排查 |
@@ -1475,4 +1475,4 @@ WMS Watchdog          → traces.txt 中 mGlobalLock 的持有者
 
 ---
 
-下一篇 [02-Window 的创建与添加](02-Window的创建与添加.md) 将深入 `addView()` → `addWindow()` 的完整源码流程，详细分析 Token 校验机制、WindowState 的创建过程、以及 `BadTokenException` / `WindowLeaked` 等稳定性问题的根因与治理方案。
+下一篇 [02-Window 的创建与添加](B02-Window的创建与添加.md) 将深入 `addView()` → `addWindow()` 的完整源码流程，详细分析 Token 校验机制、WindowState 的创建过程、以及 `BadTokenException` / `WindowLeaked` 等稳定性问题的根因与治理方案。

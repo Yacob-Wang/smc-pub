@@ -1131,4 +1131,4 @@ public class ImagePreloader implements ViewPager2.OnPageScrolledListener {
 4. 高频 post 是隐形杀手。**合并、采样、复用**——三个词概括高频消息场景的治理方向。
 5. 诊断工具是必需品。**LeakCanary 查泄漏、Systrace/Perfetto 查卡顿、Looper.Printer 查消息、dumpsys 查屏障、/proc 查资源。**
 
-下一篇 [08-消息机制诊断工具与监控体系](08-消息机制诊断工具与监控体系.md) 将深入这些诊断工具的原理与实战用法。
+下一篇 [08-消息机制诊断工具与监控体系](A08-消息机制诊断工具与监控体系.md) 将深入这些诊断工具的原理与实战用法。

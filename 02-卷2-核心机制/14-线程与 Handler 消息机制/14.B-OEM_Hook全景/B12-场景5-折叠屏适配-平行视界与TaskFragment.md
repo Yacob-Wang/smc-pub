@@ -10,11 +10,11 @@
 
 - **系列角色**:**跨模块交互** - 场景演示第 5 篇(系列最后一篇场景)
 - **强依赖**:
-  - **[01-全景图](01-OEM-Hook全景图-本质与战场.md)**
-  - **[06-Framework-Binder 层 Hook](06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:WMS/ATMS 插桩
-  - **[07-App-UI 层 Hook](07-App-UI层Hook-RRO与Instrumentation替换.md)**:Window/View Hook
+  - **[01-全景图](B01-OEM-Hook全景图-本质与战场.md)**
+  - **[06-Framework-Binder 层 Hook](B06-Framework-Binder层Hook-ServiceManager代理与AMS_WMS_PMS插桩.md)**:WMS/ATMS 插桩
+  - **[07-App-UI 层 Hook](B07-App-UI层Hook-RRO与Instrumentation替换.md)**:Window/View Hook
 - **承接自**:**11-场景 4 游戏调度**
-- **衔接去**:**[13-五大 OEM 风格对比 - 华为/小米/OPPO/vivo/三星](13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**(进入 Chunk 4)
+- **衔接去**:**[13-五大 OEM 风格对比 - 华为/小米/OPPO/vivo/三星](B13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**(进入 Chunk 4)
 - **不重复内容**:
   - 不重复 06 已讲的 WMS 插桩机制(直接引用)
   - 不重复 07 已讲的 Window/View Hook(直接引用)
@@ -34,8 +34,8 @@
 
 ## 上下文
 
-- **上一篇**:**[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**
-- **下一篇**:**[13-五大 OEM 风格对比 - 华为/小米/OPPO/vivo/三星](13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**
+- **上一篇**:**[11-场景 4 游戏调度 - Vendor Hook 与 PowerHAL](B11-场景4-游戏调度-Vendor_Hook与PowerHAL.md)**
+- **下一篇**:**[13-五大 OEM 风格对比 - 华为/小米/OPPO/vivo/三星](B13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**
 - **本系列 README** 见 Hook/README-OEM_Hook 系列.md
 
 ---
@@ -770,8 +770,8 @@ public void onBackPressed() {
 
 接下来进入 **Chunk 4 - 实战/治理(3 篇)**:
 
-- **[13-五大 OEM 风格对比 - 华为/小米/OPPO/vivo/三星](13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**:横向对比 5 大 OEM 的 Hook 风格差异
-- **[14-OEM Hook 演进 - 从运行时到编译期](14-OEM_Hook演进-从运行时到编译期.md)**:纵向时间线,Android 收紧下的演进
-- **[15-Bootloop 与兼容性速查](15-Bootloop与兼容性速查.md)**:实战速查表,5 秒定位 + 30 分钟修复
+- **[13-五大 OEM 风格对比 - 华为/小米/OPPO/vivo/三星](B13-五大OEM风格对比-华为小米OPPO_vivo_三星.md)**:横向对比 5 大 OEM 的 Hook 风格差异
+- **[14-OEM Hook 演进 - 从运行时到编译期](B14-OEM_Hook演进-从运行时到编译期.md)**:纵向时间线,Android 收紧下的演进
+- **[15-Bootloop 与兼容性速查](B15-Bootloop与兼容性速查.md)**:实战速查表,5 秒定位 + 30 分钟修复
 
 **5 大场景演示完毕,本系列"工具 + 应用"部分完整,接下来做"对比 + 演进 + 实战"收尾。**

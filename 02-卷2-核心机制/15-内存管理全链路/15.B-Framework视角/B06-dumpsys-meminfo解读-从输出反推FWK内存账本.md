@@ -10,12 +10,12 @@
 >
 > **目录位置**:`Android_Framework/Memory_Management/`
 >
-> **上一篇**:[05-ProcessRecord 内存账本深入](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"账本结构",本篇讲"从 dumpsys 输出反推"
-> **下一篇**:[07-内存压力检测](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)——本篇讲"诊断",07 讲"压力检测"
+> **上一篇**:[05-ProcessRecord 内存账本深入](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇讲"账本结构",本篇讲"从 dumpsys 输出反推"
+> **下一篇**:[07-内存压力检测](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)——本篇讲"诊断",07 讲"压力检测"
 >
 > **关联已有系列**:
-> - [05-ProcessRecord 内存账本深入](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇是它的"诊断端" 展开
-> - [Kernel/MM 10-Framework 层内存账本](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 14 字段定义
+> - [05-ProcessRecord 内存账本深入](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇是它的"诊断端" 展开
+> - [Kernel/MM 10-Framework 层内存账本](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 14 字段定义
 > - [Framework/Process 06 §3 procfs 接口](../13-进程与生命周期/13.B-进程生命周期/06-Framework视角的Kernel进程接口_procfs_cgroup_pidfd.md) §3 ——smaps_rollup / memcg 接口
 
 ---
@@ -25,14 +25,14 @@
 
 - **本篇系列角色**:诊断工具书(阶段 3 第 2 篇 · 5 大机制中的"机制 3:账本与诊断" 诊断端展开)
 - **强依赖**:
-  - [05 §2 ART/Native/mmap 拆分 + §3 跨层对账](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇是它的"诊断端" 展开
-  - [Kernel/MM 10 §3 14 字段定义](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)
+  - [05 §2 ART/Native/mmap 拆分 + §3 跨层对账](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——本篇是它的"诊断端" 展开
+  - [Kernel/MM 10 §3 14 字段定义](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)
 - **承接自**:05 已讲账本结构,本篇**只讲诊断**——工程师怎么从 dumpsys 看出账本状态
 - **衔接去**:07 将覆盖"压力检测",11 将覆盖"治理",本篇末尾会预告
 - **不重复内容**:
-  - 14 字段定义 → [Kernel/MM 10 §3](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)
-  - ART/Native 拆分 → [05 §2](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)
-  - 跨层对账 → [05 §3](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)
+  - 14 字段定义 → [Kernel/MM 10 §3](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)
+  - ART/Native 拆分 → [05 §2](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)
+  - 跨层对账 → [05 §3](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)
   - 治理 → [11](11-收口+治理-FWK视角的10大内存问题与监控.md)
 - **本篇核心价值**:把 dumpsys 从"一堆数字" 变成"反推工具"——读完本篇,架构师应能回答:`dumpsys meminfo` 的 6 大模块分别对应哪些账本字段?看到 PSS 异常怎么定位?3 类典型泄漏(Bitmap / Java 堆 / Native 堆)在 dumpsys 上的特征是什么?
 
@@ -65,16 +65,16 @@
 
 # 上下文
 
-- **上一篇**:[05-ProcessRecord 内存账本深入](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——已覆盖"账本结构",本篇是"诊断端"
-- **下一篇**:[07-内存压力检测](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)——本篇讲"诊断",07 讲"压力检测"
+- **上一篇**:[05-ProcessRecord 内存账本深入](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md)——已覆盖"账本结构",本篇是"诊断端"
+- **下一篇**:[07-内存压力检测](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)——本篇讲"诊断",07 讲"压力检测"
 - **本系列 README**:README.md(待批 2 完成后补)
 - **本篇的强依赖**:
   - 05 §2 ART/Native/mmap 拆分
   - 05 §3 跨层对账
   - Kernel/MM 10 §3 14 字段定义
 - **跨系列引用**:
-  - [05 §2-§3](05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md) ——账本结构 + 跨层对账
-  - [Kernel/MM 10](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 ——14 字段定义
+  - [05 §2-§3](B05-ProcessRecord内存账本深入-ART-Native拆分与跨层对账.md) ——账本结构 + 跨层对账
+  - [Kernel/MM 10](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 ——14 字段定义
   - [Framework/Process 06](../13-进程与生命周期/13.B-进程生命周期/06-Framework视角的Kernel进程接口_procfs_cgroup_pidfd.md) §3 ——procfs 接口
 
 # 写作标准
@@ -569,4 +569,4 @@ $ adb shell dumpsys meminfo com.example.video
 
 ---
 
-**下一篇预告**:[07-内存压力检测](07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)——本篇讲"诊断",07 讲 **压力检测**:Kernel PSI `/proc/pressure/memory` 怎么通知 AMS?memcg 限额怎么触发?AMS 收到后怎么决策?07 会从 PSI 源码 + memcg 事件走读回答。
+**下一篇预告**:[07-内存压力检测](B07-内存压力检测-Kernel-PSI-memcg到AMS-App全链路.md)——本篇讲"诊断",07 讲 **压力检测**:Kernel PSI `/proc/pressure/memory` 怎么通知 AMS?memcg 限额怎么触发?AMS 收到后怎么决策?07 会从 PSI 源码 + memcg 事件走读回答。

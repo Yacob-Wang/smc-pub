@@ -25,7 +25,7 @@
 
 **承接自**：[06-信号与ANR-Trace](../06-信号与ANR-Trace/) 详解 ANR 机制；本篇**深入 App 启动**——为什么冷启动是稳定性核心。
 
-**衔接去**：[02-编译与执行](../20.B-编译与执行/01-编译路径全景.md) 详述 JIT/AOT 编译；[02-ART17启动期与AppFunctions集成 v2](02-ART17启动期与AppFunctions集成-v2.md) 详述 ART 17 启动期与 AppFunctions 硬变化。
+**衔接去**：[02-编译与执行](02-卷2-核心机制/20-ART 运行时/20.B-编译与执行/B01-编译路径全景.md) 详述 JIT/AOT 编译；[02-ART17启动期与AppFunctions集成 v2](02-ART17启动期与AppFunctions集成-v2.md) 详述 ART 17 启动期与 AppFunctions 硬变化。
 
 ---
 

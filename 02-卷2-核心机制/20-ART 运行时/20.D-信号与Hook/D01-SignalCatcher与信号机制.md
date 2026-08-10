@@ -21,11 +21,11 @@
 | 调试信号（SIGTRAP / SIGILL） | ✓ 简要介绍 | — |
 | **ART 17 Crash 快速路径** | ✓ ART 17 新增 | — |
 | **ART 17 Async-Signal-Safety 强化** | ✓ ART 17 新增 | — |
-| ANR 详细机制 | — | [02-ANR_Trace 完整链路](02-ANR_Trace完整链路.md) |
+| ANR 详细机制 | — | [02-ANR_Trace 完整链路](D02-ANR_Trace完整链路.md) |
 
-**承接自**：[05-JNI](../20.B-编译与执行/01-JNI完整解析.md) 详述了 JNI Native 调用；本篇**深入信号处理**——Native 崩溃如何被 ART 捕获并生成 trace。
+**承接自**：[05-JNI](02-卷2-核心机制/20-ART 运行时/20.B-编译与执行/B02-JNI完整解析.md) 详述了 JNI Native 调用；本篇**深入信号处理**——Native 崩溃如何被 ART 捕获并生成 trace。
 
-**衔接去**：[02-ANR_Trace 完整链路](02-ANR_Trace完整链路.md) 详解 ANR 检测；[03-ART17信号处理与ANR兜底 v2](03-ART17信号处理与ANR兜底v2-v2.md) 详述 ART 17 信号侧硬变化。
+**衔接去**：[02-ANR_Trace 完整链路](D02-ANR_Trace完整链路.md) 详解 ANR 检测；[03-ART17信号处理与ANR兜底 v2](03-ART17信号处理与ANR兜底v2-v2.md) 详述 ART 17 信号侧硬变化。
 
 ---
 
@@ -548,5 +548,5 @@ Field field = CLAZZ.getDeclaredField("id");
 
 ---
 
-> **下一篇**：[02-ANR_Trace 完整链路](02-ANR_Trace完整链路.md) 将深入 **ANR 检测机制**——AMS 如何检测 ANR、ANR trace 完整生成流程、ANR 与 ANR 弹窗、ANR 优化策略。详见 [03-ART17信号处理与ANR兜底 v2](03-ART17信号处理与ANR兜底v2-v2.md)。
+> **下一篇**：[02-ANR_Trace 完整链路](D02-ANR_Trace完整链路.md) 将深入 **ANR 检测机制**——AMS 如何检测 ANR、ANR trace 完整生成流程、ANR 与 ANR 弹窗、ANR 优化策略。详见 [03-ART17信号处理与ANR兜底 v2](03-ART17信号处理与ANR兜底v2-v2.md)。
 

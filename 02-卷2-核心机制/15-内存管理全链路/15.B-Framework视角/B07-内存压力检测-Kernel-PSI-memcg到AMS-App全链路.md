@@ -10,7 +10,7 @@
 >
 > **目录位置**:`Android_Framework/Memory_Management/`
 >
-> **上一篇**:[06-dumpsys meminfo 解读](06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)——本篇讲"诊断",本篇讲"压力检测"
+> **上一篇**:[06-dumpsys meminfo 解读](B06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)——本篇讲"诊断",本篇讲"压力检测"
 > **下一篇**:[08-App 侧资源释放](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md)——本篇讲"压力检测",08 讲"App 落地"
 >
 > **关联已有系列**:
@@ -64,7 +64,7 @@
 
 # 上下文
 
-- **上一篇**:[06-dumpsys meminfo 解读](06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)——已覆盖"诊断",本篇是"压力检测"
+- **上一篇**:[06-dumpsys meminfo 解读](B06-dumpsys-meminfo解读-从输出反推FWK内存账本.md)——已覆盖"诊断",本篇是"压力检测"
 - **下一篇**:[08-App 侧资源释放](08-App侧资源释放最佳实践-Glide-OkHttp-Bitmap-Handler.md)——本篇讲"压力检测",08 讲"App 落地"
 - **本系列 README**:README.md(待批 2 完成后补)
 - **本篇的强依赖**:

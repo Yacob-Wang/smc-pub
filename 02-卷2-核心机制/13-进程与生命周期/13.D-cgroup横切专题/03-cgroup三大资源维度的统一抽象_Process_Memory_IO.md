@@ -35,7 +35,7 @@
 
 - 上一篇：[CG-02 cgroup 核心抽象](02-cgroup核心抽象_subsys_css_cftype_cgroup_file.md) 已讲 4 个核心抽象（subsys / css / cftype / cgroup_file）的设计意图
 - 下一篇：[CG-04 Android17 cgroup 树与 libprocessgroup](04-Android17_cgroup树与libprocessgroup.md) 将用本篇的"统一性"看 Android 17 上 cgroup 怎么落地
-- 本系列 README：[README-cgroup系列.md](../README-cgroup系列.md)
+- 本系列 README：[README-cgroup系列.md](00-系列导读.md)
 
 # 写作标准
 

@@ -27,7 +27,7 @@
 - **承接自**：
   - PLE 系列已讲 ELF 格式、linker64 实现、Zygote fork 机制——本篇从 **IO 视角**深入
   - 05、06 已建立 IO ↔ MM、IO ↔ Process 桥接——本篇是"Process + MM + IO 三系统联动"的集大成
-- **衔接去**：本篇是 IO 系列横切专题的最后一篇。读者如有需要，下一步可读 [08-Android 存储栈](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) 或 [10-IO 风险全景与诊断工具链](10-IO稳定性风险全景与诊断工具链.md)
+- **衔接去**：本篇是 IO 系列横切专题的最后一篇。读者如有需要，下一步可读 [08-Android 存储栈](B08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) 或 [10-IO 风险全景与诊断工具链](B10-IO稳定性风险全景与诊断工具链.md)
 - **不重复内容**：
   - **ELF 格式的字段细节**（ELF header / program header / section header）→ 详见 [PLE 02](../13-进程与生命周期/13.D-程序加载与执行链路/02-ELF文件格式深度解析-从可执行文件到内核视角.md)
   - **linker64 的符号解析、PLT/GOT、relro 机制** → 详见 [PLE 03](../13-进程与生命周期/13.D-程序加载与执行链路/03-Bionic动态链接器-linker64的工作机制.md) / [PLE 04](../13-进程与生命周期/13.D-程序加载与执行链路/04-符号解析与重定位-plt-got-relro全景.md)
@@ -50,7 +50,7 @@
 ## 上下文
 
 - **上一篇**:[06-IO 与进程的深度耦合](06-IO与进程的深度耦合：D状态、iowait、IO-hang、进程阻塞.md) — IO ↔ Process
-- **下一篇**:[08-Android 存储栈](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) — Android 特化存储 IO
+- **下一篇**:[08-Android 存储栈](B08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) — Android 特化存储 IO
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
 ## 写作标准(沿用 v5 §3 一站式模板)
@@ -1314,5 +1314,5 @@ t=5.8s  dirty 降下来，写恢复
 
 如果你读完这 4 篇后想继续深入，下一步推荐：
 
-- [08-Android 存储栈：从 FUSE / sdcardfs 到块设备](08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) — 了解 Android 特化的存储 IO 行为
-- [10-IO 风险全景与诊断工具链](10-IO稳定性风险全景与诊断工具链.md) — 风险速查表 + iostat / blktrace / Perfetto IO events 工具箱NLY:END -->
+- [08-Android 存储栈：从 FUSE / sdcardfs 到块设备](B08-Android存储栈：从FUSE、sdcardfs、StorageManager到块设备.md) — 了解 Android 特化的存储 IO 行为
+- [10-IO 风险全景与诊断工具链](B10-IO稳定性风险全景与诊断工具链.md) — 风险速查表 + iostat / blktrace / Perfetto IO events 工具箱NLY:END -->

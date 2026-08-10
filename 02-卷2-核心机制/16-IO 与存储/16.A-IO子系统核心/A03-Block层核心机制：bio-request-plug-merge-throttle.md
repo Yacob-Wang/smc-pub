@@ -6,7 +6,7 @@
 >
 > **目标读者**:Android 稳定性框架架构师(已熟悉 Process / MM / FS 基础)
 >
-> **强依赖**:[01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查) + [02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) §4-§7(blk-mq + 调度器算法)
+> **强依赖**:[01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查) + [02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) §4-§7(blk-mq + 调度器算法)
 >
 > **写作规范**:v5 单版指南(5 段作者前言 + 顶部 7-11 行元信息 + 案例 5 件套)
 
@@ -18,14 +18,14 @@
 
 - **本篇系列角色**:核心机制第 2 篇(Block 子系统,IO 调度的"上游 + 下游")
 - **强依赖**:
-  - [01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查)
-  - [02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) §4-§7(blk-mq + 调度器算法)
+  - [01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查)
+  - [02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) §4-§7(blk-mq + 调度器算法)
 - **承接自**:
   - 01 总览已建立 bio/request 在 IO 链路中的位置
   - 02 调度器已讲调度层算法,本篇深入调度层**上下游**
-- **衔接去**:下一篇 [04-IO 优先级与 cgroup IO 控制器](04-IO优先级与cgroup-IO控制器.md) 将深入 cgroup IO 限流与 ionice 的细节
+- **衔接去**:下一篇 [04-IO 优先级与 cgroup IO 控制器](A04-IO优先级与cgroup-IO控制器.md) 将深入 cgroup IO 限流与 ionice 的细节
 - **不重复内容**:
-  - **IO 调度器算法(mq-deadline/bfq/kyber)** → 详见 [02-IO 调度器](02-IO调度器与多队列架构.md) §5-§7
+  - **IO 调度器算法(mq-deadline/bfq/kyber)** → 详见 [02-IO 调度器](A02-IO调度器与多队列架构.md) §5-§7
   - **Page Cache 路径(VFS → Page Cache)** → 详见 [FS 10-页缓存机制](10-页缓存机制：Page%20Cache,%20address_space,%20脏页回写.md) / [FS 09-路径解析与挂载机制](09-路径解析与挂载机制：path_lookup,%20mount%20namespace,%20overlay.md)
   - **VFS 多态分发(file_operations)** → 详见 [FS 08-file_operations 多态分发机制](08-file_operations%20多态分发机制（不是%20hook）.md)
   - **文件 mmap 机制** → 详见 [FS 11-内存映射文件机制](11-内存映射文件机制：mmap,%20缺页处理,%20Android%20应用.md)
@@ -47,8 +47,8 @@
 
 ## 上下文
 
-- **上一篇**:[02-IO 调度器与多队列架构](02-IO调度器与多队列架构.md) — mq-deadline/bfq/kyber 算法
-- **下一篇**:[04-IO 优先级与 cgroup IO 控制器](04-IO优先级与cgroup-IO控制器.md) — cgroup IO 限流
+- **上一篇**:[02-IO 调度器与多队列架构](A02-IO调度器与多队列架构.md) — mq-deadline/bfq/kyber 算法
+- **下一篇**:[04-IO 优先级与 cgroup IO 控制器](A04-IO优先级与cgroup-IO控制器.md) — cgroup IO 限流
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
 ## 写作标准(沿用 v5 §3 一站式模板)
@@ -1563,4 +1563,4 @@ IO 性能 / 阻塞 / 卡顿
 
 本篇深入了 Block 层的 6 大子系统:bio 管理 / request 管理 / plug-merge / dispatch / cgroup 限流 / endio。这是 IO 子系统的"中枢"——上层 Page Cache 把 bio 交给它,下层调度器和驱动依赖它。
 
-下一篇 [04-IO 优先级与 cgroup IO 控制器](04-IO优先级与cgroup-IO控制器.md) 将深入 **IO 优先级体系**:ionice 系统调用、ioprio class(RT/BE/Idle)、cgroup v1 blkio / cgroup v2 io 子系统的细节、Android 进程优先级 ↔ IO 优先级的映射——这是"哪个进程 / 哪个 cgroup 能抢到 IO 资源"的完整图谱。
+下一篇 [04-IO 优先级与 cgroup IO 控制器](A04-IO优先级与cgroup-IO控制器.md) 将深入 **IO 优先级体系**:ionice 系统调用、ioprio class(RT/BE/Idle)、cgroup v1 blkio / cgroup v2 io 子系统的细节、Android 进程优先级 ↔ IO 优先级的映射——这是"哪个进程 / 哪个 cgroup 能抢到 IO 资源"的完整图谱。

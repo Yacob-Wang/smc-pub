@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · 网络问题排查
 >
-> **强依赖**：[01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) · [02 TCP/IP 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) · [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
+> **强依赖**：[01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) · [02 TCP/IP 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) · [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 DNS 解析 + DHCP 分配 + 完整"打开一个网页"5 秒流程讲清楚——oncall 5 秒定位"网络卡在 DNS 还是 TCP"
-- **不是**：不复述 [02 §2 三次握手](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md)（本文讲握手之前）；不复述具体 WiFi/Mobile（[06](06-WiFi协议栈：wpa-supplicant-HAL-连接.md)/[07](07-Mobile-Data：RIL-数据业务-漫游.md)）
-- **承接自**：[02 §2.1 握手 1-50ms](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) → 本文讲"握手之前 DNS 多少 ms"
-- **衔接去**：[04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) / [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
+- **不是**：不复述 [02 §2 三次握手](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md)（本文讲握手之前）；不复述具体 WiFi/Mobile（[06](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md)/[07](B07-Mobile-Data：RIL-数据业务-漫游.md)）
+- **承接自**：[02 §2.1 握手 1-50ms](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) → 本文讲"握手之前 DNS 多少 ms"
+- **衔接去**：[04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) / [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
 
 ## 校准决策日志
 
@@ -597,12 +597,12 @@ $ adb shell "nslookup www.example.com"
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
-| [02 TCP/IP 状态机](02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | 上篇 |
-| [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) | 续篇 |
-| [05 netd/NMS](05-netd-NetworkManagementService：网络策略.md) | 续篇 |
-| [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
-| [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
+| [01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
+| [02 TCP/IP 状态机](B02-TCP-IP协议栈：SYN-ACK-FIN-RST状态机.md) | 上篇 |
+| [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) | 续篇 |
+| [05 netd/NMS](B05-netd-NetworkManagementService：网络策略.md) | 续篇 |
+| [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
+| [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
 
 ---
 
@@ -623,9 +623,9 @@ $ adb shell "nslookup www.example.com"
 DNS / DHCP 在网络栈里属于**"准备阶段"**——慢 1 秒 = 整个 HTTP 慢 1 秒。
 
 下一步推荐读：
-- [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) — 怎么选网络
-- [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
-- [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) — WiFi 协议栈
+- [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) — 怎么选网络
+- [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
+- [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) — WiFi 协议栈
 
 ---
 

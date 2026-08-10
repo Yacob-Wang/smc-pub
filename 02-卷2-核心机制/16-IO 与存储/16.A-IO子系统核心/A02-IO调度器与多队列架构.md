@@ -6,7 +6,7 @@
 >
 > **目标读者**:Android 稳定性框架架构师(已熟悉 Process / MM / FS 基础)
 >
-> **强依赖**:[01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查)
+> **强依赖**:[01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查)
 >
 > **写作规范**:v5 单版指南(5 段作者前言 + 顶部 7-11 行元信息 + 案例 5 件套)
 
@@ -18,13 +18,13 @@
 
 - **本篇系列角色**:核心机制第 1 篇(IO 调度子系统,系列的内核主干之一)
 - **强依赖**:
-  - [01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查)
+  - [01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) §4(关键数据结构速查)
 - **承接自**:
   - 01 总览已建立"IO 调度器在 Block 层与 Driver 之间"的整体认知
   - 本篇深入到调度器算法、数据结构、Android GKI 选型
-- **衔接去**:下一篇 [03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) 将解剖 bio/request 生命周期与 plug/merge/throttle 机制
+- **衔接去**:下一篇 [03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) 将解剖 bio/request 生命周期与 plug/merge/throttle 机制
 - **不重复内容**:
-  - **Block 层整体架构** → 详见 [03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md)
+  - **Block 层整体架构** → 详见 [03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md)
   - **CFS / RT / Deadline 调度算法本身** → 详见 [Process 09-CFS调度器详解](../Process/09-CFS调度器详解.md) / [Process 10-进程优先级与实时调度](../Process/10-进程优先级与实时调度.md)
   - **调度类与运行队列的关系** → 详见 [Process 08-进程调度基础架构](../Process/08-进程调度基础架构.md)
 - **本篇的核心价值**:让稳定性架构师能根据**设备类型 + 工作负载特征**正确选择 IO 调度器,读懂 `/sys/block/*/queue/scheduler` 的输出,理解 IO 调度器与 CFS 调度器的优先级反转问题。
@@ -45,8 +45,8 @@
 
 ## 上下文
 
-- **上一篇**:[01-IO 子系统总览](01-IO子系统总览：从进程read、write到磁盘的完整链路.md) — IO 链路全景
-- **下一篇**:[03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) — bio/request 生命周期
+- **上一篇**:[01-IO 子系统总览](A01-IO子系统总览：从进程read、write到磁盘的完整链路.md) — IO 链路全景
+- **下一篇**:[03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) — bio/request 生命周期
 - **本系列的 README**:`README.md`(本系列 v5 重写时新建)
 
 ## 写作标准(沿用 v5 §3 一站式模板)
@@ -572,7 +572,7 @@ cat /sys/block/sda/queue/iosched/write_expire
 - ✅ 内存开销小
 
 **劣势**：
-- ❌ 没有 cgroup 权重（要靠 blk-throttle 配合，见 [04-IO 优先级](04-IO优先级与cgroup-IO控制器.md)）
+- ❌ 没有 cgroup 权重（要靠 blk-throttle 配合，见 [04-IO 优先级](A04-IO优先级与cgroup-IO控制器.md)）
 - ❌ 对 SSD 内部调度"帮不上太多忙"
 - ❌ 极端混合负载下可能不够灵活
 
@@ -881,7 +881,7 @@ private void applyOomAdjLocked(...) {
 }
 ```
 
-详见 [04-IO 优先级](04-IO优先级与cgroup-IO控制器.md) §9。
+详见 [04-IO 优先级](A04-IO优先级与cgroup-IO控制器.md) §9。
 
 ### 9.4 双调度协同的稳定性意义
 
@@ -1186,4 +1186,4 @@ IO 性能 / 卡顿 / UE
 
 ## 篇尾衔接
 
-本篇深入了 IO 子系统的"调度层"——单队列 → blk-mq 多队列 → mq-deadline / bfq / kyber 三大调度器算法,以及 Android GKI 选型。下一篇 [03-Block 层核心机制](03-Block层核心机制：bio-request-plug-merge-throttle.md) 将解剖 **调度层之下**的 bio/request 生命周期,以及 plug-merge / blk-throttle / blk-iolatency 等性能与隔离机制——这是 IO 调度的"上游"(bio 怎么变成 request)和"下游"(request 怎么派发到设备)。
+本篇深入了 IO 子系统的"调度层"——单队列 → blk-mq 多队列 → mq-deadline / bfq / kyber 三大调度器算法,以及 Android GKI 选型。下一篇 [03-Block 层核心机制](A03-Block层核心机制：bio-request-plug-merge-throttle.md) 将解剖 **调度层之下**的 bio/request 生命周期,以及 plug-merge / blk-throttle / blk-iolatency 等性能与隔离机制——这是 IO 调度的"上游"(bio 怎么变成 request)和"下游"(request 怎么派发到设备)。

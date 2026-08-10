@@ -805,7 +805,7 @@ T=650ms   performDraw() 完成，首帧提交
 
 窗口焦点丢失是导致 Input ANR 的**最隐蔽原因之一**。与 App 代码导致的主线程阻塞型 ANR 不同，焦点丢失型 ANR 的 App 主线程通常是空闲的——问题出在 WMS 到 InputDispatcher 的焦点同步链路上。
 
-> 焦点管理的详细机制请参阅 [07-WMS 与 Input 焦点管理](07-WMS与Input焦点管理.md)，本节聚焦于焦点丢失导致 ANR 的因果链和排查方法。
+> 焦点管理的详细机制请参阅 [07-WMS 与 Input 焦点管理](B07-WMS与Input焦点管理.md)，本节聚焦于焦点丢失导致 ANR 的因果链和排查方法。
 
 ### 5.1 焦点与 ANR 的因果链
 
@@ -1384,11 +1384,11 @@ Window 系统的稳定性风险贯穿 App → WMS → SurfaceFlinger 三层架�
 
 **跨系列引用：**
 
-- 焦点管理的详细机制，详见 [07-WMS 与 Input 焦点管理](07-WMS与Input焦点管理.md)
-- WMS 锁竞争与 Watchdog 超时，详见 [10-WMS 锁竞争与 Watchdog](10-WMS锁竞争与Watchdog.md)
-- Surface 生命周期与 SurfaceFlinger 交互，详见 [05-Surface 管理与 SurfaceFlinger 交互](05-Surface管理与SurfaceFlinger交互.md)
+- 焦点管理的详细机制，详见 [07-WMS 与 Input 焦点管理](B07-WMS与Input焦点管理.md)
+- WMS 锁竞争与 Watchdog 超时，详见 [10-WMS 锁竞争与 Watchdog](B10-WMS锁竞争与Watchdog.md)
+- Surface 生命周期与 SurfaceFlinger 交互，详见 [05-Surface 管理与 SurfaceFlinger 交互](B05-Surface管理与SurfaceFlinger交互.md)
 - Input ANR 的触发与裁决流程，详见 [Input 系列-06-Input ANR](../18-输入系统/18.A-Framework%20输入链路/06-InputANR.md)
 
 ---
 
-下一篇 [10-WMS 锁竞争与 Watchdog](10-WMS锁竞争与Watchdog.md) 将深入分析 WMS 的 `mGlobalLock` 竞争问题——这是导致 system_server 被 Watchdog 杀死的首要原因之一。我们将剖析锁的持有者图谱、级联阻塞效应、死锁场景，以及如何从 `traces.txt` 中还原锁链并定位根因。
+下一篇 [10-WMS 锁竞争与 Watchdog](B10-WMS锁竞争与Watchdog.md) 将深入分析 WMS 的 `mGlobalLock` 竞争问题——这是导致 system_server 被 Watchdog 杀死的首要原因之一。我们将剖析锁的持有者图谱、级联阻塞效应、死锁场景，以及如何从 `traces.txt` 中还原锁链并定位根因。

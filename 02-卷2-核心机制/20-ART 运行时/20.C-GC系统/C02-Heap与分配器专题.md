@@ -1,7 +1,7 @@
 # 2.1 Heap 与分配器专题:5 Space × 3 分配器 × ART 17 强化(v2 合并单版)
 
 > 基线:AOSP `android-17.0.0_r1`(API 37) + Linux `android17-6.18`(6.18 LTS)
-> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](01-基础理论专题.md) / [03-CMS-GC专题](03-CMS-GC专题.md)
+> 本篇角色:核心机制 — 强依赖 [01-基础理论专题](C01-基础理论专题.md) / [03-CMS-GC专题](C03-CMS-GC专题.md)
 > 合并范围:原 02-Heap与分配器 8 篇(Heap 总览 / 5 Space / 配额 / RosAlloc / Region-based / Concurrent / 慢速路径 / 实战)
 
 ---
@@ -16,14 +16,14 @@
 | 3 大分配器(RosAlloc / Region-based / Concurrent) | ✓ 完整机制 + 性能数据 + ART 17 强化 | — |
 | 慢速路径 5 级链 + 碎片化根因 | ✓ TLAB→Pool→GC→Grow→OOM + LOS 压缩 | — |
 | 综合实战案例(2-3 个) | ✓ LOS 碎片化 / 频繁 Minor GC / Region 锁竞争 | — |
-| **ART 17 硬变化** | ✓ Humongous Region / LOS 自适应阈值 / Region 弹性大小 / LOS 压缩 / Image AOT 缓存 / 软阈值 30% | [10-ART17分代GC强化专章](10-ART17分代GC强化专章.md) 专章 |
-| Heap 5 Space 与堆的 4 个生成场景(冷启/低内存/大 RAM/AI Agent) | — | [10-ART17分代GC强化专章](10-ART17分代GC强化专章.md) §3.6 |
-| 诊断工具链(dumpsys meminfo / hprof / Perfetto) | — | [09-GC诊断与治理专题](09-GC诊断与治理专题.md) |
-| CMS/CC/GenCC 算法集成 | — | [03-CMS-GC专题](03-CMS-GC专题.md) / [04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) |
-| 引用/Reference/Finalizer 体系 | — | [06-Reference与Finalizer专题](06-Reference与Finalizer专题.md) |
+| **ART 17 硬变化** | ✓ Humongous Region / LOS 自适应阈值 / Region 弹性大小 / LOS 压缩 / Image AOT 缓存 / 软阈值 30% | [10-ART17分代GC强化专章](C10-ART17分代GC强化专章.md) 专章 |
+| Heap 5 Space 与堆的 4 个生成场景(冷启/低内存/大 RAM/AI Agent) | — | [10-ART17分代GC强化专章](C10-ART17分代GC强化专章.md) §3.6 |
+| 诊断工具链(dumpsys meminfo / hprof / Perfetto) | — | [09-GC诊断与治理专题](C09-GC诊断与治理专题.md) |
+| CMS/CC/GenCC 算法集成 | — | [03-CMS-GC专题](C03-CMS-GC专题.md) / [04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) |
+| 引用/Reference/Finalizer 体系 | — | [06-Reference与Finalizer专题](C06-Reference与Finalizer专题.md) |
 
-**承接自**:[01-基础理论专题](01-基础理论专题.md) 详述 GC Root 12 种 + 三色不变式 + 写屏障 + 卡表;本篇进入 **Java Heap 的物理世界**——5 Space 划分动机 + 分配器实现 + 配额 + 慢速路径。
-**衔接去**:[03-CMS-GC专题](03-CMS-GC专题.md) 深入 CMS 完整机制;[04-CC-GC专题](04-CC-GC专题.md) / [05-Generational-CC专题](05-Generational-CC专题.md) 深入 CC/GenCC 算法与分配器协同。
+**承接自**:[01-基础理论专题](C01-基础理论专题.md) 详述 GC Root 12 种 + 三色不变式 + 写屏障 + 卡表;本篇进入 **Java Heap 的物理世界**——5 Space 划分动机 + 分配器实现 + 配额 + 慢速路径。
+**衔接去**:[03-CMS-GC专题](C03-CMS-GC专题.md) 深入 CMS 完整机制;[04-CC-GC专题](C04-CC-GC专题.md) / [05-Generational-CC专题](C05-Generational-CC专题.md) 深入 CC/GenCC 算法与分配器协同。
 
 ---
 
@@ -38,7 +38,7 @@
 | 2 硬伤 | LOS 阈值 12KB→自适应 4-32KB + Region 弹性大小 + Humongous Region + AOSP 17 Image AOT 缓存 | AOSP 17 强化 | §二/五/九/附录 D |
 | 2 硬伤 | kSoftThresholdPercent=30% + Process State-aware + AI Agent 配额 1.5GB | AOSP 17 GC 硬变化 | §三/九/附录 D |
 | 2 硬伤 | Region Pool CAS + 后台预分配 + LOS 压缩默认启用 | AOSP 17 锁优化 / 碎片化 | §六/七/九 |
-| 3 锐度 | 实战案例 8→3(LOS 碎片化/频繁 Minor GC/Region 锁竞争),其余 5 进 [11-合辑](11-实战案例合辑.md);删 7 处元叙述;每个数据加"所以呢" | v6 §10 + §5 #11 | 全文 |
+| 3 锐度 | 实战案例 8→3(LOS 碎片化/频繁 Minor GC/Region 锁竞争),其余 5 进 [11-合辑](C11-实战案例合辑.md);删 7 处元叙述;每个数据加"所以呢" | v6 §10 + §5 #11 | 全文 |
 <!-- AUTHOR_ONLY:END -->
 
 ---
@@ -964,7 +964,7 @@ void ConcurrentCopying::Promote(mirror::Object* obj) {
 | **Minor GC** | 只扫描 Young Gen | < 0.5ms | 高(每次 Young Gen 满) |
 | **Major GC** | 扫描全堆 | < 50ms | 低(Old Gen 满时) |
 
-**所以呢**:**Minor GC 只扫描 Young Gen + Remembered Set**(通过 Card Table 找跨代引用,详见 [01-基础理论专题](01-基础理论专题.md))——这让 GenCC 的 Minor GC 暂停 < 0.5ms,**比 CC GC 全堆扫描快 10 倍**。
+**所以呢**:**Minor GC 只扫描 Young Gen + Remembered Set**(通过 Card Table 找跨代引用,详见 [01-基础理论专题](C01-基础理论专题.md))——这让 GenCC 的 Minor GC 暂停 < 0.5ms,**比 CC GC 全堆扫描快 10 倍**。
 
 ### 5.6 ART 17 新增:Humongous Region(API 37+)
 
@@ -1169,7 +1169,7 @@ mirror::Object* ref = ReadBarrier(&new_obj->field);
 // 因为新对象是"被保护的"(灰色),CC GC 保证它会被处理
 ```
 
-**所以呢**:**新对象灰色保护 + 读屏障是 CC GC 并发分配正确性的核心**——新对象默认为灰色,加入 mark stack,等 CC GC 处理;读屏障保护跨空间引用,触发自愈指针。详见 [01-基础理论专题](01-基础理论专题.md) §3 读屏障章节。
+**所以呢**:**新对象灰色保护 + 读屏障是 CC GC 并发分配正确性的核心**——新对象默认为灰色,加入 mark stack,等 CC GC 处理;读屏障保护跨空间引用,触发自愈指针。详见 [01-基础理论专题](C01-基础理论专题.md) §3 读屏障章节。
 
 ### 6.4 Concurrent 分配器的性能特征
 
@@ -1467,7 +1467,7 @@ AOSP 17 引入 **增量压缩**——把 LOS 压缩分摊到多次 Minor GC:
 
 ## 八、Heap 调优综合实战(2-3 个案例)
 
-> **实战案例 8 → 3 收敛说明**:从 02-Heap 8 篇 v1 旧文里挑出 3 个最经典的实战(LOS 碎片化 / 频繁 Minor GC / Region 锁竞争),其余 5 个进 [11-实战案例合辑](11-实战案例合辑.md)。**每个案例 5 件套**:环境 / 现象 / 分析思路 / 根因 / 修复。
+> **实战案例 8 → 3 收敛说明**:从 02-Heap 8 篇 v1 旧文里挑出 3 个最经典的实战(LOS 碎片化 / 频繁 Minor GC / Region 锁竞争),其余 5 个进 [11-实战案例合辑](C11-实战案例合辑.md)。**每个案例 5 件套**:环境 / 现象 / 分析思路 / 根因 / 修复。
 
 ### 8.1 案例 1:图片编辑器 LOS 碎片化导致大 Bitmap OOM
 
@@ -1811,13 +1811,13 @@ public void processMessage(Message msg) {
 | **TLAB 局部缓存** | 16 KB | 64 KB,to-space 切换 TLAB 抖动 -50% | §6.5 |
 | **RosAlloc Run + Brk 分离** | 256B Run 头部 | 64B(-75%),堆利用率 +5% | §4.7 |
 | **RosAlloc TLS 缓存** | 无 | 50ns → 20ns(-60%) | §4.7 |
-| **Finalizer 池化** | 1 线程 | 4 线程 | [01-基础理论](01-基础理论专题.md) §七 |
-| **Card Table 粒度** | 512 B | 128 B(-75%) | [01-基础理论](01-基础理论专题.md) §五 |
+| **Finalizer 池化** | 1 线程 | 4 线程 | [01-基础理论](C01-基础理论专题.md) §七 |
+| **Card Table 粒度** | 512 B | 128 B(-75%) | [01-基础理论](C01-基础理论专题.md) §五 |
 | **Linux 6.18 sheaves** | — | LOS Native 元数据 -15-20% | §2.4 |
 
 **架构师视角**:AOSP 17 的 GC 系统是"**5 Space 划分动机 + 3 分配器演进 + 5 级慢速路径 + LOS 压缩智能化 + 软阈值 30% 频繁低耗**"的完整强化——把 CMS 时代的"碎片化 + 长 STW"和 GenCC 时代的"锁竞争 + Young Gen 满才 GC"两个根因都系统化解决。
 
-详见 [10-ART17分代GC强化专章](10-ART17分代GC强化专章.md) §3。
+详见 [10-ART17分代GC强化专章](C10-ART17分代GC强化专章.md) §3。
 
 ---
 
@@ -2031,7 +2031,7 @@ Heap 风险地图:
 
 ---
 
-> **下一篇**:[03-CMS-GC专题](03-CMS-GC专题.md) 深入 CMS 完整机制(标记-清除算法 / Concurrent Mark Sweep / AOSP 17 已完全移除)。
+> **下一篇**:[03-CMS-GC专题](C03-CMS-GC专题.md) 深入 CMS 完整机制(标记-清除算法 / Concurrent Mark Sweep / AOSP 17 已完全移除)。
 
 
 

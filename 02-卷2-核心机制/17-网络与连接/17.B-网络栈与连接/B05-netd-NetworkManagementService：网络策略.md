@@ -4,15 +4,15 @@
 >
 > **角色**：稳定性架构师 · oncall 工程师 · 防火墙 / 流量 / 路由问题
 >
-> **强依赖**：[01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) · [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md)
+> **强依赖**：[01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) · [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md)
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
 
 - **目的**：把 netd native daemon + NetworkManagementService (NMS) + iptables/route 完整讲清楚——oncall 5 秒定位"app 流量被谁拦了 / 路由表错"
-- **不是**：不复述 [01 §3.2 路径 2 netd](01-网络栈总览：从app-socket到网卡的全链路.md)（本文展开 netd + NMS）；不复述 [04 ConnectivityService 选路](04-ConnectivityService：网络选路-评分-切换.md)（本文偏底层）
-- **承接自**：[04 §3 NetworkAgent 选路](04-ConnectivityService：网络选路-评分-切换.md) → 本文讲"选好之后谁执行 iptables / 路由"
-- **衔接去**：[06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) / [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) / [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
+- **不是**：不复述 [01 §3.2 路径 2 netd](B1-网络栈总览：从app-socket到网卡的全链路.md)（本文展开 netd + NMS）；不复述 [04 ConnectivityService 选路](B04-ConnectivityService：网络选路-评分-切换.md)（本文偏底层）
+- **承接自**：[04 §3 NetworkAgent 选路](B04-ConnectivityService：网络选路-评分-切换.md) → 本文讲"选好之后谁执行 iptables / 路由"
+- **衔接去**：[06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) / [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) / [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md)
 
 ## 校准决策日志
 
@@ -524,11 +524,11 @@ $ adb shell settings put global ipv6_disabled 1
 
 | smc-pub 已有文章 | 关系 |
 |:----------------|:-----|
-| [01 网络栈总览](01-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
-| [04 ConnectivityService](04-ConnectivityService：网络选路-评分-切换.md) | 上篇 |
-| [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
-| [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
-| [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
+| [01 网络栈总览](B1-网络栈总览：从app-socket到网卡的全链路.md) | 上篇 |
+| [04 ConnectivityService](B04-ConnectivityService：网络选路-评分-切换.md) | 上篇 |
+| [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) | 续篇 |
+| [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) | 续篇 |
+| [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) | 续篇 |
 | [06-Foundation/SELinux/04-AVC与avc_denied](../../01-卷1-平台基础与启动/05-安全基础（SELinux%20·%20AVB）/SELinux/04-AVC与avc_denied：从一次denied反推策略.md) | SELinux 视角 |
 | [02-Symptom/S09-jank/01-症状机制](../../../02-Symptom/S09-jank/01-症状机制.md) | 卡顿 |
 
@@ -551,9 +551,9 @@ $ adb shell settings put global ipv6_disabled 1
 netd/NMS 在网络栈里属于**"策略层"**——管防火墙、限速、路由、计费。
 
 下一步推荐读：
-- [06 WiFi](06-WiFi协议栈：wpa-supplicant-HAL-连接.md) — WiFi 协议栈
-- [07 Mobile Data](07-Mobile-Data：RIL-数据业务-漫游.md) — Mobile Data
-- [08 诊断工具](08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
+- [06 WiFi](B06-WiFi协议栈：wpa-supplicant-HAL-连接.md) — WiFi 协议栈
+- [07 Mobile Data](B07-Mobile-Data：RIL-数据业务-漫游.md) — Mobile Data
+- [08 诊断工具](B08-网络栈诊断工具：tcpdump-ss-netstat-ping.md) — 工具
 
 ---
 

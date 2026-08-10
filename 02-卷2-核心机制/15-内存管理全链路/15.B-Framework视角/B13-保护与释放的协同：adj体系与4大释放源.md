@@ -22,7 +22,7 @@
   - [第 07 篇：内存回收子系统——LRU / MGLRU / kswapd](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) §6 kswapd + Direct Reclaim
   - [第 08 篇：cgroup v2 memcg 节点级控制](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) §5 memcg OOM
   - [第 09 篇：杀进程决策子系统——LMKD + MemoryLimiter](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §3 LMKD 6 大决策模块（adj 计算 + PSI + kill 策略）
-  - [第 10 篇：Framework 层内存账本——ProcessRecord 5 维 14 字段](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 Framework 账本（trimMemory 来源）
+  - [第 10 篇：Framework 层内存账本——ProcessRecord 5 维 14 字段](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 Framework 账本（trimMemory 来源）
 - **承接自**：
   - 第 09 篇已覆盖 **LMKD 6 大决策模块 + MemoryLimiter 事前拦截**——本篇**不重复** LMKD 内部细节，本篇聚焦 **adj 体系如何串联 4 大释放源**
   - 第 10 篇已覆盖 **Framework 14 字段账本**——本篇**不重复**字段定义，本篇聚焦 **账本字段如何触发 trimMemory 决策**
@@ -33,10 +33,10 @@
 - **不重复内容**：
   - LMKD 6 大决策模块源码走读 → 详见 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §3
   - MemoryLimiter 事前拦截设计 → 详见 [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §5
-  - ProcessRecord 14 字段账本 → 详见 [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3
+  - ProcessRecord 14 字段账本 → 详见 [第 10 篇](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3
   - ART 堆分代 + GenCC 软阈值 30% → 详见 [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §3.5
   - kswapd + Direct Reclaim 协同 → 详见 [第 07 篇](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) §6-§7
-  - 一次 page fault 5 层协作（与"释放路径 5 层协作"对照）→ 详见 [第 11 篇](11-一次page-fault的5层协作：跨层架构全景.md)
+  - 一次 page fault 5 层协作（与"释放路径 5 层协作"对照）→ 详见 [第 11 篇](B11-一次page-fault的5层协作：跨层架构全景.md)
 - **本篇的核心价值**：本篇是 **"5 大管理职责 × 5 层物理架构"矩阵中"释放"支柱的整合篇**——前 12 篇讲"分配 / 跟踪 / 限额 / 保护"各管一段，本篇讲"释放"如何由 **4 大释放源**（trimMemory 用户态主动 / GC 用户态主动 / kswapd Kernel 被动 / LMKD 杀进程）协同完成。读完本篇，你会：
   - 画出 adj 体系全景图（6 大常量 + 范围 -1000 ~ 1001 + adjType 决策树）
   - 解释 adj 为什么是 **连续数值** 而不是 **离散等级**（"取最大优先权" + "服务跟随客户" 两大原则）
@@ -757,7 +757,7 @@ if (app.curProcState >= ActivityManager.PROCESS_STATE_HOME && !app.killedByAm) {
 | TRIM_MEMORY_COMPLETE | 80 | LRU 末尾（首批被杀） | 释放所有可释放资源 |
 
 > **架构师视角**：
-> - trimMemory 等级**单调递增**——已经从 RUNNING_MODERATE 通知过的进程，下次 trimMemory 通知**不能低于**这个等级（详见 [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 写入路径 3）
+> - trimMemory 等级**单调递增**——已经从 RUNNING_MODERATE 通知过的进程，下次 trimMemory 通知**不能低于**这个等级（详见 [第 10 篇](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §3 写入路径 3）
 > - 7 等级 = 3 个"前台等级"（5/10/15）+ 1 个"UI 隐藏等级"（20）+ 3 个"后台等级"（40/60/80）
 > - **前台 3 等级按 memFactor 选**——memFactor 是 Framework 内部的内存紧张等级（CRITICAL/LOW/MODERATE/NORMAL）
 
@@ -1038,7 +1038,7 @@ oom_kill 0
 
 | 风险 | 排查命令 | 修复思路 |
 |:---|:---|:---|
-| R1 | dumpsys meminfo -d 看 mTrimMemoryLevel | 强制单调递增（详见 [第 10 篇 §3](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)） |
+| R1 | dumpsys meminfo -d 看 mTrimMemoryLevel | 强制单调递增（详见 [第 10 篇 §3](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)） |
 | R2 | Perfetto → ART GC | 优化分配 / 调大 Java 堆（largeHeap） |
 | R3 | cat /proc/vmstat 看 pgscan_* | 关 cgroup memory.high / 调 vm.watermark_scale_factor |
 | R4 | logcat \| grep am_kill | 调 ro.lmk.psi_partial_stall_ms 阈值 |
@@ -1337,7 +1337,7 @@ $ cat /proc/zoneinfo | grep watermark
 | ActivityManagerService.java | frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java | AOSP 17.0.0_r1 | §1.2 / §5.2 / §6 |
 | ComponentCallbacks2.java | frameworks/base/core/java/android/content/ComponentCallbacks2.java | AOSP 17 公开 API | §5.2 |
 | ApplicationExitInfo.java | frameworks/base/core/java/android/app/ApplicationExitInfo.java | AOSP 14+ | §7.3 (R5) |
-| ProcessProfileRecord.java | frameworks/base/services/core/java/com/android/server/am/ProcessProfileRecord.java | AOSP 17.0.0_r1 | §5.2（trimMemoryLevel 字段，详见 [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)） |
+| ProcessProfileRecord.java | frameworks/base/services/core/java/com/android/server/am/ProcessProfileRecord.java | AOSP 17.0.0_r1 | §5.2（trimMemoryLevel 字段，详见 [第 10 篇](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)） |
 | ConcurrentCopying.h / .cc | art/runtime/gc/collector/concurrent_copying.h / .cc | AOSP 17.0.0_r1 | §2.1 / §5.6 |
 | heap.h / heap.cc | art/runtime/gc/heap.h / heap.cc | AOSP 17.0.0_r1 | §5.6（GC 触发阈值） |
 | vmscan.c | mm/vmscan.c | android17-6.18 GKI | §2.1 / §5.6 / §8.3 |
@@ -1362,7 +1362,7 @@ $ cat /proc/zoneinfo | grep watermark
 | 10 | system/memory/lmkd/memorylimiter.cpp | ✅ 已校对 | 09 篇校准结论"🟡 已集成"，本篇沿用 |
 | 11 | mm/memcontrol.c | ✅ 已校对 | elixir.bootlin.com/linux/v6.6/source/mm/memcontrol.c（[第 08 篇](08-cgroup-v2-memcg节点级控制：从v1到v2的设计动机.md) 已校准） |
 | 12 | frameworks/base/core/.../app/Application.java | ✅ 已校对 | cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/app/Application.java（Android 17 公开 API） |
-| 13 | frameworks/base/services/.../am/ProcessProfileRecord.java | ✅ 已校对 | 10 篇校准（[第 10 篇附录 B 第 1 行](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)） |
+| 13 | frameworks/base/services/.../am/ProcessProfileRecord.java | ✅ 已校对 | 10 篇校准（[第 10 篇附录 B 第 1 行](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md)） |
 
 ## 附录 C：量化数据自检表
 
@@ -1392,8 +1392,8 @@ $ cat /proc/zoneinfo | grep watermark
 | 22 | kswapd 水位线 | managed × [1/4 (MIN), 1/2 (LOW), 3/4 (HIGH)] | [第 06 篇](06-物理内存组织与伙伴系统：Node-Zone-Page的设计.md) §4.4 已校准 |
 | 23 | kswapd 触发频率 | 持续后台 | [第 07 篇](07-内存回收子系统：LRU-MGLRU-kswapd-的演进逻辑.md) §6 已校准 |
 | 24 | LMKD PSI 触发阈值 | partial_stall_ms > 70-200ms | [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §3.1.2 已校准 |
-| 25 | MemoryLimiter 默认配额（可见态） | 256MB | [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §5.1.1 已校准 |
-| 26 | MemoryLimiter 默认配额（cached 态） | 64MB | [第 10 篇](10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §5.1.1 已校准 |
+| 25 | MemoryLimiter 默认配额（可见态） | 256MB | [第 10 篇](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §5.1.1 已校准 |
+| 26 | MemoryLimiter 默认配额（cached 态） | 64MB | [第 10 篇](B10-Framework层内存账本：ProcessRecord-5维14字段的设计.md) §5.1.1 已校准 |
 | 27 | trimMemory 调度频率 | 5-10/min（典型模式） | §5.2 memFactor 计算频率 |
 | 28 | GC 调度频率 | 5-10/min Young / 0.1/min Full | [第 03 篇](03-ART堆与GC的设计动机：为什么这样设计.md) §3.5 |
 | 29 | LMKD 调度频率 | 0-10/min（PSI 触发） | [第 09 篇](09-杀进程决策子系统：LMKD-MemoryLimiter-的协同.md) §3.1.2 |

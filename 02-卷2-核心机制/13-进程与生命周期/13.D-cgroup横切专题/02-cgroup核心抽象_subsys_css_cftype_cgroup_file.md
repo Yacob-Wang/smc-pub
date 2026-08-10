@@ -33,7 +33,7 @@
 
 - 上一篇：[CG-01 cgroup 的诞生与历史演进](01-cgroup的诞生与历史演进_从2006到Android17.md) 已覆盖 cgroup 怎么来的、v1/v2 关键差异、Android 引入时间线
 - 下一篇：[CG-03 cgroup 三大资源维度的统一抽象](03-cgroup三大资源维度的统一抽象_Process_Memory_IO.md) 将用本篇讲的设计抽象，理解 cgroup 怎么同时管 CPU/Memory/IO
-- 本系列 README：[README-cgroup系列.md](../README-cgroup系列.md)
+- 本系列 README：[README-cgroup系列.md](00-系列导读.md)
 
 # 写作标准
 
