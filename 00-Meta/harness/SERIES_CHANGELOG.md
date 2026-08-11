@@ -5,6 +5,18 @@
 
 ## 最新
 
+### 2026-08-11 · series · 卷 3 Perfetto 06 全栈 Tag 体系 + 5 篇升 AOSP 17
+- **路径**:`03-卷3-调查工具/24-Perfetto 全栈使用/06-全栈Tag体系与场景实战:ftrace-atrace-perfetto三层统一视角.md`(新增 39,496 字符);5 篇正文(01-05)+ README 同步 AOSP 14→17
+- **动作**:新增 06 全栈 Tag 体系与场景实战(架构师视角 4 commit:af83a76→5324ba0 / 9b3c4f6 5 篇升基线 / ac1c515 README 加 06 索引)
+- **摘要**:横向收口 Perfetto 系列;洋葱模型 + 6 场景实战(ANR/冷启动/渲染卡顿/IO/内存/输入)+ 4 道治理防线;附录 A 全栈 Tag 索引(3 表合一:ftrace 19 子系统 / atrace 30+ tags / Perfetto 20+ data sources);v6 verify 7 件套 ALL PASS
+- **关联**:LT-005 / M-G5b
+
+### 2026-08-11 · web · 卷 7 扩至 01–07 入站同步
+- **路径**：`00-Meta/scripts/{content_policy,feed_cards,prepare_web_docs,validate_tabs_links}.py`；`README.md`；`00-Meta/书籍目录-v1.md`；`文章总目录.md`；`harness/GOALS.md`；`docs/`（prepare 重生）
+- **动作**：PROBLEM_INDEX「启动专项/架构师串讲」补 04–07；`to_site_href` 对齐冒号→连字符（防首页问题索引 404）；MODULE_BLURBS/入口文案改 7 篇；重生目录（601 篇）；CI 样本页加 04/07；prepare 同步卷根 7 篇
+- **摘要**：对齐 `27ec068`…`57bad70` 后卷 7 启动专项闭环；此前公开站/docs 仍停在 01–03
+- **关联**：LT-006 / M-G5b
+
 ### 2026-08-11 · web · 适配卷 3 拆章 + 卷 7 串讲入站
 - **路径**：`00-Meta/scripts/{content_policy,feed_cards,generate_article_catalog,prepare_web_docs,public_readme,validate_tabs_links,test_preamble_transform}.py`；`README.md`；`00-Meta/书籍目录-v1.md`；卷 3/7 `index.md`；`05-chapter-positioning.mdc`；`文章总目录.md`
 - **动作**：PUBLIC_MODULES/顶栏「查问题」加卷 7；PROBLEM_INDEX Hprof→29、补 Dumpsys/串讲（目录 URL）；卷 3 区间 24–31；`prepare_web_docs` 支持卷根直挂篇章进侧栏；重生目录并 CI 校验全绿
