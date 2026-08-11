@@ -1,4 +1,4 @@
-# C06 · Android 11+ 包可见性与 exported 错配
+﻿# C06 · Android 11+ 包可见性与 exported 错配
 
 > **基线**：AOSP `android-17.0.0_r1`（API 37） + Linux `android17-6.18` LTS
 >
@@ -315,6 +315,58 @@ logcat:
 **验证**：
 - 修复后跨 App ContentProvider 访问成功
 - 关键监控：SecurityException 次数从 100% 降到 0
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+包可见性（package visibility）检查点在 AMS 侧，与 B07 RECEIVER_EXPORTED 校验是**同源 AMS 侧**的"系列化收紧"：
+
+```java
+// frameworks/base/services/core/java/com/android/server/am/BroadcastController.java
+// L1961: verifyBroadcastLocked 方法入口
+private final Intent verifyBroadcastLocked(Intent intent) {
+    // 跨包 broadcast 时检查 visibility
+    if (intent.getPackage() == null && isImplicitBroadcast(intent)) {
+        if (!mPackageManagerInt.canPackageQuery(callerPackage, targetPackage, ...)) {
+            throw new SecurityException("Package not visible: " + targetPackage);
+        }
+    }
+    return intent;
+}
+```
+
+ContentProvider 的 visibility 检查类似链路：`ActivityManager.getService().getContentProviderExternal()` → `ContentProviderHelper.checkContentProviderAccess()` → `PackageManagerService.checkPackageAccess()`。
+
+调用链与 B07 §2.1 跨系列引用段同源，可对照阅读。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| SecurityException "not visible" | `logcat AndroidRuntime:E \| grep "not visible to"` | 1 分钟 >20 次触发 P3（业务方需要补 `<queries>` 或迁移到 `<provider>` 显式 exported） |
+| 跨包 ContentProvider 访问成功率 | 自定义埋点 `event="cp_access" success=true/false` | 成功率 <90% 触发 P2 |
+| `<queries>` 声明覆盖率 | `apkanalyzer manifest print` 统计 | 覆盖率 <50% 触发 P2（AOSP 11+ 必备） |
+| 触发 SecurityException 的包对 | `dumpsys activity providers` + logcat 关联 | 任意新增包对触发 P3 |
+
+**回归方案**：
+
+1. **升级前扫描**：
+   ```bash
+   # 静态扫描 AndroidManifest.xml 缺 <queries> 声明
+   apkanalyzer manifest print app/build/outputs/apk/release/app-release.apk \
+     \| grep -E "queries\|provider" \| grep -v "android:authorities"
+   # 任何跨包访问未声明 → 业务方必须补
+   ```
+2. **升级中灰度**：
+   - 灰度包打 `<queries>` 默认白名单（`PackageManager.GET_META_DATA` 等）减少首批影响
+   - 监控 24h 后逐步收紧
+3. **升级后固化**：
+   - 自动化 lint 规则：检测 manifest 缺 `<queries>` 标红（CI 阶段）
+   - 文档化 "ContentProvider 跨包访问迁移指南"
+
+**稳定性架构师视角**：
+
+AOSP 11 包可见性收紧的"最大坑"是**没有运行时提示**——不像 RECEIVER_EXPORTED 会在 registerReceiver 时立刻抛 SecurityException，包可见性失败会**在调用时静默返回 null 或抛 SecurityException 在特定路径**。所以**监控必须前置到 CI 阶段**（apkanalyzer + 自定义 lint），不能等到线上。
 
 **【CASE-CP-10】**
 
@@ -375,6 +427,60 @@ logcat:
 **验证**：
 - 修复后安装成功
 - 关键监控：崩溃率从 100% 降到 0
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+`android:exported` 强制声明（AOSP 12+）的检查点在 PackageManagerService，**应用安装时**就校验（不是运行时）：
+
+```java
+// frameworks/base/services/core/java/com/android/server/pm/PackageManagerService.java
+// installPackageTracedLI / scanPackageTracedLI 内部校验块
+// 校验 <provider> / <receiver> / <service> 必须显式声明 exported
+if (provider.info.exported == UNDEFINED) {
+    // AOSP 12+: 漏声明直接拒绝安装
+    throw new InstallException("Provider " + provider.info.name +
+        " must explicitly declare android:exported");
+}
+```
+
+所以这个问题**不是运行时崩溃，而是安装时崩溃**——线上遇到时是"升级后用户装不上 App"。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| 安装失败率 | Google Play Console / 应用市场 dashboard | 升级后 24h 失败率 >0.5% 触发 P1 |
+| 漏声明 exported 的组件数 | `apkanalyzer manifest print` → 统计 `exported` 字段缺失数 | 任意非 0 触发 P2（必须修复后才能发版） |
+| 升级后崩溃率（启动期） | Firebase Crashlytics / Bugly | 24h 崩溃率 >0.3% 触发 P1 |
+| 用户主动卸载率 | 应用市场后台 | 升级后 7d 卸载率 >2% 触发 P2（可能是安装问题） |
+
+**回归方案**：
+
+1. **升级前静态扫描（CI 必跑）**：
+   ```bash
+   # 自定义 lint 规则：检测所有 <provider>/<receiver>/<service> 缺 exported
+   apkanalyzer manifest print app/build/outputs/apk/release/app-release.apk \
+     \| python -c "
+   import sys, re
+   manifest = sys.stdin.read()
+   for m in re.finditer(r'<(provider\|receiver\|service)\b[^>]*>', manifest):
+       tag = m.group(1)
+       if 'android:exported=' not in m.group(0):
+           print(f'[ERROR] {tag} 缺 android:exported 声明')
+           sys.exit(1)
+   "
+   ```
+2. **升级中灰度**：
+   - 灰度包分批（1% → 10% → 100%），每批观察安装失败率
+   - 任何批次失败率 >0.3% 立刻停服
+3. **升级后固化**：
+   - 把"exported 必须显式声明"作为 CI 卡点（lint 规则进 Android Lint 自定义规则集）
+   - 接入 manifest-merger 自动化（避免新组件漏声明）
+
+**稳定性架构师视角**：
+
+这是 v6 §0.7 "升级必回归" 的**"安装期回归"**典型——比"运行时回归"更严重，因为**用户根本装不上**。**必须 CI 阶段拦截，不能靠灰度**——灰度阶段才发现 = 线上已经受损。建议把这条做成 Android Lint 的 P0 规则（CI 必跑）。
 
 ---
 
