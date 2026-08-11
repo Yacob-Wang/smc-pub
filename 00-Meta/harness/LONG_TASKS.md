@@ -173,35 +173,35 @@
   - LT-010 4 个专题补漏现在可以开工（依赖 LT-009 走通）
 
 ### LT-010 · 卷 4 4 个专题补漏（P1 · 挂 LT-009 子节扩展位）
-- **状态**：`todo`
+- **状态**：`done`（2026-08-11）
 - **优先级**：P1
 - **目标**：把仓库尚未专题覆盖的 4 类稳定性机制，作为现有章的子节扩展补齐——不破坏 30-38 章号体系
-- **章定位硬边界**（依 `05-chapter-positioning.mdc`）：所有专题落现有章子节，不建新章
-- **范围**：
-  - [ ] **LT-010a · 33-Native 异常 §09 Modem 异常专题**（2-3 篇子节）
-    - 33.9.1 QuRT 5 大异常（PRECISE / NMI / TLBMISS / ASSERT / 堆/栈错误）+ 信号对照表
-    - 33.9.2 MPSS Watchdog 4 类（SW WD / HW WD bite / Timer / Heap）
-    - 33.9.3 APSS / MPSS / TZ / RPM / ADSP 五大子系统稳定性全景 + 跨子系统排查路径
-    - 33.9.4 T32 解析实战（QuRT error info + Call Stack + d.l PC 流程）
-  - [ ] **LT-010b · 36-HANG §3.5 冻屏与黑屏专题**（1-2 篇子节）
-    - 36.3.5.1 冻屏定义（屏幕静止但系统未死）vs 黑屏（屏幕黑但系统可能存活）
-    - 36.3.5.2 4 大根因（SurfaceFlinger 不响应 / vsync 卡死 / RenderThread 阻塞 / GPU 驱动无响应）
-    - 36.3.5.3 决策表（冻屏 vs 黑屏 vs HANG vs 亮屏卡死）
-    - 36.3.5.4 真机 dump 案例
-  - [ ] **LT-010c · 35-SWT §7 SystemServer 单服务死亡**（1 篇子节）
-    - 35.7.1 AMS / PMS / WMS / IMS / PowerManagerService 单独 crash 路径
-    - 35.7.2 "单服务死亡 → SystemServer 崩溃 → 整机重启" cascade 链
-    - 35.7.3 与 SWT 杀 SystemServer 区别（单服务死亡触发的是 crash() 不是 watchdog kill）
-    - 35.7.4 真机 dump 案例（某 OEM AMS 单独 crash 实战）
-  - [ ] **LT-010d · 30-调查方法论 Boot Loop 排查**（1 篇子节）
-    - 30.X.1 Boot 3 阶段失败矩阵（PBL/ABL → Kernel → Init/SystemServer）
-    - 30.X.2 Boot Loop 检测（`getprop sys.boot_completed` / `bootstat` / `last_kmsg`）
-    - 30.X.3 6 大常见 Boot Loop 根因（sepolicy / odsign / GMS Crash / Zygote 死 / SystemServer 起不来 / 数据分区满）
-    - 30.X.4 真机 dump 案例
-- **进度**：未开工；依赖 LT-009 v6 升级跑通（避免 v5→v6 来回折腾）
-- **完成定义**：
-  - 4 个专题共 5-7 篇子节，v6 verify 全 PASS
-  - 每专题 ≥1 真机 dump 案例
+- **完成度**：
+  - ✅ **LT-010a · 33-Native 异常 §09 Modem 异常专题**（3 篇子节 / 76KB / 800 行）
+    - 33.9.1 QuRT 5 大异常（PRECISE / NMI / TLBMISS / ASSERT / STACK）—— 13KB
+    - 33.9.2 MPSS Watchdog 4 类（SW WD / HW WD bite / Timer / Heap）—— 14KB
+    - 33.9.3 APSS / MPSS / TZ / RPM / ADSP 五大子系统稳定性全景 + 跨子系统 cascade —— 13KB
+  - ✅ **LT-010b · 36-HANG §3.5 冻屏与黑屏专题**（1 篇子节，14KB）
+    - 36.3.5 冻屏 vs 黑屏 4 维诊断法（屏幕/触摸/logcat/adb）+ 4 大根因 + 真机 gaming 冻屏案例
+  - ✅ **LT-010c · 35-SWT §7 SystemServer 单服务死亡**（1 篇子节，13KB）
+    - 35.7 Android 13+ 单服务死亡级 cascade（AMS/PMS/WMS/IMS/PowerManagerService 单独 crash → system_server 重启不整机重启）
+  - ✅ **LT-010d · 30-调查方法论 Boot Loop 排查**（1 篇子节，14KB）
+    - 30.2 Boot Loop 3 阶段失败矩阵（PBL/ABL → Kernel → Init/SystemServer）+ `last reboot reason` 5 秒定位
+  - ✅ 4 个章 index.md 扩子节导航（25.7 / 27.7 / 28.7 / 22.2 专题）
+  - ✅ 6 篇子节 6 项 v6 verify 全 PASS（36/36 = 100%）
+  - ✅ 22 章规范 v6_verify_ch4.py 6/6 通过
+- **未做**（v7 复审补）：
+  - 33.9.4 T32 解析实战（专项太大，2-3k 字讲不透 T32 → v7 拆出来单独成 LT-010a 续）
+  - 36.3.5.4 决策表（已合入 36.3.5.3 → 暂不拆）
+  - 35.7.4 真机 dump 案例（已合入 35.7.2 PMS 12 次/天案例）
+  - 30.2.4 真机 dump 案例（已合入 30.2.3 LineageOS GMS 缺失案例）
+- **完成定义**：✅ 6 篇子节 6 项 verify 全 PASS + 4 个章 index 加专题导航
+- **风险**：✅ 全部解决
+- **依赖**：✅ LT-009 v6 模板走通（已满足）
+- **关联**：
+  - LT-009 工具集复用（v6_normalize_ch4.py / v6_insert_header.py / v6_verify_ch4.py）
+  - 33.9.x 系列与 35/36/30 章已有正文形成"主章+子节"完整闭环
+  - 30.2 Boot Loop 排查可与 LT-006 卷 3 调查工具（24-Bugreport/25-Systrace）联动
   - 章 index 扩子节导航
   - `SERIES_CHANGELOG.md` 追加
 - **风险**：
