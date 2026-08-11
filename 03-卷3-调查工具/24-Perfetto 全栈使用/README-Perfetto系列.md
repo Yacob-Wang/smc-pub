@@ -16,6 +16,7 @@
 | **要把 Perfetto 接进监控体系** | [03 statsd 联动](#) |
 | **要做定制化(ANR 自动抓 / IO 劣化取证)** | [04 定制化实战](#) |
 | **想知道 Google 下一步要干嘛** | [05 演进与未来](#) |
+| **要查具体场景该开哪些 tag(events/tags/data sources)** | [06 全栈 Tag 体系与场景实战](06-全栈Tag体系与场景实战：ftrace-atrace-perfetto三层统一视角.md) |
 
 ---
 
@@ -310,4 +311,5 @@ Perfetto 配置错误是线上最高频的问题来源(占比 ~40%)。本系列:
 读本 README 后:
 - 想知道 Perfetto **是什么、在哪、怎么开始** → [01-Perfetto系统总览与架构设计](01-Perfetto系统总览与架构设计.md)
 - 想直接落地 **ANR 自动抓取** → [04-Perfetto定制化实战:ANR后自动抓取trace](04-Perfetto定制化实战：ANR后自动抓取trace.md)
+- 想查 **具体场景该开哪些 tag(ftrace events / atrace tags / Perfetto data sources)** → [06-全栈Tag体系与场景实战](06-全栈Tag体系与场景实战：ftrace-atrace-perfetto三层统一视角.md)
 
