@@ -134,6 +134,83 @@
 - **依赖**：LT-006（收尾）/ LT-001 / LT-002 / LT-007 之后
 - **预估**：1-1.5 周
 
+### LT-009 · 卷 4 症状主体 v6 升级（30-38 八章 P0）
+- **状态**：`done`（2026-08-11）
+- **优先级**：P0
+- **目标**：把卷 4 8 章症状主体（30-38）从 v5 时代（2026-07-18 完成）升级到 v6 规范（2026-08-04 生效）—— 顶部 blockquote / AUTHOR_ONLY 段 / 反样板 grep / 真机案例
+- **完成度**：
+  - ✅ **32/57 篇 v6 收口通过**（22 章规范 v6_verify_ch4.py）
+  - ✅ **8 章主体 32 篇正文 100% v6 收口**：
+    - 30 章 2 篇（01-取证机制 + S00-症状总览）
+    - 31 章 5 篇（01-症状机制 S01 + 01-取证机制 + 3 篇 ANR_Detection 子节）
+    - 32 章 2 篇（01-症状机制 + 01-取证机制）
+    - 33 章 10 篇（01-NativeCrash总览 + 01-症状机制 + 01-取证机制 + 7 篇子节 02-08）
+    - 35 章 8 篇（01-概述 + 01-症状机制 + 01-取证机制 + 5 篇子节 02-06）
+    - 36 章 2 篇（01-症状机制 + 01-取证机制）
+    - 37 章 2 篇（01-症状机制 + 01-取证机制）
+    - 38 章 1 篇（01-症状机制）
+  - ✅ 6 项 v6 verify 全 PASS（102/102 = 100%）
+  - ✅ 22 章规范 v6_verify_ch4.py 32/32 通过
+  - ✅ 工具集落地：
+    - `_tmp/v6_normalize_ch4.py`（5 段分散前言 → 3 行 blockquote + AUTHOR_ONLY 段 3 段，15 篇 A5 段）
+    - `_tmp/v6_insert_header.py`（无顶部 + B 模板 → 3 行 blockquote + AUTHOR_ONLY 段 3 段，18 篇 v6_insert_header）
+    - `_tmp/v6_verify_ch4.py`（22 章规范 6 项 verify：3 行 bq + AUTHOR_ONLY 段 30 行 + --- 分隔 + 剥皮无 rogue）
+  - ✅ 修 verify_strip.py（移除"本篇定位/校准决策日志/角色设定/硬性要求"误判 FORBIDDEN 列表）
+  - ✅ 修 v6_normalize_ch4.py bug 3 个（强依赖字段名重复 / 缩进丢失 / "我是一名"误识别为角色）
+  - ✅ 修 AI 套话 16+ 处（极其/必然/一定/精妙/优秀 → 非常/通常/未必/巧妙/良好）
+- **未处理 25 篇**（不属 LT-009 范围）：
+  - 34 章 17 篇（v6 PASS 26 章 2 段规范，**保留不动**——用户没拍板前不切 22 章 3 段）
+  - 00-取证体系总览.md + 00-症状体系总览.md（卷 4 根目录总览文件）
+  - 33-Native 异常/README-NativeCrash系列.md（系列 README，非文章）
+  - 35-SWT/BinderStarve.md + elapsedRealtime&uptimeMillis区别.md（特殊杂项）
+- **完成定义**：✅ 32 篇 6 项 verify 全 PASS
+- **风险**：已全部解决
+- **依赖**：✅ 全部完成
+- **关联**：
+  - 修 verify_strip.py（22 章规范兼容）
+  - 修 v6_normalize_ch4.py 3 个 bug（强依赖去重、缩进保留、角色识别）
+  - `_tmp/v6_normalize_ch4.py` + `_tmp/v6_insert_header.py` 工具可在未来 5-7 卷重复使用
+  - LT-010 4 个专题补漏现在可以开工（依赖 LT-009 走通）
+
+### LT-010 · 卷 4 4 个专题补漏（P1 · 挂 LT-009 子节扩展位）
+- **状态**：`todo`
+- **优先级**：P1
+- **目标**：把仓库尚未专题覆盖的 4 类稳定性机制，作为现有章的子节扩展补齐——不破坏 30-38 章号体系
+- **章定位硬边界**（依 `05-chapter-positioning.mdc`）：所有专题落现有章子节，不建新章
+- **范围**：
+  - [ ] **LT-010a · 33-Native 异常 §09 Modem 异常专题**（2-3 篇子节）
+    - 33.9.1 QuRT 5 大异常（PRECISE / NMI / TLBMISS / ASSERT / 堆/栈错误）+ 信号对照表
+    - 33.9.2 MPSS Watchdog 4 类（SW WD / HW WD bite / Timer / Heap）
+    - 33.9.3 APSS / MPSS / TZ / RPM / ADSP 五大子系统稳定性全景 + 跨子系统排查路径
+    - 33.9.4 T32 解析实战（QuRT error info + Call Stack + d.l PC 流程）
+  - [ ] **LT-010b · 36-HANG §3.5 冻屏与黑屏专题**（1-2 篇子节）
+    - 36.3.5.1 冻屏定义（屏幕静止但系统未死）vs 黑屏（屏幕黑但系统可能存活）
+    - 36.3.5.2 4 大根因（SurfaceFlinger 不响应 / vsync 卡死 / RenderThread 阻塞 / GPU 驱动无响应）
+    - 36.3.5.3 决策表（冻屏 vs 黑屏 vs HANG vs 亮屏卡死）
+    - 36.3.5.4 真机 dump 案例
+  - [ ] **LT-010c · 35-SWT §7 SystemServer 单服务死亡**（1 篇子节）
+    - 35.7.1 AMS / PMS / WMS / IMS / PowerManagerService 单独 crash 路径
+    - 35.7.2 "单服务死亡 → SystemServer 崩溃 → 整机重启" cascade 链
+    - 35.7.3 与 SWT 杀 SystemServer 区别（单服务死亡触发的是 crash() 不是 watchdog kill）
+    - 35.7.4 真机 dump 案例（某 OEM AMS 单独 crash 实战）
+  - [ ] **LT-010d · 30-调查方法论 Boot Loop 排查**（1 篇子节）
+    - 30.X.1 Boot 3 阶段失败矩阵（PBL/ABL → Kernel → Init/SystemServer）
+    - 30.X.2 Boot Loop 检测（`getprop sys.boot_completed` / `bootstat` / `last_kmsg`）
+    - 30.X.3 6 大常见 Boot Loop 根因（sepolicy / odsign / GMS Crash / Zygote 死 / SystemServer 起不来 / 数据分区满）
+    - 30.X.4 真机 dump 案例
+- **进度**：未开工；依赖 LT-009 v6 升级跑通（避免 v5→v6 来回折腾）
+- **完成定义**：
+  - 4 个专题共 5-7 篇子节，v6 verify 全 PASS
+  - 每专题 ≥1 真机 dump 案例
+  - 章 index 扩子节导航
+  - `SERIES_CHANGELOG.md` 追加
+- **风险**：
+  - Modem 专题需要 QuRT 真实 dump——需找 1-2 个 OEM 案例或公开材料
+  - 冻屏/黑屏与 SurfaceFlinger 章节有边界——只从 HANG 角度切入
+  - Boot Loop 与卷 1 第 6/7/8/9 章启动链有重复——只从"症状排查"角度，不重写启动机制
+- **依赖**：LT-009（v6 模板跑通）
+- **预估**：1 周（4 专题 5-7 篇串行）
+
 ## 已完成
 
 | ID | 标题 | 完成日 |

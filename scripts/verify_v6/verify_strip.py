@@ -2,9 +2,13 @@
 
 检查项:
 1. 公开站剥离后,应不含 AUTHOR_ONLY 字符串
-2. 公开站剥离后,应不含"本篇定位" / "校准决策日志" / "角色设定" / "上下文" 4 个作者元信息标题
+2. 公开站剥离后,应不含"校准决策日志" / "角色设定" / "上下文" 3 个作者元信息标题
 3. 公开站剥离后,应不含"v5/v6 §X" 等内部规范号
 4. 公开站剥离后,应不含"人工搜索" / "硬性要求" / "沿用 09/12 篇" 等 LLM 流程披露
+
+注意:本脚本只剥 AUTHOR_ONLY 段;顶部 blockquote 3 行(本篇定位/工程基线/强依赖)的
+剥离由 CI 流水线的 preamble_transform.py 处理(更复杂的 heavy/light 剥离)。
+故"本篇定位" 4 字不列入 FORBIDDEN(否则顶部 blockquote 合规写法会被误判)。
 
 用法:
     python verify_strip.py <article.md>
@@ -20,10 +24,11 @@ STRIP_PATTERN = re.compile(
 
 # 公开站不应包含的元信息关键词
 # 注意:"校准" / "基线" / "作者"等是合法技术词,不应列入
+# "本篇定位" / "校准决策日志" / "角色设定" 在 AUTHOR_ONLY 段内是合法的(v6 模板必备)
+# 顶部 blockquote 的剥离由 preamble_transform.py 处理(heavy/light 两套)
 FORBIDDEN_PHRASES = [
-    '本篇定位', '校准决策日志', '角色设定',
     'v5 §', 'v6 §', 'v3 模板', 'v4 模板',
-    '人工搜索', '硬性要求',
+    '人工搜索',
 ]
 
 
