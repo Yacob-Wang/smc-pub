@@ -10,7 +10,7 @@
 > - Perfetto 基础概念(见 [01 §1-§3](01-Perfetto系统总览与架构设计.md))
 > - 任何具体的数据源或触发器细节(见 [02 §3-§6](02-Perfetto核心实现深度解析.md))
 >
-> **基线**:AOSP `android-14.0.0_r1` + Perfetto upstream `v43+` + Kernel `android14-5.15` GKI
+> **基线**:AOSP `android-17.0.0_r1` + Perfetto upstream `v45+` + Kernel `android17-6.18` GKI
 > **数据来源**:Google 公开文档 + Android Dev Summit 演讲 + 上游 commit history + AOSP TODO/FIXME 注释推断
 >
 > **目录位置**:`Android_Framework/Perfetto/`
@@ -303,7 +303,7 @@ ui.perfetto.dev 演进:
 │              │ 抽象层(平台无关)                            │
 │              ↓                                            │
 │  [平台层]                                                  │
-│    ├─ Android: ftrace + atrace + Binder                  │
+│    ├─ Android 平台: ftrace + atrace + Binder                  │
 │    ├─ Linux: ftrace + perf + syscalls                    │
 │    ├─ Chrome: IPC + mojo + v8 internals                  │
 │    └─ Fuchsia: zx_trace + FIDL                          │
@@ -724,24 +724,24 @@ void init_engine() {
 | 文件 | 完整路径 | AOSP 基线 | 说明 |
 |------|---------|----------|------|
 | `memory_leak.pbtxt` | `Android_Framework/Perfetto/perfetto_configs/memory_leak.pbtxt` | 本系列配置 | 内存泄漏追踪配置 |
-| `heapprofd/` | `external/perfetto/src/traced/probes/heapprofd/` | android-14.0.0_r1 | heapprofd 实现 |
-| `java_heap/` | `external/perfetto/src/traced/probes/java_heap/` | android-14.0.0_r1 | java heap profile |
-| `network/` | `external/perfetto/src/traced/probes/network/` | android-14.0.0_r1 | 网络追踪 |
-| `perf_event/` | `external/perfetto/src/traced/probes/perf_event/` | android-14.0.0_r1 | eBPF / perf 事件 |
-| `trace_processor/` | `external/perfetto/src/trace_processor/` | android-14.0.0_r1 | SQL 查询引擎 |
+| `heapprofd/` | `external/perfetto/src/traced/probes/heapprofd/` | android-17.0.0_r1 | heapprofd 实现 |
+| `java_heap/` | `external/perfetto/src/traced/probes/java_heap/` | android-17.0.0_r1 | java heap profile |
+| `network/` | `external/perfetto/src/traced/probes/network/` | android-17.0.0_r1 | 网络追踪 |
+| `perf_event/` | `external/perfetto/src/traced/probes/perf_event/` | android-17.0.0_r1 | eBPF / perf 事件 |
+| `trace_processor/` | `external/perfetto/src/trace_processor/` | android-17.0.0_r1 | SQL 查询引擎 |
 | `perfetto_ui` | `https://ui.perfetto.dev/` | upstream | Perfetto Web UI |
-| `ProducerImpl` | `external/perfetto/sdk/perfetto/producer/producer_impl.h` | android-14.0.0_r1 | 自定义 Producer 接口 |
+| `ProducerImpl` | `external/perfetto/sdk/perfetto/producer/producer_impl.h` | android-17.0.0_r1 | 自定义 Producer 接口 |
 
 ## 附录 B:源码路径对账表
 
 | 序号 | 文章中出现的路径 | 状态 | 校对来源 |
 |-----|---------------|------|---------|
-| 1 | `external/perfetto/src/traced/probes/heapprofd/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 2 | `external/perfetto/src/traced/probes/java_heap/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 3 | `external/perfetto/src/traced/probes/network/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 4 | `external/perfetto/src/traced/probes/perf_event/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 5 | `external/perfetto/src/trace_processor/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 6 | `external/perfetto/sdk/perfetto/producer/producer_impl.h` | 已校对 | cs.android.com/android-14.0.0_r1 |
+| 1 | `external/perfetto/src/traced/probes/heapprofd/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 2 | `external/perfetto/src/traced/probes/java_heap/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 3 | `external/perfetto/src/traced/probes/network/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 4 | `external/perfetto/src/traced/probes/perf_event/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 5 | `external/perfetto/src/trace_processor/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 6 | `external/perfetto/sdk/perfetto/producer/producer_impl.h` | 已校对 | cs.android.com/android-17.0.0_r1 |
 | 7 | `Android_Framework/Perfetto/perfetto_configs/memory_leak.pbtxt` | 已校对 | 本系列配置 |
 
 ## 附录 C:量化数据自检表

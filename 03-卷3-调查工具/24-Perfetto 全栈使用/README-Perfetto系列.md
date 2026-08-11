@@ -2,7 +2,7 @@
 
 > **目录**:`Android_Framework/Perfetto/`
 >
-> **基线**:AOSP `android-14.0.0_r1`(`refs/heads/android14-release`)+ Kernel `android14-5.15` GKI。
+> **基线**:AOSP `android-17.0.0_r1`(`refs/heads/android17-release`)+ Kernel `android17-6.18` GKI。
 
 ---
 

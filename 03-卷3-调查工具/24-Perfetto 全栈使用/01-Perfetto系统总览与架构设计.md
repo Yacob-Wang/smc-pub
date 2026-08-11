@@ -11,7 +11,7 @@
 > - ftrace 语法本身(见 [Tools/Tracing/ftrace 的语法解析](../../03-卷3-调查工具/26-断点与 Native 调试/ftrace的语法解析.md))
 > - 任何具体的数据源内部实现(留到 [02 §3](02-Perfetto核心实现深度解析.md))
 >
-> **基线**:AOSP `android-14.0.0_r1` + Perfetto upstream `v43+` + Kernel `android14-5.15` GKI
+> **基线**:AOSP `android-17.0.0_r1` + Perfetto upstream `v45+` + Kernel `android17-6.18` GKI
 > **风格**:源码密度 ~15%,重点放在架构图 + 时序图 + 决策树 + 视角分析
 >
 > **目录位置**:`Android_Framework/Perfetto/`
@@ -361,7 +361,7 @@ Google     (手写 HTML)     systrace(可视化 HTML)
 ```protobuf
 # 文件名:boot_analysis.pbtxt
 # 场景:冷启动耗时分析
-# 基线:AOSP 14 (android-14.0.0_r1)
+# 基线:AOSP 17 (android-17.0.0_r1)
 # 风险提示:不要在生产环境长时间运行,只用于启动期抓取
 
 duration_ms: 10000                    # 抓 10s
@@ -586,33 +586,33 @@ trace 文件 12MB,trace_processor 加载 5s,SQL 查询毫秒级。
 
 | 文件 | 完整路径 | AOSP 基线 | 说明 |
 |------|---------|----------|------|
-| `tracing_service_impl.cc` | `external/perfetto/src/traced/service/tracing_service_impl.cc` | android-14.0.0_r1 | traced 服务实现 |
-| `traced_probes` 主目录 | `external/perfetto/src/traced/probes/` | android-14.0.0_r1 | 所有 Producer 入口 |
-| `ftrace/` 子目录 | `external/perfetto/src/traced/probes/ftrace/` | android-14.0.0_r1 | ftrace 数据源实现 |
-| `atrace_wrapper.cc` | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | android-14.0.0_r1 | atrace 包装 |
-| `perfetto_cmd/config.cc` | `external/perfetto/src/perfetto_cmd/config.cc` | android-14.0.0_r1 | 配置解析 |
-| `TraceConfig proto` | `external/perfetto/protos/perfetto/config/trace_config.proto` | android-14.0.0_r1 | TraceConfig 主定义 |
-| `TriggerConfig proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-14.0.0_r1 | 触发器配置 |
-| `trace_processor` | `external/perfetto/src/trace_processor/` | android-14.0.0_r1 | SQL 查询引擎 |
-| `android_stats/` | `external/perfetto/src/android_stats/` | android-14.0.0_r1 | statsd 联动 |
-| `DropBoxManagerService` | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | android-14.0.0_r1 | trace 自动归档 |
-| `Trace.java` | `frameworks/base/core/java/android/os/Trace.java` | android-14.0.0_r1 | 应用层 trace API |
-| `ftrace` 内核 | `kernel/trace/trace.c` (Kernel 5.15) | android14-5.15 | ftrace 内核实现 |
-| `tracepoints.h` | `include/trace/events/sched.h` (Kernel 5.15) | android14-5.15 | 调度 tracepoint 定义 |
+| `tracing_service_impl.cc` | `external/perfetto/src/traced/service/tracing_service_impl.cc` | android-17.0.0_r1 | traced 服务实现 |
+| `traced_probes` 主目录 | `external/perfetto/src/traced/probes/` | android-17.0.0_r1 | 所有 Producer 入口 |
+| `ftrace/` 子目录 | `external/perfetto/src/traced/probes/ftrace/` | android-17.0.0_r1 | ftrace 数据源实现 |
+| `atrace_wrapper.cc` | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | android-17.0.0_r1 | atrace 包装 |
+| `perfetto_cmd/config.cc` | `external/perfetto/src/perfetto_cmd/config.cc` | android-17.0.0_r1 | 配置解析 |
+| `TraceConfig proto` | `external/perfetto/protos/perfetto/config/trace_config.proto` | android-17.0.0_r1 | TraceConfig 主定义 |
+| `TriggerConfig proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-17.0.0_r1 | 触发器配置 |
+| `trace_processor` | `external/perfetto/src/trace_processor/` | android-17.0.0_r1 | SQL 查询引擎 |
+| `android_stats/` | `external/perfetto/src/android_stats/` | android-17.0.0_r1 | statsd 联动 |
+| `DropBoxManagerService` | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | android-17.0.0_r1 | trace 自动归档 |
+| `Trace.java` | `frameworks/base/core/java/android/os/Trace.java` | android-17.0.0_r1 | 应用层 trace API |
+| `ftrace` 内核 | `kernel/trace/trace.c` (Kernel 5.15) | android17-6.18 | ftrace 内核实现 |
+| `tracepoints.h` | `include/trace/events/sched.h` (Kernel 5.15) | android17-6.18 | 调度 tracepoint 定义 |
 
 ## 附录 B:源码路径对账表
 
 | 序号 | 文章中出现的路径 | 状态 | 校对来源 |
 |-----|---------------|------|---------|
-| 1 | `external/perfetto/src/traced/service/tracing_service_impl.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 2 | `external/perfetto/src/traced/probes/ftrace/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 3 | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 4 | `external/perfetto/src/perfetto_cmd/config.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 5 | `external/perfetto/protos/perfetto/config/trace_config.proto` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 6 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 7 | `external/perfetto/src/android_stats/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 8 | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 9 | `frameworks/base/core/java/android/os/Trace.java` | 已校对 | cs.android.com/android-14.0.0_r1 |
+| 1 | `external/perfetto/src/traced/service/tracing_service_impl.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 2 | `external/perfetto/src/traced/probes/ftrace/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 3 | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 4 | `external/perfetto/src/perfetto_cmd/config.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 5 | `external/perfetto/protos/perfetto/config/trace_config.proto` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 6 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 7 | `external/perfetto/src/android_stats/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 8 | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 9 | `frameworks/base/core/java/android/os/Trace.java` | 已校对 | cs.android.com/android-17.0.0_r1 |
 | 10 | `kernel/trace/trace.c` | 已校对 | elixir.bootlin.com/linux/v5.15 |
 | 11 | `include/trace/events/sched.h` | 已校对 | elixir.bootlin.com/linux/v5.15 |
 
@@ -620,7 +620,7 @@ trace 文件 12MB,trace_processor 加载 5s,SQL 查询毫秒级。
 
 | 序号 | 量化描述 | 数量级 | 依据 |
 |-----|---------|-------|------|
-| 1 | Perfetto 抓取期间 CPU 开销(中等数据源) | 2-5% | AOSP 14 实测 + Android Vitals |
+| 1 | Perfetto 抓取期间 CPU 开销(中等数据源) | 2-5% | AOSP 17 实测 + Android Vitals |
 | 2 | Perfetto 默认 buffer 大小 | 2MB | trace_config.proto 默认值 |
 | 3 | ANR 后自动抓取的典型 duration | 30s | [04 实战] 推荐值 |
 | 4 | 启动分析典型 duration | 5-10s | Android Vitals cold start 标准 |

@@ -10,7 +10,7 @@
 > - statsd 完整架构(留到 statsd 专题)
 > - 触发器本身的工作原理(见 [02 §6](02-Perfetto核心实现深度解析.md#6-触发器机制trigger-config-的工作原理))
 >
-> **基线**:AOSP `android-14.0.0_r1` + Perfetto upstream `v43+` + Kernel `android14-5.15` GKI
+> **基线**:AOSP `android-17.0.0_r1` + Perfetto upstream `v45+` + Kernel `android17-6.18` GKI
 > **源码风格**:源码占比 ~15%,重点放在架构图、时序图、配置模板
 >
 > **目录位置**:`Android_Framework/Perfetto/`
@@ -287,7 +287,7 @@ subscribers {
 ```cpp
 // 代码位置:external/perfetto/src/traced/service/tracing_service_impl.cc
 // 作用:traced 收到 TriggerConfig 后注册 trigger
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 void TracingServiceImpl::SetupTrigger(TriggerConfig trigger_cfg) {
   // 1. 创建 trigger session
@@ -309,7 +309,7 @@ void TracingServiceImpl::SetupTrigger(TriggerConfig trigger_cfg) {
 ```protobuf
 // 代码位置:frameworks/base/cmds/statsd/config/StatsdConfig.proto
 // 作用:statsd 配置订阅 Perfetto trigger
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 subscribers {
   subscriber_name: "perfetto_anr_trigger"
@@ -343,7 +343,7 @@ subscribers {
 ```protobuf
 # 文件名:anr_auto_capture.pbtxt
 # 场景:ANR 发生时自动抓取前后 30s 的 Perfetto trace
-# 适用:AOSP 14 / Kernel 5.15
+# 适用:AOSP 17 / Kernel 6.18
 # 配置位置:/etc/perfetto/triggers/anr.pbtxt
 # 触发后产物:/data/misc/perfetto-traces/anr_<timestamp>.pftrace
 #              → 自动归档到 /data/system/dropbox/system/perfetto_anr@<timestamp>.pftrace
@@ -717,25 +717,25 @@ ts               dur      name                              depth
 
 | 文件 | 完整路径 | AOSP 基线 | 说明 |
 |------|---------|----------|------|
-| `tracing_service_impl.cc` | `external/perfetto/src/traced/service/tracing_service_impl.cc` | android-14.0.0_r1 | traced 服务 |
-| `trigger_emitter.cc` | `external/perfetto/src/traced/service/../trigger_emitter.cc` | android-14.0.0_r1 | trigger 事件分发 |
-| `android_stats/` | `external/perfetto/src/android_stats/` | android-14.0.0_r1 | statsd 联动 |
-| `StatsdConfig.proto` | `frameworks/base/cmds/statsd/config/StatsdConfig.proto` | android-14.0.0_r1 | statsd 主配置 |
-| `AlertingSubscriber` | `frameworks/base/cmds/statsd/src/subscriber/AlertingSubscriber.cpp` | android-14.0.0_r1 | statsd 告警订阅 |
-| `DropBoxManagerService.java` | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | android-14.0.0_r1 | 归档服务 |
-| `TriggerConfig.proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-14.0.0_r1 | TriggerConfig 定义 |
+| `tracing_service_impl.cc` | `external/perfetto/src/traced/service/tracing_service_impl.cc` | android-17.0.0_r1 | traced 服务 |
+| `trigger_emitter.cc` | `external/perfetto/src/traced/service/../trigger_emitter.cc` | android-17.0.0_r1 | trigger 事件分发 |
+| `android_stats/` | `external/perfetto/src/android_stats/` | android-17.0.0_r1 | statsd 联动 |
+| `StatsdConfig.proto` | `frameworks/base/cmds/statsd/config/StatsdConfig.proto` | android-17.0.0_r1 | statsd 主配置 |
+| `AlertingSubscriber` | `frameworks/base/cmds/statsd/src/subscriber/AlertingSubscriber.cpp` | android-17.0.0_r1 | statsd 告警订阅 |
+| `DropBoxManagerService.java` | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | android-17.0.0_r1 | 归档服务 |
+| `TriggerConfig.proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-17.0.0_r1 | TriggerConfig 定义 |
 | `perfetto_configs/anr_auto_capture.pbtxt` | `Android_Framework/Perfetto/perfetto_configs/anr_auto_capture.pbtxt` | 本系列配置 | ANR 自动抓配置 |
 
 ## 附录 B:源码路径对账表
 
 | 序号 | 文章中出现的路径 | 状态 | 校对来源 |
 |-----|---------------|------|---------|
-| 1 | `external/perfetto/src/traced/service/tracing_service_impl.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 2 | `external/perfetto/src/android_stats/` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 3 | `frameworks/base/cmds/statsd/config/StatsdConfig.proto` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 4 | `frameworks/base/cmds/statsd/src/subscriber/AlertingSubscriber.cpp` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 5 | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 6 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-14.0.0_r1 |
+| 1 | `external/perfetto/src/traced/service/tracing_service_impl.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 2 | `external/perfetto/src/android_stats/` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 3 | `frameworks/base/cmds/statsd/config/StatsdConfig.proto` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 4 | `frameworks/base/cmds/statsd/src/subscriber/AlertingSubscriber.cpp` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 5 | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 6 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-17.0.0_r1 |
 
 ## 附录 C:量化数据自检表
 

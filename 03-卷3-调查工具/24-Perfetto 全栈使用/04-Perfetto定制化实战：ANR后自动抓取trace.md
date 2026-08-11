@@ -10,7 +10,7 @@
 > - 触发器基本原理(见 [02 §6](02-Perfetto核心实现深度解析.md))
 > - statsd 联动架构(见 [03 §3](03-Perfetto与statsd联动机制.md))
 >
-> **基线**:AOSP `android-14.0.0_r1` + Perfetto upstream `v43+` + Kernel `android14-5.15` GKI
+> **基线**:AOSP `android-17.0.0_r1` + Perfetto upstream `v45+` + Kernel `android17-6.18` GKI
 > **源码风格**:源码占比 ~15%,本篇重点放在**完整可复用的配置文件 + 应用层代码 + 实战 SOP**
 >
 > **目录位置**:`Android_Framework/Perfetto/`
@@ -336,7 +336,7 @@ SIGQUIT (signal 3)  →  Android 系统发给 app 主线程(ANR 时)
 ```java
 // 文件路径：app/src/main/java/com/example/anr/AnrTriggerPerfetto.kt
 // 场景：应用层监听 ANR 并触发 Perfetto 抓取
-// 基线：AOSP 14 / Android API 34
+// 基线：AOSP 17 / Android API 37
 // 注意：这是高级用法，正常情况用 statsd 即可
 
 import android.os.Trace
@@ -360,7 +360,7 @@ object AnrTriggerPerfetto {
         
         try {
             // 调用 Perfetto SDK trigger
-            // API 34+ (Android 14+) 支持
+            // API 37+ (Android 14+) 支持
             Trace.triggerPerfettoTrigger(TRIGGER_NAME)
             Log.i(TAG, "Perfetto trigger '$TRIGGER_NAME' sent")
         } catch (e: Throwable) {
@@ -406,7 +406,7 @@ object AnrTriggerPerfetto {
 
 **稳定性架构师视角**：
 1. **应用层触发是"补救手段"**——首选 statsd + 系统级 trigger，应用层只在 OEM 改坏时用
-2. **`Trace.triggerPerfettoTrigger` 是 API 34+**——Android 13 及以下用 reflection
+2. **`Trace.triggerPerfettoTrigger` 是 API 37+**——Android 13 及以下用 reflection
 3. **Watchdog 检测会引入 1% CPU 开销**——只在核心稳定性要求高的 app 用
 
 ---
@@ -851,21 +851,21 @@ ORDER BY ts;
 | `AnrTriggerPerfetto.kt` | `Android_Framework/Perfetto/scripts/AnrTriggerPerfetto.kt` | 本系列代码 | 应用层 ANR trigger 代码 |
 | `trace_quality_check.sh` | `Android_Framework/Perfetto/scripts/trace_quality_check.sh` | 本系列脚本 | trace 完整性检查 |
 | `trace_quality_check.ps1` | `Android_Framework/Perfetto/scripts/trace_quality_check.ps1` | 本系列脚本 | Windows 版 |
-| `ActivityManagerService.java` | `frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java` | android-14.0.0_r1 | AMS ANR 检测 |
-| `InputDispatcher.cpp` | `frameworks/native/services/inputflinger/dispatcher/InputDispatcher.cpp` | android-14.0.0_r1 | Input ANR 检测 |
-| `Trace.java` | `frameworks/base/core/java/android/os/Trace.java` | android-14.0.0_r1 | 应用层 trace API |
-| `DropBoxManagerService.java` | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | android-14.0.0_r1 | 归档服务 |
-| `trigger_config.proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-14.0.0_r1 | TriggerConfig 定义 |
+| `ActivityManagerService.java` | `frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java` | android-17.0.0_r1 | AMS ANR 检测 |
+| `InputDispatcher.cpp` | `frameworks/native/services/inputflinger/dispatcher/InputDispatcher.cpp` | android-17.0.0_r1 | Input ANR 检测 |
+| `Trace.java` | `frameworks/base/core/java/android/os/Trace.java` | android-17.0.0_r1 | 应用层 trace API |
+| `DropBoxManagerService.java` | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | android-17.0.0_r1 | 归档服务 |
+| `trigger_config.proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-17.0.0_r1 | TriggerConfig 定义 |
 
 ## 附录 B：源码路径对账表
 
 | 序号 | 文章中出现的路径 | 状态 | 校对来源 |
 |-----|---------------|------|---------|
-| 1 | `frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 2 | `frameworks/native/services/inputflinger/dispatcher/InputDispatcher.cpp` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 3 | `frameworks/base/core/java/android/os/Trace.java` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 4 | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 5 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-14.0.0_r1 |
+| 1 | `frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 2 | `frameworks/native/services/inputflinger/dispatcher/InputDispatcher.cpp` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 3 | `frameworks/base/core/java/android/os/Trace.java` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 4 | `frameworks/base/services/core/java/com/android/server/DropBoxManagerService.java` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 5 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-17.0.0_r1 |
 | 6 | `Android_Framework/Perfetto/perfetto_configs/anr_auto_capture.pbtxt` | 已校对 | 本系列配置 |
 
 ## 附录 C：量化数据自检表

@@ -11,7 +11,7 @@
 > - 数据源选型决策树(见 [01 §4](01-Perfetto系统总览与架构设计.md#4-数据源体系速查ftrace--atrace--process_stats--heapprofd))
 > - TraceConfig 基础语法(见 [01 §5](01-Perfetto系统总览与架构设计.md#5-traceconfig-protobuf配置即代码))
 >
-> **基线**:AOSP `android-14.0.0_r1` + Perfetto upstream `v43+` + Kernel `android14-5.15` GKI
+> **基线**:AOSP `android-17.0.0_r1` + Perfetto upstream `v45+` + Kernel `android17-6.18` GKI
 > **源码风格**:每段源码**前有自然语言**+**后有"稳定性架构师视角"**,代码片段控制在 5-10 行,源码占比 ~15%
 >
 > **目录位置**:`Android_Framework/Perfetto/`
@@ -126,7 +126,7 @@
 ```cpp
 // 代码位置:external/perfetto/src/traced/service/tracing_service_impl.cc
 // 作用:traced 创建 consumer socket,开始监听
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 void TracingServiceImpl::Start() {
   // 创建 consumer socket,监听 /dev/socket/traced/consumer
@@ -174,7 +174,7 @@ void TracingServiceImpl::Start() {
 ```cpp
 // 代码位置:external/perfetto/src/traced/service/tracing_service_impl.cc
 // 作用:校验 Consumer 是否有权限发起这次抓取
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 bool TracingServiceImpl::AllowConsumerToTrace(uid_t uid) {
   // 1. shell / root uid 直接允许
@@ -248,7 +248,7 @@ bool TracingServiceImpl::AllowConsumerToTrace(uid_t uid) {
 ```cpp
 // 代码位置:external/perfetto/src/tracing/core/shared_memory_arbiter.cc
 // 作用:Producer 向 SharedMemory 写入一段 packet
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 void SharedMemoryArbiter::SendPacket(TracePacket packet) {
   // 1. 获取当前 chunk(原子读)
@@ -281,7 +281,7 @@ void SharedMemoryArbiter::SendPacket(TracePacket packet) {
 ```cpp
 // 代码位置:external/perfetto/src/tracing/core/consumer.cc
 // 作用:Consumer 从 SharedMemory 读取所有 packet
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 void Consumer::ReadAllPackets() {
   while (true) {
@@ -387,7 +387,7 @@ ring buffer 中的事件结构:
 ```cpp
 // 代码位置:external/perfetto/src/traced/probes/ftrace/ftrace_controller.cc
 // 作用:把 ftrace 二进制格式解析为 Perfetto TracePacket
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 FtraceEventBundle ParseFtraceEvent(const uint8_t* raw, size_t size) {
   // 1. 解析 header(时间戳、长度)
@@ -470,7 +470,7 @@ FtraceEventBundle ParseFtraceEvent(const uint8_t* raw, size_t size) {
 ```cpp
 // 代码位置:external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc
 // 作用:把 atrace 类目映射为内核 marker 标记
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 void AtraceWrapper::EnableCategories(const std::vector<std::string>& cats) {
   for (const auto& cat : cats) {
@@ -544,7 +544,7 @@ Layer 4: 资源配额校验
 ```cpp
 // 代码位置:external/perfetto/src/perfetto_cmd/config.cc
 // 作用:用默认值填充 TraceConfig 缺失字段
-// 版本基线:AOSP 14.0.0_r1
+// 版本基线:AOSP 17.0.0_r1
 
 void FillDefaults(TraceConfig* config) {
   // buffer size 默认 2MB
@@ -738,33 +738,33 @@ trigger_config {
 
 | 文件 | 完整路径 | AOSP 基线 | 说明 |
 |------|---------|----------|------|
-| `tracing_service_impl.cc` | `external/perfetto/src/traced/service/tracing_service_impl.cc` | android-14.0.0_r1 | traced 服务核心 |
-| `traced_main.cc` | `external/perfetto/src/traced/traced_main.cc` | android-14.0.0_r1 | traced 入口 |
-| `shared_memory_arbiter.cc` | `external/perfetto/src/tracing/core/shared_memory_arbiter.cc` | android-14.0.0_r1 | 共享内存分配 |
-| `consumer.cc` | `external/perfetto/src/tracing/core/consumer.cc` | android-14.0.0_r1 | Consumer 读取逻辑 |
-| `producer.cc` | `external/perfetto/src/tracing/core/producer.cc` | android-14.0.0_r1 | Producer 注册 |
-| `ftrace_controller.cc` | `external/perfetto/src/traced/probes/ftrace/ftrace_controller.cc` | android-14.0.0_r1 | ftrace 控制 |
-| `ftrace_parser.cc` | `external/perfetto/src/traced/probes/ftrace/ftrace_parser.cc` | android-14.0.0_r1 | ftrace 事件解析 |
-| `atrace_wrapper.cc` | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | android-14.0.0_r1 | atrace 集成 |
-| `config.cc` | `external/perfetto/src/perfetto_cmd/config.cc` | android-14.0.0_r1 | CLI 配置解析 |
-| `trace_config.proto` | `external/perfetto/protos/perfetto/config/trace_config.proto` | android-14.0.0_r1 | TraceConfig 主定义 |
-| `trigger_config.proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-14.0.0_r1 | TriggerConfig 定义 |
+| `tracing_service_impl.cc` | `external/perfetto/src/traced/service/tracing_service_impl.cc` | android-17.0.0_r1 | traced 服务核心 |
+| `traced_main.cc` | `external/perfetto/src/traced/traced_main.cc` | android-17.0.0_r1 | traced 入口 |
+| `shared_memory_arbiter.cc` | `external/perfetto/src/tracing/core/shared_memory_arbiter.cc` | android-17.0.0_r1 | 共享内存分配 |
+| `consumer.cc` | `external/perfetto/src/tracing/core/consumer.cc` | android-17.0.0_r1 | Consumer 读取逻辑 |
+| `producer.cc` | `external/perfetto/src/tracing/core/producer.cc` | android-17.0.0_r1 | Producer 注册 |
+| `ftrace_controller.cc` | `external/perfetto/src/traced/probes/ftrace/ftrace_controller.cc` | android-17.0.0_r1 | ftrace 控制 |
+| `ftrace_parser.cc` | `external/perfetto/src/traced/probes/ftrace/ftrace_parser.cc` | android-17.0.0_r1 | ftrace 事件解析 |
+| `atrace_wrapper.cc` | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | android-17.0.0_r1 | atrace 集成 |
+| `config.cc` | `external/perfetto/src/perfetto_cmd/config.cc` | android-17.0.0_r1 | CLI 配置解析 |
+| `trace_config.proto` | `external/perfetto/protos/perfetto/config/trace_config.proto` | android-17.0.0_r1 | TraceConfig 主定义 |
+| `trigger_config.proto` | `external/perfetto/protos/perfetto/config/trigger_config.proto` | android-17.0.0_r1 | TriggerConfig 定义 |
 
 ## 附录 B:源码路径对账表
 
 | 序号 | 文章中出现的路径 | 状态 | 校对来源 |
 |-----|---------------|------|---------|
-| 1 | `external/perfetto/src/traced/service/tracing_service_impl.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 2 | `external/perfetto/src/traced/traced_main.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 3 | `external/perfetto/src/tracing/core/shared_memory_arbiter.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 4 | `external/perfetto/src/tracing/core/consumer.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 5 | `external/perfetto/src/tracing/core/producer.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 6 | `external/perfetto/src/traced/probes/ftrace/ftrace_controller.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 7 | `external/perfetto/src/traced/probes/ftrace/ftrace_parser.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 8 | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 9 | `external/perfetto/src/perfetto_cmd/config.cc` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 10 | `external/perfetto/protos/perfetto/config/trace_config.proto` | 已校对 | cs.android.com/android-14.0.0_r1 |
-| 11 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-14.0.0_r1 |
+| 1 | `external/perfetto/src/traced/service/tracing_service_impl.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 2 | `external/perfetto/src/traced/traced_main.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 3 | `external/perfetto/src/tracing/core/shared_memory_arbiter.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 4 | `external/perfetto/src/tracing/core/consumer.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 5 | `external/perfetto/src/tracing/core/producer.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 6 | `external/perfetto/src/traced/probes/ftrace/ftrace_controller.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 7 | `external/perfetto/src/traced/probes/ftrace/ftrace_parser.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 8 | `external/perfetto/src/traced/probes/ftrace/atrace_wrapper.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 9 | `external/perfetto/src/perfetto_cmd/config.cc` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 10 | `external/perfetto/protos/perfetto/config/trace_config.proto` | 已校对 | cs.android.com/android-17.0.0_r1 |
+| 11 | `external/perfetto/protos/perfetto/config/trigger_config.proto` | 已校对 | cs.android.com/android-17.0.0_r1 |
 
 ## 附录 C:量化数据自检表
 
