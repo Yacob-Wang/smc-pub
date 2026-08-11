@@ -115,6 +115,231 @@
 5. **架构师的价值是"跨层串图"**——把 logcat / dmesg / ftrace / atrace / perfetto 在一张时间线对齐,定位 bottleneck
 
 ---
+## 3. 典型业务场景实战
+
+> **本节约定**:每个场景固定 4 段法——**架构师归因 → 三层 tag 选型 → 完整 TraceConfig 模板 → 关键 SLO 指标**。速查表已挪到附录 A,本节只列"为什么选 + 怎么用"。
+>
+> **不重复**:本节**不**做完整 5 件套案例(留到卷 4 症状篇),只讲"架构师视角的归因 + 选型 + 模板"。
+
+### 3.1 ANR:主线程阻塞的全链路归因
+
+**架构师归因**:
+- ANR 的本质是 **AMS 检测到"主线程 5s / input 5s / broadcast 10s / service 20s"无响应**(`ActiveServices.java:2510+`)
+- 架构师要回答的不是"主线程卡了",而是**"卡在哪个调用链上"**——Binder 内核 wait queue? Kernel 调度饥饿? Native 锁竞争?
+- **三层视角**:
+  - 应用层:`am_anr` event 触发点
+  - Framework 层:`am` `view` `wm` `input` 显示主线程 trace
+  - Kernel 层:`binder:*` `sched_blocked_reason` `sched:*` 反推系统调用在哪一行阻塞
+
+**三层 tag 选型**:
+- **ftrace 必开**:`sched:*`(switch / wakeup / blocked_reason)+ `binder:transaction` + `binder:transaction_received` + `irq:irq_handler_entry`
+- **atrace 必开**:`am` + `view` + `wm` + `input` + `ss`
+- **Perfetto 必开**:`linux.ftrace` + `track_event`(系统 category)+ `android.process_stats`
+
+**完整 TraceConfig 模板**:
+```protobuf
+# /etc/perfetto/trace_configs/anr_capture.pbtxt
+# path: external/perfetto/protos/perfetto/config/trace_config.proto
+# commit: android-17.0.0_r1
+
+duration_ms: 30000               # 抓 30s,覆盖 ANR 触发 + 后 25s
+buffers {
+  size_kb: 32768                 # 32MB ring buffer(默认 1MB 不够)
+  fill_policy: RING_BUFFER
+}
+data_sources {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      # ftrace 必开 events
+      ftrace_events: "sched_switch"
+      ftrace_events: "sched_wakeup"
+      ftrace_events: "sched_wakeup_new"
+      ftrace_events: "sched_blocked_reason"
+      ftrace_events: "binder_transaction"
+      ftrace_events: "binder_transaction_received"
+      ftrace_events: "binder_transaction_alloc_buf"
+      ftrace_events: "binder_lock"
+      ftrace_events: "binder_unlock"
+      ftrace_events: "irq_handler_entry"
+      ftrace_events: "softirq_entry"
+      # atrace 用户态 tag,通过 userspace_events 注入
+      atrace_categories: "am"
+      atrace_categories: "view"
+      atrace_categories: "wm"
+      atrace_categories: "input"
+      atrace_categories: "ss"
+    }
+  }
+}
+data_sources {
+  config { name: "track_event" }
+}
+data_sources {
+  config { name: "android.process_stats" }
+}
+# ANR 后自动触发,无需手动起
+trigger_config {
+  trigger_mode: START_TRACING_AFTER_BOOT
+  use_linux_zygote_scheduler: true
+}
+```
+
+**关键 SLO 指标**(架构师看板):
+- **主线程 blocked time**:SQL `SELECT SUM(dur) FROM slice WHERE name='main thread' AND state='Running'` 的反值
+- **Binder 调用深度**:SQL `SELECT COUNT(*) FROM slice WHERE name LIKE 'binder%' AND ts > <anr_ts>` 看 ANR 时刻前 5s 累积调用
+- **调度饥饿**:SQL `SELECT * FROM sched where ts > <anr_ts> AND state='S'` 看 RQ 队列堆积
+- **SLO 门禁**:主线程 5s ANR 检出 → 必须 30s 内抓到 trace;trace 完整性 > 95%(即 buffer 未溢出)
+
+### 3.2 冷启动:从按键到首帧的 12 个 T 点归因
+
+**架构师归因**:
+- 冷启动的全链路 = 12 个 T 点:T0 按键 → T1 InputReader 接收 → T2 InputDispatcher 派发 → T3 AMS startActivity → T4 Zygote fork → T5 Application init → T6 Activity onCreate → T7 setContentView → T8 首次 measure/layout/draw → T9 Surface 提交 → T10 SurfaceFlinger 合成 → T11 VSYNC 信号 → T12 首帧上屏
+- 架构师要回答"哪一段 T 区间退化最严重"——不是"启动慢"这种笼统结论
+- **三层视角**:
+  - 应用层:`am_proc_start` / `am_proc_died` / `am_activity_launch_time` / `am_activity_resume_time` 是 Framework 注入的事件
+  - Framework 层:`am` `ss` `view` `wm` 看 SystemServer + App 主线程
+  - Kernel 层:`sched:*` 看 Zygote fork 耗时 / `workqueue:*` 看 bind apk 异步加载
+
+**三层 tag 选型**:
+- **ftrace 必开**:`sched:*` + `workqueue:workqueue_execute_start` + `workqueue:workqueue_execute_end` + `task:task_newtask` + `signal:signal_generate`
+- **atrace 必开**:`am` + `ss` + `view` + `wm` + `sched`(系统调度)
+- **Perfetto 必开**:`linux.ftrace` + `track_event` + `android.process_stats` + `android.surfaceflinger.layers`(首帧)
+
+**完整 TraceConfig 模板**:
+```protobuf
+# /etc/perfetto/trace_configs/coldboot.pbtxt
+# path: external/perfetto/protos/perfetto/config/trace_config.proto
+# commit: android-17.0.0_r1
+
+duration_ms: 60000               # 冷启动可能 8-15s,抓 60s 余量
+buffers {
+  size_kb: 65536                 # 64MB,长时抓取 + workqueue 事件密度高
+  fill_policy: RING_BUFFER
+}
+data_sources {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      ftrace_events: "sched_switch"
+      ftrace_events: "sched_wakeup"
+      ftrace_events: "task_newtask"
+      ftrace_events: "task_rename"
+      ftrace_events: "workqueue_execute_start"
+      ftrace_events: "workqueue_execute_end"
+      ftrace_events: "signal_generate"
+      ftrace_events: "signal_deliver"
+      atrace_categories: "am"
+      atrace_categories: "ss"
+      atrace_categories: "view"
+      atrace_categories: "wm"
+      atrace_categories: "sched"
+    }
+  }
+}
+data_sources { config { name: "track_event" } }
+data_sources { config { name: "android.process_stats" } }
+# 关键:绑定 app 包名过滤,减少无用 event
+trigger_config {
+  trigger_mode: START_TRACING_AFTER_BOOT
+  use_linux_zygote_scheduler: true
+}
+# 包名白名单(只抓目标 app)
+package_name_filter: "com.example.target"
+```
+
+**关键 SLO 指标**:
+- **T3→T5(Zygote fork 耗时)**:架构师重点关注,> 800ms 即劣化
+- **T6→T8(首帧 measure/layout/draw)**:> 200ms 提示主线程 IO / 反射阻塞
+- **T9→T12(SurfaceFlinger 合成 + 上屏)**:> 100ms 提示 RenderThread / GPU 异常
+- **SLO 门禁**:P50 冷启动 < 800ms(旗舰),P99 < 1500ms
+
+**SQL 速查**(判读):
+```sql
+-- 找 Zygote fork 时刻
+SELECT ts, name FROM slice
+WHERE name LIKE 'zygote%fork%' ORDER BY ts LIMIT 1;
+-- 找 Application 初始化结束
+SELECT ts, dur FROM slice
+WHERE name = 'ApplicationInit' ORDER BY ts DESC LIMIT 1;
+-- 找首帧上屏(SurfaceFlinger 合成完成)
+SELECT ts FROM slice
+WHERE name LIKE 'Composite%' AND dur > 0 ORDER BY ts LIMIT 1;
+```
+
+### 3.3 渲染卡顿:jank 的 frame timeline 归因
+
+**架构师归因**:
+- 渲染卡顿(jank)的本质是**"帧未在 16.67ms 内完成绘制"**(60Hz)——架构师要回答的是**"哪一帧的哪一段超时"**
+- 三大类卡顿:
+  - **主线程卡顿**:measure / layout / draw / 业务逻辑 > 16ms
+  - **RenderThread 卡顿**:sync frame / draw frame > 16ms(GPU 瓶颈)
+  - **SurfaceFlinger 合成卡顿**:Layer 太多 / 特效复杂 / GPU 提交慢
+- **三层视角**:
+  - 应用层:`track_event` + `gfx` tag 拿到每一帧的 timeline
+  - Framework 层:`gfx` `view` `input` `wm` 看 Window 树 + 焦点窗口
+  - Kernel 层:`sched:*` 看 GPU 调度 / `irq:irq_handler_entry` 看 vsync 中断
+
+**三层 tag 选型**:
+- **ftrace 必开**:`sched:*` + `irq:irq_handler_entry`(vsync 频次)+ `dpu:dpu_frame_prepare`(高通的 display engine)+ `mdss:mdss_commit`(旧平台)
+- **atrace 必开**:`gfx` + `view` + `input` + `wm` + `sched`
+- **Perfetto 必开**:`linux.ftrace` + `track_event` + `android.surfaceflinger.frames`(首推,frame timeline 直接对得上)+ `android.surfaceflinger.layers`
+
+**完整 TraceConfig 模板**:
+```protobuf
+# /etc/perfetto/trace_configs/jank.pbtxt
+# path: external/perfetto/protos/perfetto/config/trace_config.proto
+# commit: android-17.0.0_r1
+
+duration_ms: 10000               # jank 通常瞬时,10s 足够
+buffers {
+  size_kb: 16384                 # 16MB,gfx event 密度高
+  fill_policy: RING_BUFFER
+}
+data_sources {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      ftrace_events: "sched_switch"
+      ftrace_events: "sched_wakeup"
+      ftrace_events: "irq_handler_entry"      # vsync 中断
+      ftrace_events: "dpu_frame_prepare"      # 高通
+      ftrace_events: "mdss_commit"            # 旧平台
+      atrace_categories: "gfx"
+      atrace_categories: "view"
+      atrace_categories: "input"
+      atrace_categories: "wm"
+      atrace_categories: "sched"
+    }
+  }
+}
+data_sources { config { name: "track_event" } }
+# Android 13+ frame timeline 标准 data source
+data_sources { config { name: "android.surfaceflinger.frames" } }
+data_sources { config { name: "android.surfaceflinger.layers" } }
+```
+
+**关键 SLO 指标**:
+- **jank rate**:SQL 算每帧 duration > 16.67ms 的占比
+- **P99 帧耗时**:`SELECT quantile(0.99, dur/1e6) FROM frame_slice` 拿 P99
+- **deadline missed**:`SELECT COUNT(*) FROM frame_slice WHERE dur > 16666666` (> 16.67ms)
+- **SLO 门禁**:jank rate < 5%(旗舰),P99 帧 < 20ms
+
+**SQL 速查**(判读 jank):
+```sql
+-- 找 jank 帧
+SELECT ts, dur/1e6 AS dur_ms, name FROM frame_slice
+WHERE dur > 16666666 ORDER BY dur DESC LIMIT 20;
+-- 找主线程卡顿 vs RenderThread 卡顿
+SELECT
+  CASE WHEN name LIKE '%main%' THEN 'main'
+       WHEN name LIKE '%RenderThread%' THEN 'render'
+       WHEN name LIKE '%SurfaceFlinger%' THEN 'sf'
+       ELSE 'other' END AS thread_type,
+  COUNT(*) AS jank_count
+FROM frame_slice WHERE dur > 16666666
+GROUP BY thread_type;
+```
 
 ## 2. 架构师视角:tag 选型决策框架
 
@@ -183,7 +408,7 @@
 
 **架构师的"乘法心法"**:
 - 启用 N 个 events 不是 +N 倍开销,而是 ×N 倍
-- buffer 翻倍,长 trace 翻倍(但 24h 不一定,可能 event rate 不变)
+- buffer 翻倍,长 trace 未必随之翻倍(若 event rate 不变,buffer 空闲率仍高)
 - 真实线上实测:开 `sched` 全集 5min trace ≈ 100MB buffer,设备温度升 2-3°C
 
 **§3 6 场景实战会给出"每个场景的最小事件集"**(架构师的"少即是多"原则)。
