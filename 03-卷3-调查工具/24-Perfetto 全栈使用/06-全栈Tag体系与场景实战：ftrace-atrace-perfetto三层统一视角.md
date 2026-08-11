@@ -440,3 +440,240 @@ GROUP BY thread_type;
 | 输入延迟 | `sched:*` `irq:*` | `input` `view` | `linux.ftrace` + `track_event` |
 
 **速查表只列"必开最小集",§3 6 场景实战会展开"为什么这些 + 完整 TraceConfig 模板"**。
+### 3.4 IO 卡顿:主线程 D 状态 / iowait 全链路归因
+
+**架构师归因**:
+- IO 卡顿的本质是**"主线程在等 IO 完成"**——D 状态(uninterruptible sleep)是表征,根因可能在 block layer / 存储设备 / F2FS / DM 各层
+- 架构师要回答的不是"主线程卡了",而是**"卡在哪个 IO 子系统的哪条命令上"**——kernel 调度饥饿? block queue 满? 设备 IErr? F2FS checkpoint 阻塞?
+- **三层视角**:
+  - 应用层:`disk` atrace tag 看主线程 read/write 调用耗时
+  - Framework 层:无直接 tag,要看主线程 slice 上是否在执行 IO 系统调用
+  - Kernel 层:`block:*` `mmc:*` `f2fs:*` `dm:*` `ext4:*` 反推 IO 在哪一段排队
+
+**三层 tag 选型**:
+- **ftrace 必开**:`sched:*` + `sched_blocked_reason` + `block:block_rq_issue` + `block:block_rq_complete` + `mmc:mmc_request_start` + `mmc:mmc_request_done` + `f2fs:f2fs_write_begin` + `f2fs:f2fs_sync_file_enter` + `f2fs:f2fs_sync_file_exit` + `dm:dm_table_map` + `ext4:ext4_da_write_begin` + `ext4:ext4_sync_file_enter`
+- **atrace 必开**:`disk` + `sched`
+- **Perfetto 必开**:`linux.ftrace` + `android.process_stats`(+ `track_event` 如有用户态 IO 框架)
+
+**完整 TraceConfig 模板**(精简):
+```protobuf
+# /etc/perfetto/trace_configs/io_stall.pbtxt
+# path: external/perfetto/protos/perfetto/config/trace_config.proto
+# commit: android-17.0.0_r1
+
+duration_ms: 30000
+buffers { size_kb: 32768 fill_policy: RING_BUFFER }
+data_sources {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      ftrace_events: "sched_switch"
+      ftrace_events: "sched_blocked_reason"
+      ftrace_events: "block_rq_issue"
+      ftrace_events: "block_rq_complete"
+      ftrace_events: "block_rq_merge"
+      ftrace_events: "mmc_request_start"
+      ftrace_events: "mmc_request_done"
+      ftrace_events: "f2fs_write_begin"
+      ftrace_events: "f2fs_sync_file_enter"
+      ftrace_events: "f2fs_sync_file_exit"
+      ftrace_events: "dm_table_map"
+      ftrace_events: "ext4_da_write_begin"
+      atrace_categories: "disk"
+      atrace_categories: "sched"
+    }
+  }
+}
+data_sources { config { name: "android.process_stats" } }
+```
+
+**关键 SLO 指标**:
+- **D 状态累计时长**:SQL `SELECT pid, SUM(dur)/1e9 AS d_sec FROM sched WHERE state='D' GROUP BY pid ORDER BY d_sec DESC LIMIT 10`
+- **块设备 IErr 次数**:`SELECT COUNT(*) FROM mmc_request_done WHERE cmd_flags & 0x1` (bit 0 = error)
+- **F2FS checkpoint 时长**:`SELECT * FROM f2fs_sync_file_enter WHERE dur > 1e8` (> 100ms 异常)
+- **SLO 门禁**:主线程 D 状态 < 50ms(单次 IO);P99 IO 延迟 < 200ms(UFS 4.0 参考线)
+
+### 3.5 内存治理:cgroup memory.high 触发链归因
+
+**架构师归因**:
+- 内存问题的"杀手链"是 **App 内存增长 → cgroup memory.high 触发 → direct reclaim stall → LMKD 杀进程**——架构师要回答的是"哪一段是 bottleneck"
+- 关键认知:**atrace tag 不覆盖 cgroup memory events**——必须直接开 ftrace 底层
+- **三层视角**:
+  - 应用层:`memreclaim` atrace tag(系统提供)看 ART GC + Java heap
+  - Framework 层:无完整覆盖,要靠 `am` + logcat 推
+  - Kernel 层:`cgroup:kmem_*` + `vmscan:mm_vmscan_*` + `kmem:*` + `workqueue:*` 反推 reclaim 链
+
+**三层 tag 选型**:
+- **ftrace 必开**:`cgroup:kmem_release` + `cgroup:kmem_charge` + `cgroup:memory_pressure` + `vmscan:mm_vmscan_direct_reclaim_begin` + `vmscan:mm_vmscan_direct_reclaim_end` + `vmscan:mm_shrink_slab_start` + `kmem:kmalloc` + `kmem:kfree` + `workqueue:workqueue_execute_start` + `workqueue:workqueue_execute_end`
+- **atrace 必开**:`memreclaim` + `am`(看 LMKD 触发)
+- **Perfetto 必开**:`linux.ftrace` + `android.process_stats` + `android.heapprofd`(Java/native heap 分配)
+
+**完整 TraceConfig 模板**(精简):
+```protobuf
+# /etc/perfetto/trace_configs/memory_pressure.pbtxt
+# path: external/perfetto/protos/perfetto/config/trace_config.proto
+# commit: android-17.0.0_r1
+
+duration_ms: 60000
+buffers { size_kb: 32768 fill_policy: RING_BUFFER }
+data_sources {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      ftrace_events: "cgroup/kmem_release"
+      ftrace_events: "cgroup/kmem_charge"
+      ftrace_events: "cgroup/memory_pressure"
+      ftrace_events: "vmscan/mm_vmscan_direct_reclaim_begin"
+      ftrace_events: "vmscan/mm_vmscan_direct_reclaim_end"
+      ftrace_events: "vmscan/mm_shrink_slab_start"
+      ftrace_events: "kmem/kmalloc"
+      ftrace_events: "kmem/kfree"
+      ftrace_events: "workqueue_execute_start"
+      ftrace_events: "workqueue_execute_end"
+      atrace_categories: "memreclaim"
+      atrace_categories: "am"
+    }
+  }
+}
+data_sources { config { name: "android.process_stats" } }
+data_sources { config { name: "android.heapprofd" } }
+```
+
+**关键 SLO 指标**:
+- **direct reclaim 触发频率**:SQL `SELECT COUNT(*), AVG(dur)/1e6 AS avg_ms FROM slice WHERE name='mm_vmscan_direct_reclaim_begin'`
+- **cgroup memory.pressure stall 时间**:`SELECT SUM(dur)/1e9 FROM slice WHERE name LIKE '%memory_pressure%'`
+- **LMKD kill 间隔**:`SELECT * FROM instant WHERE name='lmkd_kill' ORDER BY ts DESC LIMIT 20`
+- **SLO 门禁**:direct reclaim 触发频次 < 1 次/分钟(前台 App);cgroup stall < 100ms(单次)
+
+### 3.6 输入延迟:input dispatching 5s 链路归因
+
+**架构师归因**:
+- 输入延迟的"杀手链"是 **手指触摸 → InputReader → InputDispatcher → App 主线程 onTouchEvent**——任一段超 5s 触发 ANR
+- 架构师要回答"哪一段最耗时"——kernel input 子系统? InputReader 解析? InputDispatcher 派发? App 主线程消费?
+- **三层视角**:
+  - 应用层:`track_event` `input` 看 onTouchEvent 耗时
+  - Framework 层:`input` `view` `wm` + `ss` 看 InputDispatcher 主线程
+  - Kernel 层:`irq:irq_handler_entry` 看触摸中断频次 + `sched:*` 看派发线程调度
+
+**三层 tag 选型**:
+- **ftrace 必开**:`sched:*` + `irq:irq_handler_entry` + `input:input_event`(用户触摸时间戳)+ `workqueue:workqueue_execute_start`(InputReader 线程)
+- **atrace 必开**:`input` + `view` + `wm` + `ss`
+- **Perfetto 必开**:`linux.ftrace` + `track_event`(+ `android.input` 如 OEM 提供)
+
+**完整 TraceConfig 模板**(精简):
+```protobuf
+# /etc/perfetto/trace_configs/input_latency.pbtxt
+# path: external/perfetto/protos/perfetto/config/trace_config.proto
+# commit: android-17.0.0_r1
+
+duration_ms: 15000
+buffers { size_kb: 16384 fill_policy: RING_BUFFER }
+data_sources {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      ftrace_events: "sched_switch"
+      ftrace_events: "sched_wakeup"
+      ftrace_events: "irq_handler_entry"
+      ftrace_events: "input_event"
+      ftrace_events: "workqueue_execute_start"
+      ftrace_events: "workqueue_execute_end"
+      atrace_categories: "input"
+      atrace_categories: "view"
+      atrace_categories: "wm"
+      atrace_categories: "ss"
+    }
+  }
+}
+data_sources { config { name: "track_event" } }
+```
+
+**关键 SLO 指标**:
+- **触摸→派发时延**:`SELECT ts - <input_event_ts> FROM slice WHERE name='deliverInputEvent'`
+- **派发→主线程消费**:`SELECT dur/1e6 FROM slice WHERE name='onTouchEvent'`
+- **SLO 门禁**:触摸→主线程消费 < 50ms(P50),< 200ms(P99)
+
+### 3.7 场景速查(6 场景总览)
+
+| 场景 | 一句话归因 | ftrace 必开(高亮) | atrace | Perfetto data source |
+|------|----------|------------------|--------|---------------------|
+| ANR | 主线程 5s 阻塞 | `sched_blocked_reason` + `binder:*` | `am` `view` `input` | `track_event` + `process_stats` |
+| 冷启动 | 12 T 点退化 | `sched:*` + `workqueue:*` | `am` `ss` `view` | `track_event` + `process_stats` |
+| 渲染卡顿 | 帧 > 16.67ms | `sched:*` + `irq:vsync` | `gfx` `view` | `surfaceflinger.frames` + `layers` |
+| IO 卡顿 | 主线程 D 状态 | `block:*` + `mmc:*` + `f2fs:*` | `disk` `sched` | `process_stats` |
+| 内存治理 | cgroup reclaim 链 | `cgroup:kmem_*` + `vmscan:*` | `memreclaim` `am` | `process_stats` + `heapprofd` |
+| 输入延迟 | dispatching 5s | `sched:*` + `irq:*` + `input:*` | `input` `view` `wm` | `track_event` |
+
+**注意**:这是"必开最小集",**真实排障时往往要叠加**(如 ANR 经常伴随 IO 阻塞,需要同时开 §3.1 + §3.4 的 events)。
+
+---
+
+## 4. tag 体系治理框架(架构师专属)
+
+> 6 场景实战是"单点问题怎么抓",治理框架是"体系如何长期管"。架构师要回答的 4 个问题:
+
+### 4.1 tag 标准化:按场景分类的"事件集模板"
+
+**问题**:每个工程师抓 trace 都自己写 config,config 散落在个人笔记里,**基线不齐**。
+
+**架构师的解法**:
+- **第一层(AOSP 基线)**:锁 `android-17.0.0_r1` 的 tracepoint 子集,放到 `/etc/perfetto/trace_configs/aosp_17_baseline.pbtxt`
+- **第二层(场景模板)**:把 §3 的 6 个场景 config 模板做成"标准事件集",通过 `extends` 机制继承基线
+- **第三层(团队内部)**:在 AOSP 基线 + 场景模板之上,加团队特定的 events(如特定硬件 tracepoint)
+- **第四层(个人覆盖)**:本地 dev 时允许 override,但要标记 `personal=true`,不进入 CI 流水线
+
+**ProtoBuf 继承机制**(略,见 [04-Perfetto 定制化实战](04-Perfetto定制化实战:ANR后自动抓取trace.md))
+
+### 4.2 性能影响治理:buffer / 触发器 / 灰度
+
+**问题**:开 trace 总会引入性能开销,**开 100% 时长 = 用户可见 jank**。
+
+**架构师的 3 道防线**:
+1. **buffer 调控**:buffer size 决定可保存时长;循环 buffer(RING_BUFFER)覆盖旧数据,触发器 buffer(STOP_TRACING)等待事件满
+2. **触发器机制**:`trigger_config` 配 `ANR_REPEAT` / `TRIGGER_TIMEOUT` / `STATSD_COUNTER`,**只在异常发生时才抓**,正常时不抓
+3. **灰度开关**:`atrace_async_start` / `atrace_async_stop` 控制,**线上分批灰度**(1% → 10% → 50% → 100%)
+
+**性能预算公式**:
+```
+线上可接受开销 = 用户感知阈值(jank rate < 5%) 减去 其他子系统
+trace 抓取开销 = buffer_size × events_count × context_switch_rate × event_payload_size
+需满足:trace 抓取开销 < 线上可接受开销 / 10
+```
+(分母 10 是安全系数,实际工程中需要按机型 + 场景调)
+
+### 4.3 跨平台一致性:洋葱皮原则的工程化
+
+**问题**:A17 的 ftrace events 在 Pixel 7 / OPPO Find X8 / vivo X100 上不一样(厂商 GKI 分支差异),**同一份 TraceConfig 在不同设备上抓出来 trace 不一致**。
+
+**架构师的 3 个动作**:
+1. **基线锁定**:`android-17.0.0_r1` 上 ftrace events 的"必备集"用脚本 `validate_tracepoint_baseline.sh` 在 CI 中校验,任何 GKI 升级若少 events 必须告警
+2. **vendor hook 抽象**:通过 `vendor.qti.*` / `vendor.mediatek.*` namespace 加 OEM 专属 events,**不污染 AOSP 主线**
+3. **case 库分栏**:每个 case 标注"基线事件" + "OEM 扩展",看到事件缺失时立刻知道"是 AOSP 不支持"还是"OEM 删了"
+
+### 4.4 可观测性指标:trace 自身的可观测
+
+**问题**:抓了 trace,怎么知道 trace 本身是"完整 + 高质量"的?
+
+**架构师必看的 4 个指标**:
+1. **trace 完整性**:`events_count / expected_count`,< 95% 说明 buffer 溢出 / kernel 丢事件
+2. **事件密度**:`events_count / duration_sec`,过高(> 10K/s)说明开了太多 events,过低(< 100/s)可能 tracepoint 未生效
+3. **平台分布**:trace 抓取成功率按 device model 统计,某机型 < 50% 说明该机型 GKI 不兼容
+4. **case 命中率**:trace 抓取后真正能定位根因的 case 占比,目标 > 80%
+
+**trace 完整性的 SQL 自检**:
+```sql
+-- 计算 trace 完整性(events 数量对比)
+SELECT
+  (SELECT COUNT(*) FROM ftrace_event) AS actual_events,
+  (SELECT (max_ts - min_ts) / 1e6 FROM ftrace_event) AS trace_ms,
+  (SELECT COUNT(*) FROM ftrace_event) * 1.0 /
+  ((SELECT (max_ts - min_ts) / 1e6 FROM ftrace_event) / 1000) AS events_per_sec;
+-- events_per_sec < 100 或 > 50000 → trace 异常
+```
+
+### 4.5 治理框架总结(架构师心法)
+
+1. **标准化 → 模板化 → 自动化**:不要让每个工程师自己写 config
+2. **触发器 > 长时抓取**:线上只抓异常,正常时不抓
+3. **洋葱皮隔离 vendor 差异**:AOSP 基线 + OEM 扩展 + 个人覆盖,3 层不互相污染
+4. **trace 本身可观测**:完整性、密度、平台分布、case 命中率,4 个指标必须看板化
