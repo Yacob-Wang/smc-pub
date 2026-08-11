@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-11 · web · Perfetto 06 + AOSP17 升基线入站
+- **路径**：`03-卷3/24-Perfetto/index.md`；`00-Meta/scripts/{content_policy,validate_tabs_links}.py`；`书籍目录-v1.md`；`学习路线`；`TECH_DEBT`；`docs/`（prepare 重生）
+- **动作**：章 index 从旧「第 31 章/卷 5/5 篇」改为第 24 章 6 篇；PROBLEM_INDEX 加「Perfetto Tag 体系」深链；CI 样本加 06；学习路线路径 22→24；TD-005 注明 Perfetto 已升 17
+- **摘要**：对齐 `af83a76`…`a746dec`（新增 06 + 01–05 升 AOSP 17）；公开站侧栏/问题索引可直达 Tag 场景篇
+- **关联**：LT-005 / TD-005
+
 ### 2026-08-11 · series · 卷 3 Perfetto 06 全栈 Tag 体系 + 5 篇升 AOSP 17
 - **路径**:`03-卷3-调查工具/24-Perfetto 全栈使用/06-全栈Tag体系与场景实战:ftrace-atrace-perfetto三层统一视角.md`(新增 39,496 字符);5 篇正文(01-05)+ README 同步 AOSP 14→17
 - **动作**:新增 06 全栈 Tag 体系与场景实战(架构师视角 4 commit:af83a76→5324ba0 / 9b3c4f6 5 篇升基线 / ac1c515 README 加 06 索引)
@@ -13,7 +19,7 @@
 
 ### 2026-08-11 · web · 卷 7 扩至 01–07 入站同步
 - **路径**：`00-Meta/scripts/{content_policy,feed_cards,prepare_web_docs,validate_tabs_links}.py`；`README.md`；`00-Meta/书籍目录-v1.md`；`文章总目录.md`；`harness/GOALS.md`；`docs/`（prepare 重生）
-- **动作**：PROBLEM_INDEX「启动专项/架构师串讲」补 04–07；`to_site_href` 对齐冒号→连字符（防首页问题索引 404）；MODULE_BLURBS/入口文案改 7 篇；重生目录（601 篇）；CI 样本页加 04/07；prepare 同步卷根 7 篇
+- **动作**：PROBLEM_INDEX「启动专项/架构师串讲」补 04–07；`to_site_href` + `validate_feed_links` 对齐冒号→连字符（防首页问题索引 404）；MODULE_BLURBS/入口文案改 7 篇；重生目录（601 篇）；CI 样本页加 04/07；prepare 同步卷根 7 篇
 - **摘要**：对齐 `27ec068`…`57bad70` 后卷 7 启动专项闭环；此前公开站/docs 仍停在 01–03
 - **关联**：LT-006 / M-G5b
 

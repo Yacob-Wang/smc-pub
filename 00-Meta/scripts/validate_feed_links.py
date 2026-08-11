@@ -14,6 +14,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 from content_policy import PROBLEM_INDEX  # noqa: E402
+from feed_cards import to_site_href  # noqa: E402
 
 HTML_HREF_RE = re.compile(r'href="([^"#]+)"')
 MD_LINK_RE = re.compile(r'(?<!!)\[([^\]]*)\]\(([^)]+)\)')
@@ -87,8 +88,9 @@ def validate_problem_index() -> list[tuple[str, str, str]]:
     issues: list[tuple[str, str, str]] = []
     for _problem, links in PROBLEM_INDEX:
         for _label, path in links:
-            target = DOCS_DIR / path.rstrip("/")
-            href = path if path.endswith("/") else path + "/"
+            # 与站点一致：源文件名里的全角冒号在 docs/ 已清洗为连字符
+            href = to_site_href(path)
+            target = DOCS_DIR / href.rstrip("/")
             if not target_exists(target, href):
                 issues.append(("PROBLEM_INDEX", path, str(target)))
     return issues

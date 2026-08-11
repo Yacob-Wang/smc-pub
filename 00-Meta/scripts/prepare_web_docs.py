@@ -645,7 +645,7 @@ def generate_module_pages(mod_dir: Path, module: str) -> None:
     for sub in subdirs:
         nav.append(_nav_entry_for_child(module, sub))
 
-    # 3) 卷根直挂篇章（如卷 7：01/02/03.md，无章子目录）
+    # 3) 卷根直挂篇章（如卷 7：01–07.md，无章子目录）
     for fname in _article_files(mod_dir, include_guides=False):
         nav.append((_article_nav_label(mod_dir / fname), fname))
 

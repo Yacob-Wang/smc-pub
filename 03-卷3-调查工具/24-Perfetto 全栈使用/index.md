@@ -1,23 +1,23 @@
-# 第 31 章　Perfetto 全栈使用
+# 第 24 章　Perfetto 全栈使用
 
-> **所属卷**：卷 5　调查工具链
-> **章定位**：AOSP 17 的默认 tracing 工具——本卷第一优先级，必须掌握。
+> **所属卷**：卷 3　调查工具
+> **章定位**：AOSP 17 默认 tracing——架构 / 抓取 / SQL 判读 / 场景 Tag / statsd 联动。
 > **工程基线**：AOSP 17.0.0_r1 + Linux 6.18 GKI + Pixel 7/8
 
 ## 核心子节
 
-- 31.1 Perfetto 架构：Producer / Consumer / traced
-- 31.2 抓取实战：ftrace / atrace / heap profiler / 配置模板
-- 31.3 trace 判读：UI 操作 / Trace Processor SQL
-- 31.4 场景实战：ANR / 启动 / 掉帧 / 内存
-- 31.5 高级用法：自定义事件 / 长时抓取 / 自动触发
-- 31.6 与 Systrace 的差异与迁移
+- 24.1 Perfetto 架构：Producer / Consumer / traced
+- 24.2 核心实现：数据源 / TraceConfig / 共享内存
+- 24.3 与 statsd 联动：触发器与自动抓取
+- 24.4 定制化实战：ANR 后自动抓取 trace
+- 24.5 演进与 Google 未来规划
+- 24.6 全栈 Tag 体系：ftrace / atrace / Perfetto 三层统一视角 + 场景实战
 
 ## 本章小结
 
-Perfetto 是 AOSP 17 稳定性调查的默认入口——不会 SQL 查询就只用到了它三成能力。
+Perfetto 是 AOSP 17 稳定性调查的默认入口——不会选 Tag、不会写 SQL，就只用到了它三成能力。
 
 ---
 
-**状态**：🚧 已有 5 篇，撰写中
-**生成**：sync_book_index.py（源：00-Meta/书籍目录-v1.md）
+**状态**：✅ 已有 6 篇（01–06）
+**生成**：手写对齐（取代 sync_book_index 旧 31 章骨架）

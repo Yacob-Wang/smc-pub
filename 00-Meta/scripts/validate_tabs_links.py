@@ -15,7 +15,7 @@ SITE_DIR = REPO_ROOT / "site"
 # 意图分组顶栏：唯一合法顶层 Tab 文案（顺序固定）
 EXPECTED_TAB_LABELS = ("首页", "总目录", "查问题", "学机制", "性能与治理")
 
-# 意图分组 Tab 点击落点（相对 site/ 的路径前缀；v3 · 6 卷）
+# 意图分组 Tab 点击落点（相对 site/ 的路径前缀；v3.2 · 7 卷）
 EXPECTED_TAB_HREFS = {
     "学机制": "02-卷2-核心机制/",
 }
@@ -37,7 +37,7 @@ FORBIDDEN_TAB_PATTERNS = (
     re.compile(r"^08-卷"),
 )
 
-# 每个顶层卷至少 1 页；机制卷含 flyout 深层页（v3 · 6 卷路径）
+# 每个顶层卷至少 1 页；机制卷含 flyout 深层页（v3.2 · 7 卷路径）
 SAMPLE_PAGES = [
     "index.html",
     "00-Meta/index.html",
@@ -48,14 +48,19 @@ SAMPLE_PAGES = [
     "02-卷2-核心机制/22-Android四大组件/index.html",
     "02-卷2-核心机制/23-程序加载与执行/index.html",
     "03-卷3-调查工具/index.html",
+    "03-卷3-调查工具/24-Perfetto 全栈使用/index.html",
+    "03-卷3-调查工具/24-Perfetto 全栈使用/06-全栈Tag体系与场景实战-ftrace-atrace-perfetto三层统一视角/index.html",
     "03-卷3-调查工具/27-Dumpsys 全景与各视角速查/index.html",
     "03-卷3-调查工具/28-am 命令与系统服务交互/index.html",
+
     "04-卷4-稳定性症状/index.html",
     "04-卷4-稳定性症状/31-ANR 深度/index.html",
     "05-卷5-性能工程与治理/index.html",
     "06-卷6-案例实战/index.html",
     "07-卷7-架构师串讲（面试专项）/index.html",
     "07-卷7-架构师串讲（面试专项）/01-冷启动慢的全栈归因/index.html",
+    "07-卷7-架构师串讲（面试专项）/04-应用冷启动全景-从按键到首帧的架构地图/index.html",
+    "07-卷7-架构师串讲（面试专项）/07-系统冷开机优化-5段诊断+10手段+5业内实践/index.html",
     "03-卷3-调查工具/26-Bugreport 与 DropBox/index.html",
     "03-卷3-调查工具/31-Oncall 与应急响应/index.html",
 ]

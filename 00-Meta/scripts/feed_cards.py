@@ -80,8 +80,12 @@ class ArticleListItem:
 
 
 def to_site_href(path: str) -> str:
-    """将 docs 相对路径转为 MkDocs directory URL（use_directory_urls=true）。"""
-    href = path.replace("\\", "/").strip()
+    """将 docs 相对路径转为 MkDocs directory URL（use_directory_urls=true）。
+
+    与 prepare_web_docs.sanitize_filename 对齐：全角冒号 ： → -，
+    避免 PROBLEM_INDEX / 卡片链到源文件名而站点实际是清洗后路径。
+    """
+    href = path.replace("\\", "/").strip().replace("：", "-")
     if not href or href.startswith(("#", "http://", "https://", "mailto:")):
         return href
     if href.endswith(".md"):
