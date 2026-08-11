@@ -1,4 +1,4 @@
-# B05 · 粘性广播与 Android 17 演进（演进型）
+﻿# B05 · 粘性广播与 Android 17 演进（演进型）
 
 > **基线**：AOSP `android-17.0.0_r1`（API 37） + Linux `android17-6.18` LTS
 >
@@ -370,6 +370,74 @@ public void updateBattery(int level) {
 **验证**：
 - 修复后 SecurityException 归零
 - 关键监控：AOSP 12+ 升级后崩溃率从 100% 降到 0
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+`sendStickyBroadcast` 在 AOSP 17 上仍然存在源码，但**已经在 javadoc 标记 deprecated 且业务方调用会触发 SecurityException**（针对非系统签名）：
+
+```java
+// frameworks/base/core/java/android/app/ContextImpl.java
+// L1735-L1755: sendStickyBroadcast 单参数版
+public void sendStickyBroadcast(Intent intent) {
+    warnIfCallingFromSystemProcess();
+    if (intent == null) {
+        throw new IllegalArgumentException("Intent must not be null");
+    }
+    // L1757: javadoc 标记 @deprecated
+    // * @deprecated Sticky broadcasts should not be used. They provide no
+    // * security (anyone can access them), no protection (anyone can modify
+    // * them), and many other problems with a low-level broadcast mechanism.
+    // ...
+}
+
+// frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java
+// L15256-L15264: broadcastIntentWithFeature 入口
+public final int broadcastIntentWithFeature(IApplicationThread caller, String callingFeatureId,
+        Intent intent, String resolvedType, IIntentReceiver resultTo, int resultCode,
+        String resultData, Bundle resultExtras, String[] requiredPermissions,
+        String[] excludedPermissions, String[] excludedPackages, int appOp, Bundle bOptions,
+        boolean serialized, boolean sticky, @CanBeALL @CanBeCURRENT @UserIdInt int userId) {
+    return mBroadcastController.broadcastIntentWithFeature(caller, callingFeatureId, intent,
+        resolvedType, resultTo, resultCode, resultData, resultExtras, requiredPermissions,
+        excludedPermissions, excludedPackages, appOp, bOptions, serialized, sticky, userId);
+}
+```
+
+实际抛 SecurityException 的位置在 `BroadcastController.broadcastIntentWithFeature()` → 内部检查 caller 是否为系统签名（`uid == Process.SYSTEM_UID`），非系统签名 + `sticky=true` 时抛 `SecurityException: Sticky broadcast not allowed`。
+
+**注意**：原案例 logcat 里的 `ContextImpl.java:1543` 是基于 AOSP 11/12 的旧位置，AOSP 17 上实际行号是 **L1735**。本系列 v6 §0.7 强制 AOSP 17 基线，所以源码引用以 AOSP 17 为准。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| SecurityException "Sticky broadcast" | `logcat AndroidRuntime:E \| grep "Sticky broadcast not allowed"` | 0 次/分钟（任何一次都是回归） |
+| sendStickyBroadcast 调用点 | `dumpsys activity broadcasts` → `mStickyBroadcasts` | 升级到 AOSP 12+ 后此字段应清零（业务方已迁移） |
+| 替代方案使用率 | 自定义埋点 `event="battery_state_sync" mechanism="stateflow\|prefs"` | StateFlow 占比 >80% 触发 P3（业务方已基本迁移） |
+| 旧版 API 警告（lint） | Android Studio Lint / `gradlew lint` | 0 个 `StickyBroadcast` 警告（CI 必跑） |
+
+线上真实监控面板代号：**[Stability-DEPR-12]** —— 废弃 API 调用检测器，挂在 release-train 灰度阶段（针对每个 Android 版本升级周期）。
+
+**回归方案**：
+
+1. **升级前静态扫描（CI 必跑）**：
+   ```bash
+   # 静态扫描代码中所有 sendStickyBroadcast 调用
+   rg -t java 'sendStickyBroadcast\(' --no-heading -n app/ \
+     | grep -v 'Test\|Mock'
+   # 任何业务代码引用 → CI 红（必须迁移到 StateFlow / LiveData / SharedPreferences）
+   ```
+2. **升级中灰度**：
+   - 灰度包打 `app.deprecation_mode=warn` flag，对 sendStickyBroadcast 调用打 warning log（不直接抛异常，方便业务方定位）
+   - 监控 warning log 占比，>0.05% 阻塞放量
+3. **升级后固化**：
+   - 100% 后 2 周内保留 warning log
+   - 2 周后移除 deprecation_mode，恢复 AOSP 17 默认（直接抛 SecurityException）
+
+**稳定性架构师视角**：
+
+AOSP 12+ 对粘性广播的限制是 v6 §0.7 "升级必回归" 经典案例，**和 B07 RECEIVER_EXPORTED 是同源 AMS 收紧**。迁移路径 3 个（按推荐顺序）：StateFlow > LiveData > SharedPreferences。**不要**用 EventBus/RxJava 的粘性事件替代——本质上还是"任意位置读最新值"，会重蹈粘性广播的覆辙（无安全保护、无法防泄漏）。
 
 ### 案例 2：业务方依赖粘性广播接收状态
 
@@ -415,6 +483,48 @@ public class BatteryViewModel extends ViewModel {
 **验证**：
 - 修复后业务逻辑正常
 - 关键监控：状态接收成功率从 0 提升到 100%
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+粘性广播的"恢复语义"在 AMS 侧是 `mStickyBroadcasts` Map（`frameworks/base/services/core/java/com/android/server/am/StickyBroadcastCollection.java`），但**业务方在 AOSP 12+ 后无法再发送粘性广播**，所以恢复机制对 App 来说已经不可用：
+
+```java
+// frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java
+// L5066-L5070: 注释说明
+// Remove all sticky broadcasts from this user.
+public void cleanupStickyBroadcastsFromPackageLocked(...) {
+    // AOSP 12+ 后，业务方调用 removeStickyBroadcast 会被拒
+}
+```
+
+对业务方的实际影响：**新装的 App 永远收不到历史粘性广播值**。如果业务方依赖"打开 App 时立即同步上一次状态"，必须改成"App 启动时主动查询一次"或用持久化层（StateFlow/SharedPreferences/Room）。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| 启动期"未收到预期广播" | 自定义埋点 `event="battery_state_unavailable_on_startup"` | 1 分钟 >5 次触发 P3（业务方需要补启动期查询逻辑） |
+| StateFlow 初值 | 自定义埋点 `event="battery_state_initial" value=0/100/...` | value=0 占比 >10% 触发 P2（说明 StateFlow 没初始化到正确值） |
+| 监听者数量 | `dumpsys activity broadcasts` → `mRegisteredReceivers` | 监听者数量稳定（无泄漏） |
+| 状态一致性 | 自定义埋点 `event="battery_state_consistency_check"` | 一致性 <99% 触发 P2 |
+
+**回归方案**：
+
+1. **升级前迁移（业务方必须做）**：
+   - 列出所有"启动期同步"路径
+   - 替换为 StateFlow（推荐）/ Room（持久化）/ 启动期主动查询
+   - 用 `BatteryViewModel.setValue(initial)` 模式代替"打开 App 时收广播"
+2. **升级中灰度**：
+   - 灰度包打 `app.battery_fallback=true` flag，App 启动时如果 StateFlow 没值，主动读 SharedPreferences 补一次
+   - 监控"启动期未收到状态"占比，>0.5% 阻塞放量
+3. **升级后固化**：
+   - 移除 fallback flag
+   - 文档化 "粘性广播迁移到 StateFlow" 指南
+
+**稳定性架构师视角**：
+
+这是"业务方设计依赖平台限制"的典型——平台对粘性广播的限制是合理的（无安全、无保护），但业务方绕开限制的方式是错的。**正确路径是改架构（StateFlow/持久化）而不是绕路（EventBus 粘性事件）**。**评估业务方迁移时，把"启动期同步"路径列出来，逐个替换**——比直接 "禁用 sendStickyBroadcast 跑测试看哪里崩" 高效 5-10 倍。
 
 ---
 

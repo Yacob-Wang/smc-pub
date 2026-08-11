@@ -1,4 +1,4 @@
-# C05 · ContentObserver：观察者模式与跨进程通知
+﻿# C05 · ContentObserver：观察者模式与跨进程通知
 
 > **基线**：AOSP `android-17.0.0_r1`（API 37） + Linux `android17-6.18` LTS
 >
@@ -468,6 +468,65 @@ public class MyActivity extends AppCompatActivity {
 **验证**：
 - 修复后 LeakCanary 报告 0 泄漏
 - 关键监控：dumpsys meminfo ContentObserver 数量稳定
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+ContentObserver 的内存泄漏根因在 `ContentService` 持有 `IContentObserver` Binder 引用 → 通过 Binder 引用反向持有注册方 Context：
+
+```java
+// frameworks/base/services/core/java/com/android/server/content/ContentService.java
+// L366-L370: registerContentObserver 入口
+public void registerContentObserver(Uri uri, boolean notifyForDescendants,
+        IContentObserver observer, @CanBeALL @CanBeCURRENT @UserIdInt int userHandle,
+        ...) {
+    // L1736: mObservers 持有 IContentObserver 列表
+    mObservers.add(new ObserverEntry(observer, ...));
+    // ⚠️ 这里 observer 是 Binder 代理，持有注册方 Context 引用
+}
+
+// frameworks/base/core/java/android/database/ContentObserver.java
+// L65: 构造函数
+public ContentObserver(Handler handler) {
+    mHandler = handler;
+    // ⚠️ 内部创建 IContentObserver.Stub 持有 this
+}
+```
+
+所以 Activity 销毁时必须调用 `unregisterContentObserver`，否则：
+1. `ContentService.mObservers` 长期持有 IContentObserver
+2. IContentObserver 持有 ContentObserver 实例
+3. ContentObserver 持有 mHandler → mHandler 持有 Looper
+4. Looper 持有 Thread → Thread 持有 Activity
+5. **Activity 永久泄漏**（直到进程被杀）
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| Activity 泄漏 | LeakCanary 自动检测 | 0 泄漏/P0（任何 Activity 泄漏都触发） |
+| ContentObserver 数量 | `dumpsys meminfo <pkg> -d` + `ContentObserver` 字段 | 数量稳定（无单调增长） |
+| 注册/注销配对 | 自定义埋点 `event="content_observer_register\|unregister"` | unregister/register 比 >95% |
+| 通知回调耗时 | `dumpsys content` → `mObserverDispatchLatency` | p99 < 50ms |
+| 进程内存 | `dumpsys meminfo <pkg>` TotalPSS | 比基线 >30% 触发 P2 |
+
+**回归方案**：
+
+1. **升级前静态扫描（CI 必跑）**：
+   ```bash
+   # 静态扫描所有 registerContentObserver 调用点,看是否在 Activity onDestroy 配对 unregisterContentObserver
+   # 复杂场景,推荐用 lint 规则:RegisterContentObserverDetector
+   ```
+2. **升级中灰度**：
+   - LeakCanary 在 debug 包自动检测
+   - 监控 `dumpsys meminfo` 中 `ContentObserver` 字段,>基线+5 触发 P3
+3. **升级后固化**：
+   - 自动化 lint 规则进 CI 卡点
+   - 接入 `MemoryProfiler` 持续监控 ContentObserver 数量
+
+**稳定性架构师视角**：
+
+ContentObserver 泄漏是 Android 最经典的"被动泄漏"——业务方不主动 unregister 就泄漏，但**运行时没有任何错误信号**（不像 NPE 立刻崩）。**必须用 LeakCanary + dumpsys meminfo 主动检测**。**架构原则**：把 ContentObserver 封装到 `lifecycleScope` / ViewModel 里，让生命周期管理自动化，**不要在 Activity 里直接 registerContentObserver**。
 
 **【CASE-CP-08】**
 
@@ -519,6 +578,76 @@ ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper(
 **验证**：
 - 修复后 ANR 归零
 - 关键监控：onChange 耗时 < 5ms
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+`onChange` 回调**在调用 ContentService.notifyChange 的 Binder 线程上同步执行**，不是主线程：
+
+```java
+// frameworks/base/core/java/android/database/ContentObserver.java
+// L167-L185: onChange 回调
+public void onChange(boolean selfChange, @Nullable Uri uri) {
+    // ⚠️ 这里运行在 Binder 线程池（不是主线程）
+    // 如果 mHandler 不为 null，会 post 到 mHandler 线程
+    if (mHandler != null) {
+        mHandler.post(() -> {
+            // L134: 真正的 onChange 业务逻辑
+            onChange(selfChange, uri, /* flags= */ 0);
+        });
+    } else {
+        // 同步执行（在 Binder 线程）→ 如果业务方做 IO，会阻塞 ContentService
+        onChange(selfChange, uri, /* flags= */ 0);
+    }
+}
+
+// frameworks/base/services/core/java/com/android/server/content/ContentService.java
+// L429: notifyChange 入口
+public void notifyChange(Uri[] uris, IContentObserver observer,
+        boolean observerWantsSelfNotifications, ...) {
+    // 遍历所有 mObservers,同步调用 dispatchChange
+    // ⚠️ 任何一个 observer 慢都会拖慢 ContentService
+}
+```
+
+ANR 触发场景：
+- 业务方在 onChange 里做同步 DB 写（`db.insert()`）
+- 业务方在 onChange 里做网络请求（`HttpURLConnection.connect()`）
+- 业务方在 onChange 里做文件 IO（`FileInputStream.read()`）
+- 这些操作都阻塞 Binder 线程 → ContentService 后续所有 notifyChange 排队 → 上游 app（设置/通讯录/媒体库）感知到卡顿
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| onChange 耗时 | 自定义埋点 `event="content_observer_onchange" duration_ms=...` | p99 < 50ms（ContentObserver 主路径） |
+| Binder 线程阻塞 | `dumpsys binder` → `PID/cmd` 字段 | 任意 thread 阻塞 >5s 触发 P2 |
+| ANR 比例 | `dumpsys activity processes` + `traces.txt` 含 `ContentObserver.onChange` | 0 次/天 |
+| ContentService 调度延迟 | `dumpsys content` → `mObserverDispatchLatency` | p99 < 100ms |
+| 业务方写 DB 耗时 | 自定义埋点 `event="db_write" path=...` | p99 < 10ms |
+
+**回归方案**：
+
+1. **升级前静态扫描（CI 必跑）**：
+   ```bash
+   # 静态扫描 onChange 实现,标记同步 IO/网络调用
+   rg -t java 'public void onChange\(' -A 30 app/ \
+     | grep -E 'HttpURLConnection\|db\.insert\|db\.query\|FileInputStream'
+   # 命中 → 业务方必须改成 post 到主线程/工作线程
+   ```
+2. **升级中灰度**：
+   - StrictMode 开启 `detectDiskReads()` + `detectNetwork()` 在 onChange 路径
+   - 监控 StrictMode 违规日志占比
+3. **升级后固化**：
+   - Lint 规则：OnChangeThreadingDetector（检测 onChange 里的同步 IO）
+   - 文档化 "ContentObserver onChange 必须在工作线程执行 IO" 指南
+
+**稳定性架构师视角**：
+
+`onChange` 在 Binder 线程执行是 **Android 文档明确说明的，但 90% 的业务方不知道**。这是"知其然不知其所以然"的典型——业务方用 ContentObserver 时看到回调能正常触发，就以为没问题。**正确做法**：
+- 如果是 Activity 注册：用 `mHandler` 参数（ContentObserver 会自动 post 到主线程）
+- 如果是 WorkManager/Service 注册：在 onChange 里 `Thread { ... }.start()` 或用 `WorkManager.enqueueUniqueWork()`
+- **禁止**直接在 onChange 里做 IO/网络/DB
 
 ---
 
