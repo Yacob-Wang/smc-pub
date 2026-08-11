@@ -1,0 +1,54 @@
+# 卷 7 架构师串讲（面试专项）
+
+> **卷定位**：把 Process / Memory / IO 三个核心模块从上层到下层串成一条诊断线，以真实业务场景驱动，给 Android 稳定性架构师做面试准备。
+> **基线**：AOSP 17（API 37，CinnamonBun）+ Kernel `android17-6.18` GKI
+> **工程坐标**：`Android_Stability/07-Interview-Series/`
+
+## 三篇串讲
+
+每篇以一个真实业务症状为主线，从进程 / 内存 / IO 三个视角同时给出归因路径——不写"进程为主、其他陪衬"的单模块文章。
+
+| # | 标题 | 真实场景 | 进程视角 | 内存视角 | IO 视角 |
+|---|------|---------|---------|---------|---------|
+| [01](01-冷启动慢的全栈归因.md) | 冷启动慢的全栈归因：从 fork 到第一帧的 3 维诊断 | App 冷启动 800ms → 3.2s | AMS 决策 / Zygote fork / adj 写入 | ART GC / Native 堆 / mmap 资源 | so 加载 / dex 优化 / 资源读 |
+| 02 | Native 内存泄漏的跨维度排查 | App Native 内存持续增长触发 LMKD | 谁持有 / LMKD 杀 / cgroup memory.max | scudo Quarantine / 软引用 / Bitmap | mmap 文件不释放 / page cache |
+| 03 | 后台 IO 卡顿：cgroup io.weight 调度真相 | App 切后台主线程 IO 阻塞 | adj 切换 / cgroup 节点迁移 | page cache / dirty page / writeback | cgroup io.max / io.weight / bfq |
+
+## 三篇之间的串联关系
+
+```
+[01]  冷启动慢
+       ↓ fork 后第一帧绘制
+       ↓ ART GC + 资源读 触发 Native 堆增长
+[02]  Native 内存泄漏（[01] 的下游症状）
+       ↓ cgroup memory.max 持续被打到
+       ↓ LMKD 开始杀，但杀的策略不均
+[03]  IO 卡顿（[01] [02] 的另一个下游）
+       ↓ cgroup 节点迁移 + io.weight 切换
+       ↓ 主线程 IO 阻塞，间接触发冷启动回退
+```
+
+## 阅读路径
+
+- **面试准备**：按 01 → 02 → 03 顺序读，每篇 1.0-1.2 万字
+- **现场排查**：直接定位到对应篇，按"症状归因表"对号入座
+- **架构演进**：第 3 篇末尾"心法 3 条"覆盖 3 篇通用思考框架
+
+## 不重复内容
+
+本卷不重复展开：
+- 进程诞生细节 → 13.A-03 / 13.A-04
+- 内存模型细节 → 15.A-A12 / 15.B-B05
+- cgroup 节点细节 → 15.A-A08 / 15.B-B10
+- IO 调度细节 → 16.A / 16.B
+
+本卷只做"集成视角的导航 + 3 维交叉诊断"。
+
+## 工程基线
+
+| 参数 | 默认值 | 选用准则 | 踩坑提醒 |
+|------|-------|---------|---------|
+| 冷启动基线 | top-app 800-1200ms | 1.5s 内为合格 | >2s 必查 ART GC + so 加载 |
+| Native 内存 | 占进程总内存 30-50% | 单 so > 80MB 必有优化空间 | 5+ so 加载要警惕 IO 反压 |
+| cgroup memory.max | top-app 4GB / background 512MB | top-app 不限反而是 bug | background < 256MB 启动会被节流 |
+| cgroup io.weight | top-app 500 / background 100 | 磁盘型 App 可调 800 | io.weight 不影响前台 UI 线程 |
