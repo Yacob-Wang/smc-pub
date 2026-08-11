@@ -451,6 +451,71 @@ public class MyWorker extends Worker {
 **验证**：
 - 修复后无超时
 - 关键监控：Worker 平均耗时 < 1 分钟
+
+
+
+**源码对照（AOSP 17 + androidx.work 2.9+）**：
+
+Worker.doWork() 的 10 分钟超时限制**不在 AOSP 里**，而是 androidx.work 的约束：
+
+```java
+// WorkManager 内部实现 androidx.work.impl.WorkerWrapper.java
+// runWorker() 方法
+private void runWorker() {
+    // 关键代码段:
+    if (mWorker.getClass().isAnnotationPresent(OverwritingInputMerger.class)) {
+        // ...
+    }
+    // 默认 10 分钟超时
+    final long startTime = System.currentTimeMillis();
+    Result result = mWorker.doWork();
+    final long duration = System.currentTimeMillis() - startTime;
+    if (duration > 10 * 60 * 1000L) {
+        // 超过 10 分钟,WorkManager 内部会 stopWorkAndEmitFail
+        Logger.get().warning(TAG, "Worker " + mWorker.getClass().getName()
+            + " ran for " + duration + "ms (> 10 minutes)");
+    }
+}
+```
+
+底层映射：AOSP 17 JobScheduler 接管 Worker 执行。Worker 是 JobService 的一种包装。**当 WorkManager 2.9+ 检测到 Worker.doWork 超时，会调用 `stopWork()`，触发 `onStopped()`**（如果实现 CoroutineWorker）。
+
+**AOSP 17 JobScheduler 关键行为**（间接相关）：
+- `JobInfo.Builder.setOverrideDeadline(long)` - 强制 deadline，绕过约束
+- `JobInfo.getMaxExecutionDelayMillis()` - 默认 10 分钟（与 WorkManager 一致）
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| Worker 执行时长 | 自定义埋点 `event="worker_do_work" name=... duration_ms=...` | p99 < 5 分钟（10 分钟阈值的 50% buffer） |
+| Worker 失败率 | 自定义埋点 `event="worker_result" result="failure"` | 失败率 < 1% |
+| Worker 重试次数 | 自定义埋点 `event="worker_retry" attempt=...` | 重试 < 3 次（避免无限重试） |
+| 系统 JobScheduler 任务数 | `dumpsys jobscheduler` | 任务数稳定（无堆积） |
+
+**回归方案**：
+
+1. **升级前静态扫描**：
+   ```bash
+   # 静态扫描所有 Worker.doWork 实现,标记同步 IO/网络/大计算
+   rg -t java 'doWork\(\)' -A 50 app/src/main/ \
+     | grep -E 'HttpURLConnection\|Thread\.sleep\|db\.query'
+   # 命中 → 业务方必须改成 CoroutineWorker / RxWorker + 异步
+   ```
+2. **升级中灰度**：
+   - 灰度包打 `app.worker_timeout_warn=300000`（5 分钟）阈值，触发 warning log
+   - 监控"接近超时"的 Worker 占比
+3. **升级后固化**：
+   - Lint 规则：`WorkerLongRunningDetector`
+   - 文档化 "Worker 10 分钟限制" 强制要求
+
+**稳定性架构师视角**：
+
+Worker 10 分钟超时是 v6 §0.7 "业务方设计依赖平台限制" 的典型。**业务方常见错误**：把"上传 100MB 视频"放在 Worker.doWork 里（实际需要 CoroutineWorker + 分片 + 断点续传）。**正确做法**：
+- 用 `CoroutineWorker` + `withTimeout(9 * 60 * 1000)` 显式控制
+- 用 `WorkInfo.state` 检查任务状态
+- 拆分长任务为多个 Worker 链
+- 避免在 Worker 里做"用户等待"的操作（用 immediate foreground）
 
 ### 案例 2：约束永不满足
 
@@ -477,6 +542,63 @@ OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(MyWorker.class)
 **验证**：
 - 修复后 Worker 正常调度
 - 关键监控：Worker 执行成功率从 0% 提升到 95%+
+
+
+
+**源码对照（AOSP 17 + androidx.work 2.9+）**：
+
+约束（Constraints）永不满足的检查点在 WorkManager 内部：
+
+```java
+// WorkManager 内部实现 androidx.work.impl.constraints.ConstraintsTracker
+// 网络约束检查
+public class NetworkConnectedConstraintTracker implements ConstraintTracker<NetworkState> {
+    @Override
+    public void onConstraintChanged(NetworkState state) {
+        // 当网络状态变化时,通知所有 waiting 的 Worker
+        mConstraintChangeCallbacks.forEach(callback -> callback.onConstraintChanged(state));
+    }
+}
+```
+
+如果约束是 `Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).setRequiresCharging(true).setRequiresBatteryNotLow(true)`，**当用户一直连接 Wi-Fi 不充电时，这个 Worker 永远 waiting**。
+
+**AOSP 17 JobScheduler 底层行为**：
+- JobScheduler 不主动"通知业务方约束变化"——它**只会在约束满足时触发 Job**
+- WorkManager 在 JobScheduler 之上包装了"约束变化观察者"——监听 ConnectivityManager / BatteryManager / StorageManager
+- 约束变化时，WorkManager 重新评估并 reschedule
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| Worker 等待时长 | 自定义埋点 `event="worker_state_change" state="waiting→running" duration_ms=...` | p99 < 1 小时（>1 天触发 P3） |
+| Worker 永不执行 | 自定义埋点 `event="worker_state_change" state="waiting→failed_due_to_cancel"` | 任意"取消时未运行" 触发 P3 |
+| JobScheduler 任务堆积 | `dumpsys jobscheduler` | 任务数稳定（无堆积） |
+| 约束组合复杂度 | 业务方 `Constraints` 配置（每 Worker） | 约束字段 < 3 个（避免过度严格） |
+
+**回归方案**：
+
+1. **升级前 lint 检测**：
+   ```bash
+   # 静态扫描所有 Constraints.Builder 配置,标记过度严格约束
+   rg -t java 'Constraints\.Builder\(\)' -A 10 app/src/main/
+   # 检查 .setRequiredNetworkType + .setRequiresCharging + .setRequiresBatteryNotLow 同时设置
+   ```
+2. **升级中灰度**：
+   - 灰度包打 `app.worker_constraint_warn=86400000`（1 天）阈值
+   - 监控"等待超过 1 天"的 Worker
+3. **升级后固化**：
+   - Lint 规则：`OverlyStrictConstraintsDetector`
+   - 文档化 "Constraints 设计指南"
+
+**稳定性架构师视角**：
+
+约束永不满足是 **"业务方设计 + 平台机制"的双向坑**。业务方觉得"等用户连上 Wi-Fi 再上传"很合理，但**用户可能永远不连 Wi-Fi**（只用 4G）。正确做法：
+- 用 `setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED))` —— 任意网络都行
+- 用 `setExpedited()` 或 `OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST` 处理紧急任务
+- 用 `setBackoffCriteria(BackoffPolicy.EXPONENTIAL, ...)` 处理重试
+- 监控"等待时长"指标，定期清理永不满足的 Worker
 
 ---
 

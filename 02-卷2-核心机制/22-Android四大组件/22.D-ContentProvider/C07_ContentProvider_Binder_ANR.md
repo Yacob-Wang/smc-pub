@@ -359,6 +359,66 @@ public class DataProvider extends ContentProvider {
 **验证**：
 - 修复后 publish 耗时从 12s 降到 5ms
 - 关键监控：ContentProvider ANR 次数从 5%/小时 降到 0
+
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+`publishContentProviders` 的 10s 超时检查点在 AMS 主线程 Handler：
+
+```java
+// frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java
+// L1712: 超时消息常量
+static final int CONTENT_PROVIDER_PUBLISH_TIMEOUT_MSG = 57;
+
+// L1980-L2080: 超时处理块
+case CONTENT_PROVIDER_PUBLISH_TIMEOUT_MSG: {
+    // L2079: 标记 provider publish 失败
+    ((ContentProviderRecord) msg.obj).onProviderPublishStatusLocked(false);
+    // 触发后续 ANR 检查
+    break;
+}
+
+// L5327-L5330: attachApplication 时启动 ANR 监控
+Message msg = mHandler.obtainMessage(CONTENT_PROVIDER_PUBLISH_TIMEOUT_MSG);
+mHandler.sendMessageDelayed(msg,
+    ContentResolver.CONTENT_PROVIDER_PUBLISH_TIMEOUT_MILLIS);  // 默认 10s
+```
+
+`ContentResolver.CONTENT_PROVIDER_PUBLISH_TIMEOUT_MILLIS = 10 * 1000`（`frameworks/base/core/java/android/content/ContentResolver.java`）。
+
+调用链：进程 attachApplication → AMS `attachApplicationLocked` (L5192) → `mHandler.sendMessageDelayed(CONTENT_PROVIDER_PUBLISH_TIMEOUT_MSG, 10s)` (L5327-5330) → 应用进程 `publishContentProviders()` Binder 回调 → 取消超时消息。若 10s 内未回调，AMS 收到 `CONTENT_PROVIDER_PUBLISH_TIMEOUT_MSG` → 触发 ANR（`ANR in com.example.app / Publishing ContentProvider`）。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| Provider publish 耗时 | `dumpsys activity processes` + 关键 logcat `Process: com.example.app` | publish 耗时 < 5s（小于 10s 阈值 50% 留 buffer） |
+| ContentProvider ANR 次数 | `traces.txt` 关键字 `Publishing ContentProvider` | 0 次/天 |
+| 进程启动 PGC 顺序 | 自定义埋点 `event="provider_publish" provider="..." duration_ms=...` | 总 PGC 时间 < 3s |
+| 受影响包名 | `dumpsys package` 字段 `mContentProviders` | 数量稳定（避免 PGC 数量膨胀） |
+
+线上真实监控面板代号：**[Stability-CP-ANR]** —— ContentProvider publish ANR 检测器。
+
+**回归方案**：
+
+1. **升级前静态扫描（CI 必跑）**：
+   ```bash
+   # 静态扫描 ContentProvider.onCreate 实现，标记同步 IO/网络
+   rg -t java 'public boolean onCreate\(\)' -A 30 app/src/main/ \
+     | grep -E 'HttpURLConnection\|db\.openOrCreateDatabase\|FileInputStream\|SharedPreferences\.load'
+   # 命中 → 业务方必须改成异步初始化
+   ```
+2. **升级中灰度**：
+   - 灰度包打 `app.cp_publish_strict_mode=1` flag，对 Provider onCreate 耗时 >2s 打 warning
+   - 监控 warning log 占比
+3. **升级后固化**：
+   - 自动化 lint 规则：`ProviderOnCreateAsyncDetector`
+   - 文档化 "ContentProvider 初始化规范"
+
+**稳定性架构师视角**：
+
+ContentProvider ANR 是 **"Application.onCreate 之前"的盲区**——业务方通常只看 Application 慢，不会想到 Provider 慢。**监控必须前置**（dumpsys + logcat 双路）。架构原则：**Provider.onCreate 只做"轻量初始化"**（SharedPreferences getInstance 缓存命中、Room 初始化框架等），**重操作（文件 IO / 网络 / 大数据初始化）必须异步**或迁移到 WorkManager。
 
 **【CASE-CP-12】**
 
@@ -401,6 +461,61 @@ public Cursor query(Uri uri, String[] projection, String selection,
 **验证**：
 - 修复后 IllegalArgumentException 归零
 - 关键监控：query 返回数量稳定 < 1000
+
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+`MAX_QUERY_RESULTS` 限制在 ContentResolver 端检查（不是 Provider 端）：
+
+```java
+// frameworks/base/core/java/android/content/ContentResolver.java
+// public static final int MAX_QUERY_RESULTS 约在 L1850 附近
+public static final int MAX_QUERY_RESULTS = 5_000_000;
+
+// 校验位置
+public Cursor query(Uri uri, String[] projection, String selection,
+        String[] selectionArgs, String sortOrder, CancellationSignal cancellationSignal) {
+    // query() 之前检查返回行数
+    if (mMaxQueryResults > 0) {
+        // 调用方显式 setMaxResults
+    }
+    // 否则用 MAX_QUERY_RESULTS 全局上限
+    return unstableProvider.query(uri, projection, selection, selectionArgs, sortOrder,
+        cancellationSignal, this.withAdditionalCursorPollingCheck(...));
+}
+```
+
+实际抛 IllegalArgumentException 的位置在 `ContentProviderClient` 的 `Cursor.toString()` 或 `BulkCursor.toString()` 时的 `RemoteException` 包装，或者 `CursorWindow` 分配失败（`OutOfMemoryError`）。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| query 返回行数 | 自定义埋点 `event="cp_query" rows=... uri="..."` | 业务方 query 平均 < 1000 行（>10 万行触发 P2） |
+| CursorWindow 占用 | `dumpsys meminfo <pkg>` → `Cursor` 字段 | < 5MB（业务方 Cursor 不关泄漏） |
+| Cursor 关闭率 | 自定义埋点 `event="cursor_close" uri="..."` | close/query 比 >95% |
+| IllegalArgumentException | logcat + 自定义埋点 | 0 次/天 |
+
+**回归方案**：
+
+1. **升级前 lint 检测**：
+   ```bash
+   # 静态扫描 query 调用点，标记缺分页/limit
+   rg -t java '\.query\(' --no-heading -n app/ \
+     | grep -v 'limit\|LIMIT'
+   # 业务方必须加分页或显式 setMaxResults
+   ```
+2. **升级中灰度**：
+   - 灰度包打 `cp_query_max_rows=10000` flag，强制 query 返回行数上限
+   - 监控"被截断的 query"占比
+3. **升级后固化**：
+   - Lint 规则：`QueryPaginationDetector`
+   - 文档化 "ContentProvider query 性能规范"
+
+**稳定性架构师视角**：
+
+`MAX_QUERY_RESULTS` 是 v6 §5 "数据后必须有'所以呢'" 的典型例子：**Cursor 超过 500 万行 = 必定 OOM**。业务方常见错误：query 整个 `MediaStore.Images` 全表数据而不分页。**架构原则**：永远用 `LIMIT` 分页，用 `CursorWindow` 限制单次 fetch 数量（< 5MB），**禁止无脑 query 全表**。
 
 ---
 

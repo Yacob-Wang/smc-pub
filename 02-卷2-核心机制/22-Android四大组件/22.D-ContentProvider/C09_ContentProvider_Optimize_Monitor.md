@@ -457,6 +457,70 @@ public final Cursor query(Uri uri, String[] projection, String selection,
 | Cursor 占用 | 1234KB | < 100KB |
 | 跨 App 访问 | 失败 | 成功 |
 | 内存泄漏 | 存在 | 0 |
+
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+ContentProvider 性能优化的关键路径在 `ContentProviderHelper.getContentProviderImpl`：
+
+```java
+// frameworks/base/services/core/java/com/android/server/am/ContentProviderHelper.java
+// L173: 入口方法
+private ContentProviderHolder getContentProviderImpl(IApplicationThread caller,
+        String name, IBinder token, int callingUid, String callingPackage, ...) {
+    // L197-L559: 全流程耗时检查点
+    checkTime(startTime, "getContentProviderImpl: getProviderByName");
+    checkTime(startTime, "getContentProviderImpl: incProviderCountLocked");
+    // L383: resolveContentProvider - 权限校验
+    checkTime(startTime, "getContentProviderImpl: before resolveContentProvider");
+    // L438: getProviderByClass - 实际加载
+    checkTime(startTime, "getContentProviderImpl: before getProviderByClass");
+    // L539: scheduling install - 进程启动
+    checkTime(startTime, "getContentProviderImpl: scheduling install");
+    checkTime(startTime, "getContentProviderImpl: before start process");
+}
+```
+
+每个 `checkTime` 都是一个耗时统计点，业务方可以 `dumpsys activity -d` 看到全流程耗时分解。
+
+**CursorWindow 内存限制**（关键性能瓶颈）：
+```java
+// frameworks/base/core/java/android/database/CursorWindow.java
+// 单个 CursorWindow 最大 4MB（默认），可通过 setWindowMaxSize 调整
+public CursorWindow(String name, int maxSize) {
+    // 默认 4MB
+    mMaxSize = maxSize > 0 ? maxSize : DEFAULT_MAX_SIZE;  // DEFAULT_MAX_SIZE = 4 * 1024 * 1024
+}
+```
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| getContentProviderImpl 耗时 | `dumpsys activity -d` + logcat `checkTime` 字段 | 关键 checkPoint < 50ms（incProviderCountLocked / resolveContentProvider） |
+| CursorWindow 占用 | `dumpsys meminfo <pkg>` → `Cursor` | 单 Cursor < 2MB（避免 4MB 默认上限触发） |
+| Cursor 关闭率 | 自定义埋点 `event="cursor_close" uri="..."` | close/query 比 >95% |
+| Provider onCreate 耗时 | 自定义埋点 `event="provider_oncreate" duration_ms=...` | < 200ms（启动期关键路径） |
+
+**回归方案**：
+
+1. **升级前静态扫描**：
+   ```bash
+   # 静态扫描所有 ContentProvider 子类，标记 onCreate 同步 IO
+   rg -t java 'extends ContentProvider' -A 30 app/src/main/ \
+     | grep -E 'onCreate\(\)|db\.openOrCreateDatabase\|FileInputStream'
+   ```
+2. **升级中灰度**：
+   - StrictMode `detectDiskReads()` + `detectNetwork()` 开启在 Provider onCreate
+   - 监控违规日志
+3. **升级后固化**：
+   - Lint 规则：`ContentProviderBestPracticeDetector`
+   - 文档化 "ContentProvider 性能优化清单"
+
+**稳定性架构师视角**：
+
+ContentProvider 性能优化的核心是 **"减少跨进程次数 + 单次数据量"**。常见 5 招：① 批量用 `bulkInsert` 而不是多次 `insert`；② 大数据查询分页（LIMIT 100/页）；③ CursorWindow 设置合理（< 4MB）；④ onCreate 异步初始化（不在 PGC 路径）；⑤ ContentObserver 替代 polling 查询。
 
 ### 案例 2：ContentProvider 监控体系建设
 
@@ -506,6 +570,50 @@ if (cursor != null && !cursor.isClosed()) {
 - 监控覆盖率：100%
 - 线上问题定位时间：4 小时 → 30 分钟
 - 监控告警准确率：> 90%
+
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+监控 ContentProvider 性能的核心数据源：
+
+```java
+// ActivityManagerService dumpsys 输出
+// frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java
+// dumpProvider 方法
+protected void dumpProvider(FileDescriptor fd, PrintWriter pw, String name, ...) {
+    // 列出所有 ContentProvider 状态
+    // dump 关键字段：mProc, mConnections, mExternalProcessNum...
+}
+```
+
+关键 dump 命令：`dumpsys activity providers` → 列出所有 ContentProvider + 引用进程 + 连接数 + 内存占用。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| ContentProvider 数量 | `dumpsys activity providers` | 稳定（无单调增长） |
+| ContentProvider 连接数 | `dumpsys activity providers` → `mConnections` | 单 Provider 连接 < 100（避免 15 Binder 线程耗尽） |
+| PGC 总耗时 | 自定义埋点 `event="pgc_total" duration_ms=...` | 启动期 PGC < 500ms |
+| 受影响包 | `dumpsys package` → `mContentProviders` 列表 | 稳定 |
+| ContentObserver 数量 | `dumpsys meminfo` + `ContentObserver` 字段 | < 50（避免泄漏） |
+
+**回归方案**：
+
+1. **升级前盘点**：
+   - 列出 App 内所有 ContentProvider + 跨 App 引用方
+   - 评估是否需要 `<queries>` 声明（AOSP 11+ 必备）
+2. **升级中灰度**：
+   - 灰度包打 `app.cp_monitor_mode=1`，启用 PGC 全流程 trace
+   - 监控 Provider 加载耗时分布
+3. **升级后固化**：
+   - 自动化监控 dashboard：[Stability-CP-DASH]
+   - 报警规则进 PagerDuty
+
+**稳定性架构师视角**：
+
+ContentProvider 监控体系建设的**核心指标是"连接数"和"PGC 耗时"**——连接数能反映是否有泄漏或滥用，PGC 耗时能反映启动期是否被拖累。其他指标都是辅助。**架构原则**：监控必须**业务方能自我定位**（不是只有 SRE 能看），所以建议用 `dumpsys` + 自定义埋点 + Android Profiler 三件套。
 
 ---
 

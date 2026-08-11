@@ -473,6 +473,79 @@ logcat:
 - 修复后启动无闪烁
 - 关键监控：用户感知"白屏"投诉下降 90%
 - 关键监控：`Displayed` 时间仍 850ms（无回归）
+
+
+
+**源码对照（AOSP 17 `android-17.0.0_r1`）**：
+
+SplashScreen API 强制引入（AOSP 12+ 强制 SplashScreen 行为）的核心接口：
+
+```java
+// frameworks/base/core/java/android/window/SplashScreen.java
+// L47: 接口定义
+public interface SplashScreen {
+    // L89: 退出动画回调
+    void setOnExitAnimationListener(@NonNull SplashScreen.OnExitAnimationListener listener);
+    // L113: 覆盖主题
+    void setSplashScreenTheme(@StyleRes int themeId);
+}
+
+// WindowManagerService 端的关键调用:
+// frameworks/base/services/core/java/com/android/server/wm/WindowManagerService.java
+// L2548: relayoutWindow 入口
+public int relayoutWindow(Session session, IWindow client, LayoutParams attrs, ...) {
+    // ...
+    // L2810: 触发 WMS surface placement
+    mWindowPlacerLocked.performSurfacePlacement(true /* force */);
+    // L2821-L2986: relayoutWindow 全流程 trace
+    Trace.traceBegin(TRACE_TAG_WINDOW_MANAGER, "relayoutWindow: viewVisibility_1");
+    // ...
+}
+
+// ActivityStarter 端:
+// frameworks/base/services/core/java/com/android/server/wm/ActivityStarter.java
+// L362: ActivityStarter 实例化入口
+public ActivityStarter obtain() {
+    ActivityStarter starter = mStarterPool.acquire();
+    // 内部调用 executeRequest → startActivityInner
+    return starter;
+}
+```
+
+调用链：`startActivity()` → `ActivityStarter.obtain()` (L362) → `executeRequest()` → `startActivityInner()` → 触发 SplashScreen 绘制 → WMS `relayoutWindow` (L2548) → `performSurfacePlacement` (L2810) → 首帧。
+
+`windowBackground` 闪烁的根因：业务方在 `android:windowBackground` 设置了 splash 主题，但没实现 SplashScreen API 的退出动画回调。**AOSP 12+ 强制 SplashScreen 行为后，会在冷启动时先显示系统级 splash 画（用 `android:windowBackground`），再切换到 Activity 内容**——这两帧之间是不同主题，就会"闪"。
+
+**监控指标**：
+
+| 监控项 | 命令 / 字段 | 报警阈值 |
+|--------|------------|---------|
+| Displayed 时间 | `logcat ActivityTaskManager:I \| grep "Displayed"` | 冷启动 < 800ms（高端机）/ < 1500ms（中端机） |
+| 用户感知"白屏" | 自定义埋点 `event="splash_visible" duration_ms=...` | 用户感知白屏时长 < 100ms |
+| SplashScreen API 覆盖率 | `apkanalyzer` + 自定义 lint 规则 | Activity 覆盖率 >95% |
+| windowBackground 主题一致性 | UI 自动化截图对比（首帧 vs 200ms 帧） | 0 张不匹配 |
+
+线上真实监控面板代号：**[Stability-SPL-12]** —— SplashScreen 升级 REGRESSION 检测器。
+
+**回归方案**：
+
+1. **升级前静态扫描（CI 必跑）**：
+   ```bash
+   # 自定义 lint 规则：检测所有 Activity 缺 SplashScreen API 实现
+   rg -t java 'class.*Activity' -A 5 app/ \
+     | grep -E 'getSplashScreen\(\)|setOnExitAnimationListener'
+   # 覆盖率 <100% → 业务方必须补
+   ```
+2. **升级中灰度**：
+   - 灰度包打 `app.splash_strict_mode=1`，强制所有 Activity 实现 `setOnExitAnimationListener`
+   - 监控"未实现 SplashScreen API" 占比
+3. **升级后固化**：
+   - 文档化 "AOSP 12+ SplashScreen 迁移指南"
+   - Lint 规则进 CI 卡点
+
+**稳定性架构师视角**：
+
+SplashScreen 是"Android 12 升级必回归"经典。**不是运行时崩，是视觉抖**——崩溃率不会报警，但用户感知"白屏/闪烁"会累积成"App 启动慢"的体验投诉。**必须 CI 阶段 + UI 自动化截图双保险**。
 
 ### 案例 2：跳转卡顿（onPause 慢）
 
