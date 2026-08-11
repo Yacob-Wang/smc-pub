@@ -286,9 +286,13 @@ def _series_blurb(series_dir: Path) -> str:
 
 
 def _module_stats(mod_dir: Path, subdirs: list[Path]) -> tuple[int, int]:
-    """(series 数, 总文章数)。"""
+    """(series 数, 总文章数)。含卷根直挂篇章（如卷 7）。"""
     series_count = len(subdirs)
     article_count = sum(_count_articles_in_series(sub) for sub in subdirs)
+    root_articles = _article_files(mod_dir, include_guides=False)
+    article_count += len(root_articles)
+    if not subdirs and root_articles:
+        series_count = 1
     return series_count, article_count
 
 
@@ -307,6 +311,16 @@ def _series_list_items(
                 href=to_site_href(f"{link_prefix}{sub.name}/"),
                 title=short,
                 index=extract_index_from_filename(sub.name),
+            )
+        )
+    # 卷根直挂篇章（卷 7 面试串讲无章目录）
+    for fname in _article_files(target_dir, include_guides=False):
+        path = target_dir / fname
+        items.append(
+            article_item_from_markdown(
+                path,
+                href=to_site_href(f"{link_prefix}{fname}"),
+                repo_root=REPO_ROOT,
             )
         )
     return items
@@ -384,8 +398,8 @@ def build_module_index(module: str, mod_dir: Path) -> str:
     lead = " · ".join(lead_parts)
 
     hero = render_page_hero(title, lead)
-    if not subdirs:
-        items: list[ArticleListItem] = []
+    items = _series_list_items(module, mod_dir)
+    if not items:
         readme = _pick_readme(mod_dir)
         if readme:
             items.append(
@@ -395,8 +409,6 @@ def build_module_index(module: str, mod_dir: Path) -> str:
                     index="01",
                 )
             )
-    else:
-        items = _series_list_items(module, mod_dir)
 
     if items:
         body = render_article_list(items, aria_label="本卷系列")
@@ -632,6 +644,10 @@ def generate_module_pages(mod_dir: Path, module: str) -> None:
     subdirs = _list_nav_subdirs(mod_dir)
     for sub in subdirs:
         nav.append(_nav_entry_for_child(module, sub))
+
+    # 3) 卷根直挂篇章（如卷 7：01/02/03.md，无章子目录）
+    for fname in _article_files(mod_dir, include_guides=False):
+        nav.append((_article_nav_label(mod_dir / fname), fname))
 
     write_pages_file(mod_dir, nav, collapse=True)
 

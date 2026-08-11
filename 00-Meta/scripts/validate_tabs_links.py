@@ -48,10 +48,16 @@ SAMPLE_PAGES = [
     "02-卷2-核心机制/22-Android四大组件/index.html",
     "02-卷2-核心机制/23-程序加载与执行/index.html",
     "03-卷3-调查工具/index.html",
+    "03-卷3-调查工具/27-Dumpsys 全景与各视角速查/index.html",
+    "03-卷3-调查工具/28-am 命令与系统服务交互/index.html",
     "04-卷4-稳定性症状/index.html",
     "04-卷4-稳定性症状/31-ANR 深度/index.html",
     "05-卷5-性能工程与治理/index.html",
     "06-卷6-案例实战/index.html",
+    "07-卷7-架构师串讲（面试专项）/index.html",
+    "07-卷7-架构师串讲（面试专项）/01-冷启动慢的全栈归因/index.html",
+    "03-卷3-调查工具/26-Bugreport 与 DropBox/index.html",
+    "03-卷3-调查工具/31-Oncall 与应急响应/index.html",
 ]
 
 _TAG_RE = re.compile(r"<[^>]+>")

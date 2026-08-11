@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-11 · web · 适配卷 3 拆章 + 卷 7 串讲入站
+- **路径**：`00-Meta/scripts/{content_policy,feed_cards,generate_article_catalog,prepare_web_docs,public_readme,validate_tabs_links,test_preamble_transform}.py`；`README.md`；`00-Meta/书籍目录-v1.md`；卷 3/7 `index.md`；`05-chapter-positioning.mdc`；`文章总目录.md`
+- **动作**：PUBLIC_MODULES/顶栏「查问题」加卷 7；PROBLEM_INDEX Hprof→29、补 Dumpsys/串讲（目录 URL）；卷 3 区间 24–31；`prepare_web_docs` 支持卷根直挂篇章进侧栏；重生目录并 CI 校验全绿
+- **摘要**：落地 `adf6e4e`/`fe08129`/`455e4fd` 后的公开站导航；注明卷 3/4 章号 30–31 撞号靠路径区分
+- **关联**：LT-006
+
 ### 2026-08-10 · web · 适配卷 2 重构后章号顺延（公开站入口）
 - **路径**：`00-Meta/scripts/{content_policy,validate_tabs_links,test_preamble_transform,generate_article_catalog}.py`；`README.md`；`00-Meta/书籍目录-v1.md`；各卷 `index.md`；`.cursor/rules/05-chapter-positioning.mdc`；`harness/GOALS.md`
 - **动作**：对齐 12–23 / 24–29 / 30–38 / 39–48 / 49–52；CI 夹具路径跟子章 A01-/D04- 重命名；重生文章总目录 + prepare_web_docs 校验

@@ -44,7 +44,7 @@ def test_f01_heavy() -> None:
 def test_dumpsys_heavy() -> None:
     raw = (
         REPO
-        / "03-卷3-调查工具/26-Dumpsys · Bugreport · DropBox/01-dumpsys总览与架构.md"
+        / "03-卷3-调查工具/27-Dumpsys 全景与各视角速查/01-dumpsys总览与架构.md"
     ).read_text(encoding="utf-8")
     out, changed = strip_author_preamble(raw)
     _assert(changed, "Dumpsys should strip")

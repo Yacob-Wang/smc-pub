@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-# 6 卷 52 章书籍结构（2026-08-10：卷 2 增 22/23；卷 3–6 章号顺延。原 v3「56 章」含未建扩充章）。
+# 7 卷结构（2026-08-11：卷 3 拆 26–28 + 顺延至 31；新增卷 7 架构师串讲。 注意：卷 3 的 30/31 与卷 4 的 30/31 章号撞号，路径靠卷前缀区分）。
 PUBLIC_MODULES = [
     "00-Meta",
     "01-卷1-平台基础与启动",
@@ -17,15 +17,18 @@ PUBLIC_MODULES = [
     "04-卷4-稳定性症状",
     "05-卷5-性能工程与治理",
     "06-卷6-案例实战",
+    "07-卷7-架构师串讲（面试专项）",
 ]
 
 VOLUME_CHAPTERS: dict[str, range] = {
     "01-卷1-平台基础与启动": range(1, 12),
     "02-卷2-核心机制": range(12, 24),
-    "03-卷3-调查工具": range(24, 30),
+    "03-卷3-调查工具": range(24, 32),
     "04-卷4-稳定性症状": range(30, 39),
     "05-卷5-性能工程与治理": range(39, 49),
     "06-卷6-案例实战": range(49, 53),
+    # 卷 7 以 01/02/03 篇级命名，无全书连续章号
+    "07-卷7-架构师串讲（面试专项）": range(0, 0),
 }
 
 MODULE_TITLES = {
@@ -36,6 +39,7 @@ MODULE_TITLES = {
     "04-卷4-稳定性症状": "卷 4 症状",
     "05-卷5-性能工程与治理": "卷 5 性能治理",
     "06-卷6-案例实战": "卷 6 案例",
+    "07-卷7-架构师串讲（面试专项）": "卷 7 串讲",
 }
 
 TOP_NAV_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
@@ -45,6 +49,7 @@ TOP_NAV_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
             ("症状", "04-卷4-稳定性症状"),
             ("工具", "03-卷3-调查工具"),
             ("案例", "06-卷6-案例实战"),
+            ("串讲", "07-卷7-架构师串讲（面试专项）"),
         ],
     ),
     (
@@ -67,10 +72,11 @@ MODULE_BLURBS = {
     "00-Meta": "学习路线 · 阅读指南 · JD 匹配 · 缺口一览 · Reference",
     "01-卷1-平台基础与启动": "平台地基 · Bootloader · Init · Zygote · SystemServer · 应用启动 · 启动性能",
     "02-卷2-核心机制": "Binder · 进程 · 线程 · 内存 · IO · 网络 · 输入 · 显示 · ART · 电源 · 四大组件 · 程序加载",
-    "03-卷3-调查工具": "Perfetto · Systrace · Dumpsys/Bugreport · Hprof · 断点调试 · Oncall · 系统命令/火焰图（扩充中）",
+    "03-卷3-调查工具": "Perfetto · Systrace · Bugreport · Dumpsys · am · Hprof · 断点 · Oncall",
     "04-卷4-稳定性症状": "调查方法论 · ANR · JE · NE · OOM · SWT · HANG · KE · REBOOT",
     "05-卷5-性能工程与治理": "性能基线 · 启动/滑动/低端机/WebView · SLI/SLO · APM · 告警 · 灰度 · AI-Native",
     "06-卷6-案例实战": "启动性能 · ANR 与无响应 · 崩溃与内存 · 整机稳定性",
+    "07-卷7-架构师串讲（面试专项）": "冷启动 / Native 泄漏 / 后台 IO：进程·内存·IO 三维串讲（面试）",
 }
 
 SERIES_NAV_TITLES: dict[str, dict[str, str]] = {
@@ -111,7 +117,8 @@ PROBLEM_INDEX: list[tuple[str, list[tuple[str, str]]]] = [
         [
             ("内存与 OOM", "04-卷4-稳定性症状/34-内存与 OOM/"),
             ("内存管理", "02-卷2-核心机制/15-内存管理全链路/"),
-            ("Hprof", "03-卷3-调查工具/27-Hprof 与内存分析/"),
+            ("Hprof", "03-卷3-调查工具/29-Hprof 与内存分析/"),
+            ("Dumpsys", "03-卷3-调查工具/27-Dumpsys 全景与各视角速查/"),
         ],
     ),
     (
@@ -153,6 +160,14 @@ PROBLEM_INDEX: list[tuple[str, list[tuple[str, str]]]] = [
                 "SELinux / AVB",
                 "01-卷1-平台基础与启动/05-安全基础（SELinux · AVB）/",
             ),
+        ],
+    ),
+    (
+        "架构师串讲",
+        [
+            ("冷启动全栈", "07-卷7-架构师串讲（面试专项）/01-冷启动慢的全栈归因/"),
+            ("Native 泄漏", "07-卷7-架构师串讲（面试专项）/02-Native内存泄漏的跨维度排查/"),
+            ("后台 IO", "07-卷7-架构师串讲（面试专项）/03-后台IO卡顿-cgroup-io-weight调度真相/"),
         ],
     ),
 ]
