@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-11 · ci · 修复 Pages preamble 自检（Watchdog/S01 v6 夹具）
+- **路径**：`00-Meta/scripts/test_preamble_transform.py`
+- **动作**：Watchdog 断言从「§0 锚点」改为 AUTHOR_ONLY 剥离 + 正文保留；S01 读者元信息改为 **基线/**本篇角色**
+- **摘要**：对齐卷 4 v6 顶部收口后正文形态；修复 Actions run 31479091246 build 失败
+- **关联**：`deeed61` Pages 发布
+
 ### 2026-08-11 · web · Perfetto 06 + AOSP17 升基线入站
 - **路径**：`03-卷3/24-Perfetto/index.md`；`00-Meta/scripts/{content_policy,validate_tabs_links}.py`；`书籍目录-v1.md`；`学习路线`；`TECH_DEBT`；`docs/`（prepare 重生）
 - **动作**：章 index 从旧「第 31 章/卷 5/5 篇」改为第 24 章 6 篇；PROBLEM_INDEX 加「Perfetto Tag 体系」深链；CI 样本加 06；学习路线路径 22→24；TD-005 注明 Perfetto 已升 17

@@ -25,7 +25,7 @@ def test_s01_heavy() -> None:
     ).read_text(encoding="utf-8")
     out, changed = strip_author_preamble(raw)
     _assert(changed, "S01 should strip")
-    _assert("**版本基线**" in out or "**系列**" in out, "S01 keep meta")
+    _assert("**基线**" in out or "**本篇角色**" in out, "S01 keep meta")
     _assert("# 1. 背景与定义" in out, "S01 body")
     _assert("# 本篇定位" not in out, "S01 定位 gone")
     _assert("# 写作标准" not in out, "S01 写作标准 gone")
@@ -61,16 +61,22 @@ def test_case_heavy() -> None:
     _assert("# 本篇定位" not in out, "Case 定位 gone")
 
 
-def test_watchdog_light_keeps_anchor() -> None:
+def test_watchdog_author_only_keeps_body() -> None:
+    """Watchdog 01：AUTHOR_ONLY 前言剥离后保留读者正文（v6 收口后无 §0 锚点）。"""
     raw = (
         REPO
         / "04-卷4-稳定性症状/35-系统无响应（SWT · Watchdog）/01-Watchdog概述与体系位置.md"
     ).read_text(encoding="utf-8")
     out, changed = strip_author_preamble(raw)
-    _assert(changed, "Watchdog should strip 本篇定位")
+    _assert(changed, "Watchdog should strip AUTHOR_ONLY")
     _assert("## 本篇定位" not in out, "Watchdog 定位 gone")
-    _assert("§0 锚点案例" in out or "锚点案例" in out, "Watchdog keep §0 anchor")
+    _assert("校准决策日志" not in out, "Watchdog 校准 gone")
+    _assert("破例决策记录" not in out, "Watchdog 破例 gone")
     _assert("## 一、背景与定义" in out, "Watchdog body kept")
+    _assert(
+        "HandlerChecker" in out or "三层" in out,
+        "Watchdog body substance kept",
+    )
 
 
 def test_art_heavy_keeps_body() -> None:
@@ -136,12 +142,13 @@ def test_s01_drops_author_status_fields() -> None:
         REPO / "04-卷4-稳定性症状/31-ANR 深度/01-症状机制.md"
     ).read_text(encoding="utf-8")
     out, changed = strip_author_preamble(raw)
-    _assert(changed, "S01 should strip 目标读者/状态等")
+    _assert(changed, "S01 should strip AUTHOR_ONLY / 目标读者等")
     lead = out.split("# 1. 背景与定义")[0]
-    _assert("**系列**" in lead or "**版本基线**" in lead, "S01 keep series/baseline")
+    _assert("**基线**" in lead or "**本篇角色**" in lead, "S01 keep baseline/role")
     _assert("目标读者" not in lead, "S01 drop 目标读者")
     _assert("完成时间" not in lead, "S01 drop 完成时间")
     _assert("**状态**" not in lead, "S01 drop 状态")
+    _assert("## 本篇定位" not in lead, "S01 drop 本篇定位 from lead")
 
 
 def test_mm_author_only_blocks() -> None:
@@ -286,7 +293,7 @@ def main() -> int:
     test_f01_heavy()
     test_dumpsys_heavy()
     test_case_heavy()
-    test_watchdog_light_keeps_anchor()
+    test_watchdog_author_only_keeps_body()
     test_art_heavy_keeps_body()
     test_mm_author_only_blocks()
     test_cgroup_author_only_lead()
