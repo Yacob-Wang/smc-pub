@@ -129,9 +129,13 @@ Android 稳定性是个横跨全栈的领域——一个 ANR 可能源自 Kernel
 | 章 | 文章数 | 目录 |
 |:---|-------:|:-----|
 | 第 24 章　Perfetto 全栈使用 | 5 | [03-卷3-调查工具/24-Perfetto 全栈使用/](03-卷3-调查工具/24-Perfetto 全栈使用/) |
-| 第 26 章　Dumpsys · Bugreport · DropBox | 26 | [03-卷3-调查工具/26-Dumpsys · Bugreport · DropBox/](03-卷3-调查工具/26-Dumpsys · Bugreport · DropBox/) |
-| 第 27 章　Hprof 与内存分析 | 5 | [03-卷3-调查工具/27-Hprof 与内存分析/](03-卷3-调查工具/27-Hprof 与内存分析/) |
-| 第 29 章　Oncall 与应急响应 | 8 | [03-卷3-调查工具/29-Oncall 与应急响应/](03-卷3-调查工具/29-Oncall 与应急响应/) |
+| 第 25 章　Systrace 与 ftrace | 1 | [03-卷3-调查工具/25-Systrace 与 ftrace/](03-卷3-调查工具/25-Systrace 与 ftrace/) |
+| 第 26 章　Bugreport 与 DropBox | 6 | [03-卷3-调查工具/26-Bugreport 与 DropBox/](03-卷3-调查工具/26-Bugreport 与 DropBox/) |
+| 第 27 章　Dumpsys 全景与各视角速查 | 14 | [03-卷3-调查工具/27-Dumpsys 全景与各视角速查/](03-卷3-调查工具/27-Dumpsys 全景与各视角速查/) |
+| 第 28 章　am 命令与系统服务交互 | 8 | [03-卷3-调查工具/28-am 命令与系统服务交互/](03-卷3-调查工具/28-am 命令与系统服务交互/) |
+| 第 29 章　Hprof 与内存分析 | 5 | [03-卷3-调查工具/29-Hprof 与内存分析/](03-卷3-调查工具/29-Hprof 与内存分析/) |
+| 第 30 章　断点与 Native 调试 | 2 | [03-卷3-调查工具/30-断点与 Native 调试/](03-卷3-调查工具/30-断点与 Native 调试/) |
+| 第 31 章　Oncall 与应急响应 | 9 | [03-卷3-调查工具/31-Oncall 与应急响应/](03-卷3-调查工具/31-Oncall 与应急响应/) |
 
 ### 卷 4 · 稳定性症状
 
