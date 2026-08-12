@@ -3,7 +3,7 @@
 > **所属卷**：卷 4　诊断方法论与稳定性症状
 > **章定位**：最高频的稳定性问题——input / broadcast / service / ContentProvider 四类 ANR 全解。
 > **工程基线**：AOSP 17.0.0_r1 + Linux 6.18 GKI + Pixel 7/8
-> **完整案例**：卷 8 第 48 章
+> **完整案例**：卷 6 第 50 章（含 [E12 冷开机 phone / AMS 锁](../../06-卷6-案例实战/50-ANR%20与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md)）
 
 ## 核心子节
 

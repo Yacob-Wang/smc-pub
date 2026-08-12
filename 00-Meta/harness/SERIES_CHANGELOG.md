@@ -5,29 +5,23 @@
 
 ## 最新
 
-### 2026-08-12 · series · 卷7 IO 分层架构图（10 + HTML）上站
-- **路径**：`07-卷7-架构师串讲（面试专项）/10-IO分层架构图.md` · `io-architecture-map.html`；`index.md` / `README.md`
-- **动作**：新增 IO 全链路分层交互图（对齐卷2·16）及站内 iframe 壳页；纳入卷目录与 HTML 地图表
-- **摘要**：与 Binder/cgroup 图并列，面试可按层点到 file/inode/bio/request
-- **关联**：卷7 面试专项
-
 ### 2026-08-12 · site · 同目录任意 HTML 自动生成站内壳页
 - **路径**：`00-Meta/scripts/prepare_web_docs.py`（`ensure_html_map_shells`）；`07-…/README.md`
 - **动作**：公开卷内 `*.html` 若无手写嵌入页，则自动写 `map-<stem>.md`（iframe + 全屏链）；已有 08/09 等手写壳则跳过且不双挂
 - **摘要**：以后同目录再丢 HTML 即可上站显示，不必每张手写壳页
 - **关联**：卷7 面试专项
 
-### 2026-08-12 · web · 卷7 Binder/cgroup 架构图进站（iframe + docs）
-- **路径**：`07-卷7-架构师串讲（面试专项）/08-Binder分层架构图.md` · `09-cgroup-oomadj-CPU-IO调度组串联图.md`；`binder-architecture-map.html` / `cgroup-oomadj-cpu-io-map.html`；`00-Meta/web/stylesheets/extra.css`（`.jk-html-map`）；`prepare_web_docs.py`
-- **动作**：Markdown 壳页 iframe 嵌入（`use_directory_urls` 下 src 用 `../`）；有壳页时落地列表不再重复挂裸 HTML；站内可进图亦可全屏 HTML
-- **摘要**：GitHub Pages / mkdocs 卷 7 导航可看图
-- **关联**：卷7 面试专项
+### 2026-08-12 · series · E12 §5c 改为真持 AMS 耗时构成
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`
+- **动作**：重写 §5c：真持锁量级与机制（realStart/finishAttach/getCP/嵌套 InternTable）；publishContentProviders 本例几乎全是等锁
+- **摘要**：回答「持锁期间为什么耗时」而非长切片等锁误读
+- **关联**：LT-001
 
-### 2026-08-12 · series · 卷7 Binder HTML 改为分层类名/结构体架构图
-- **路径**：`07-卷7-架构师串讲（面试专项）/binder-architecture-map.html`
-- **动作**：按卷2·12（01–06）重画：Client|Server 分层总图与对象映射；面试可按层点名到类与 struct
-- **摘要**：细节仍下钻第 12 章
-- **关联**：卷7 面试专项
+### 2026-08-12 · series · E12 纠正「持锁 Sleep」：长切片多为等 AMS
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`
+- **动作**：新增 §5c：≥200ms bind/getCP 等切片约 90%+ 墙钟为 monitor contention；真 owner 方法族聚合；锁内阻塞看 realStart/嵌套锁；同步修正 §4.2/§5b 读表口径
+- **摘要**：秒级切片 ≠ 持锁 sleep；一人持锁、众人排队
+- **关联**：LT-001
 
 ### 2026-08-12 · site · 卷7 独立 HTML 图示纳入 Pages 构建
 - **路径**：`00-Meta/scripts/content_policy.py`（`ASSET_SUFFIXES`+`.html`）；`feed_cards.to_site_href`；`prepare_web_docs._series_list_items`；`01`/`03`/`README` 入口链；`cgroup-oomadj-cpu-io-map.html`
@@ -35,11 +29,64 @@
 - **摘要**：面试 HTML 地图可在博客直开并跳转
 - **关联**：卷7 面试专项
 
+### 2026-08-12 · series · 卷7 IO 架构图补实战维（长/短 IO · 观测缺口）
+- **路径**：`07-卷7-架构师串讲（面试专项）/io-architecture-map.html`
+- **动作**：新增 §7 长阻塞 vs 短频繁二分与判别表；§8 Perfetto 默认看不到 `block_rq_*` 的原因 + systrace/ftrace/Perfetto 配置与降级阶梯；§9 工具阶梯；多 Tab 组 JS 隔离；对齐 B10 / A11 / 卷3·24·06
+- **摘要**：架构符号之外补「形态→观测→工具」三条实战轴
+- **关联**：卷7 · 卷2·16 · 卷3·24
+
+### 2026-08-12 · series · 卷7 IO 分层架构 HTML（类名/结构体）
+- **路径**：`07-卷7-架构师串讲（面试专项）/io-architecture-map.html` · `10-IO分层架构图.md`；同卷 `index.md` / `README.md`；`prepare_web_docs.py` companion 标题
+- **动作**：按卷2·16（A01–A11 / B04–B17 / C02）绘制六层栈：App→Vold/FWK→VFS→PageCache/FS→Block·调度·DM→UFS；含映射表、读/写/FUSE/cgroup/DM 符号链、Block 五件套、风险速查；站内 iframe 壳页
+- **摘要**：与 Binder 图同体例，面试可按层点名到 `bio`/`request`/`file_operations`/`mapped_device` 等
+- **关联**：卷7 面试专项 · 卷2·16
+
+### 2026-08-12 · web · 卷7 Binder/cgroup 架构图进站（iframe + docs）
+- **路径**：`07-卷7-架构师串讲（面试专项）/08-Binder分层架构图.md` · `09-cgroup-oomadj-CPU-IO调度组串联图.md`；`binder-architecture-map.html` / `cgroup-oomadj-cpu-io-map.html`；`00-Meta/web/stylesheets/extra.css`（`.jk-html-map`）；`prepare_web_docs.py`
+- **动作**：Markdown 壳页 iframe 嵌入（`use_directory_urls` 下 src 用 `../`）；有壳页时落地列表不再重复挂裸 HTML；跑 prepare 同步 `docs/`
+- **摘要**：GitHub Pages / mkdocs 卷 7 导航可进图，亦可全屏打开静态 HTML
+- **关联**：卷7 面试专项
+
+### 2026-08-12 · series · 卷7 Binder HTML 改为分层类名/结构体架构图
+- **路径**：`07-卷7-架构师串讲（面试专项）/binder-architecture-map.html`
+- **动作**：按卷2·12（01–06）重画：Client|Server 分层总图（AIDL/BinderProxy/Binder/JNI/BpBinder·BBinder/IPCThreadState/ProcessState → binder_proc/node/ref/thread/transaction/alloc/buffer）；对象映射表 + 内核关系 ASCII + 去程/回程符号链
+- **摘要**：面试可按层点名到类与 struct，细节仍下钻第 12 章
+- **关联**：卷7 面试专项
+
 ### 2026-08-12 · series · 卷7 Binder 面试宏观 HTML 架构图
 - **路径**：`07-卷7-架构师串讲（面试专项）/binder-architecture-map.html`；同卷 `index.md` / `README.md`
 - **动作**：新增面试导航图——四层栈、T0–T6 同步调用旅程、四件套扇出、高频 Tab、ANR 分流、口述题与自证命令；链回卷2·12 与卷6 E12
 - **摘要**：与 `cgroup-oomadj-cpu-io-map.html` 同体例，浏览器打开即可口述
 - **关联**：卷7 面试专项
+
+### 2026-08-12 · series · E12 补 SystemUI CPU 占比与「释 CPU 缩锁」证伪
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`
+- **动作**：新增 §5b：8 核窗内全机 Running≈99% 容量；SystemUI≈6.5%；ANR 前 60–66s SystemUI 已很低；Location/Chimera 长持锁时 holder 近乎 Sleep → 延后 SystemUI 释 CPU 说不通
+- **关联**：LT-001
+
+### 2026-08-12 · series · E12 按调查主线重写（持锁排序→按 pid 追 client）
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`
+- **动作**：打散旧结构，改为 ①时间线→②主线程20s分布→③等Binder→④AMS锁非starve→⑤持锁排序→⑥包/pid追client→⑦优化；补 SS 线程累计表与 client 定责表
+- **摘要**：主线可读；定责 GMS/自研/settings，phone 为 waiter
+- **关联**：LT-001
+
+### 2026-08-12 · series · E12 写入作者修复方案（P0/P1/P2 + 门禁）
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`
+- **动作**：§6.1 扩为可执行优化清单（GMS/AdsId/自研 getCP/settings/phone-MTK/SystemUI 可选瘦身）；明确禁止项与 Perfetto 合入门禁；修复 §8 控制字符损坏
+- **摘要**：A 削锁 + B 降暴露面；否定延后整进程 SystemUI
+- **关联**：LT-001
+
+### 2026-08-12 · series · E12 补主线程墙钟拆分 + SystemUI 延后误判
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`
+- **动作**：增 §3.1b（Running/Sleep/Binder 占比、无主线程 HTTP）；增 §6.0（延后 SystemUI 不能治本；持锁在 SS，发起方多为 GMS/自研/LMS）
+- **摘要**：回应用「20s 是否全是 sync Binder」与「延后 SystemUI 能否解决」
+- **关联**：LT-001
+
+### 2026-08-12 · series · 卷6·50 E12 冷开机 phone ANR（AMS 锁 × registerReceiver）
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`；同章 `index.md`；`04-卷4/31-ANR 深度/index.md`（案例深链）
+- **动作**：落盘疑难案例——Trace2 定责主线程 sync `registerReceiverWithFeature` 为触发、解锁窗 GMS/自研 bind·getCP 为环境根因；澄清 `startPersistentApps` 在 `USER_UNLOCKED` 前、AdsId 不可 ban；AOSP17 模拟器对照；章索引从骨架改为撰写中
+- **摘要**：对应现场 TECNO 冷开 phone ANR 调查结论，供 oncall 复用 Perfetto owner/waiter 拆分模型
+- **关联**：LT-001
 
 ### 2026-08-11 · ci · 修复 Pages preamble 自检（Watchdog/S01 v6 夹具）
 - **路径**：`00-Meta/scripts/test_preamble_transform.py`
@@ -390,6 +437,12 @@
 - **关联**：长任务 `LT-000` done；债务 `TD-001`/`TD-002` done
 
 ---
+
+### 2026-08-12 · series · 卷7 IO 分层架构图（10 + HTML）上站
+- **路径**：`07-卷7-架构师串讲（面试专项）/10-IO分层架构图.md` · `io-architecture-map.html`；`index.md` / `README.md`
+- **动作**：新增 IO 全链路分层交互图（对齐卷2·16）及站内 iframe 壳页；纳入卷目录与 HTML 地图表
+- **摘要**：与 Binder/cgroup 图并列，面试可按层点到 file/inode/bio/request
+- **关联**：卷7 面试专项
 
 ## 历史摘要（harness 建立前 · 不完整）
 

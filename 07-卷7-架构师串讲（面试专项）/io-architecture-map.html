@@ -519,7 +519,7 @@ IO：<span class="k">submit_bio</span> → DM <span class="k">__split_and_proces
       <thead><tr><th>现象</th><th>优先怀疑层</th><th>首查符号 / 工具</th></tr></thead>
       <tbody>
         <tr><td>冷启动慢、大量缺页</td><td>L4 Page Cache</td><td><code>filemap</code> / readahead · simpleperf page_fault</td></tr>
-        <tr><td>主线程 ANR，栈在 read</td><td>L3–L6 或 FUSE</td><td>D 状态 · FUSE daemon · Perfetto</td></tr>
+        <tr><td>主线程 ANR，栈在 read</td><td>L3–L6 或 FUSE</td><td>D 状态 · FUSE daemon · Perfetto/systrace</td></tr>
         <tr><td>切后台 IO 饿死前台</td><td>L5 调度 / cgroup</td><td><code>blkio.bfq.weight</code> · 卷7 cgroup 图</td></tr>
         <tr><td>写卡顿、fsync 慢</td><td>L4 回写 · journal/GC</td><td>jbd2 · f2fs_gc · dirty 比例</td></tr>
         <tr><td>外置存储偶发卡死</td><td>FUSE</td><td><code>fuse_req</code> · B20 锁链</td></tr>
@@ -530,7 +530,218 @@ IO：<span class="k">submit_bio</span> → DM <span class="k">__split_and_proces
   </section>
 
   <section>
-    <h2><span class="n">7</span>真机自证命令</h2>
+    <h2><span class="n">7</span>实战二分：长 IO 阻塞 vs 短 IO 频繁</h2>
+    <p style="color:var(--muted);font-size:.84rem;margin:0 0 .75rem">
+      架构图只回答「管道长什么样」；现场先判<strong>形态</strong>，再选层与工具。两种形态的根因、优化杠杆完全不同。
+    </p>
+    <div class="grid2">
+      <div class="mini">
+        <h3>形态 A · 长 IO 阻塞（单次/少次墙钟长）</h3>
+        <p>
+          <strong>画像</strong>：主线程一次 <code>read/fsync/ioctl</code> 卡住数百 ms～数秒；ANR trace 栈钉在 syscall；D 状态单次很长。<br/>
+          <strong>看什么</strong>：单次 <code>block_rq_issue → complete</code> 跨度；FUSE daemon 是否睡死；f2fs checkpoint / jbd2 commit；UFS GC/thermal；持锁下盘。<br/>
+          <strong>杠杆</strong>：拆同步临界区、改异步/后台线程、避 fsync 风暴、修 daemon 死锁、降 journal/GC 抖动——不是「再多开几个小 IO」。
+        </p>
+      </div>
+      <div class="mini">
+        <h3>形态 B · 短 IO 频繁（单次短、次数爆炸）</h3>
+        <p>
+          <strong>画像</strong>：每次 IO 1–5ms 看似「不慢」，但 1s 内成百上千次；主线程累计 D 高；冷启动/滑动掉帧；iostat <code>r/s</code> 高、单次 await 未必夸张。<br/>
+          <strong>看什么</strong>：缺页/readahead 窗口；小随机读；metadata 抖（create/stat）；Binder+小写放大；cgroup 低权导致排队变密。<br/>
+          <strong>杠杆</strong>：批量/预读、<code>posix_fadvise</code>/mmap 预热、合并写、减 syscall、升调度权——不是「把单次延迟再抠 0.1ms」。
+        </p>
+      </div>
+    </div>
+    <table style="margin-top:.85rem">
+      <thead>
+        <tr><th>判别信号</th><th>偏长阻塞</th><th>偏短频繁</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>主线程 D / iowait</td>
+          <td>少数超长 slice（&gt;100ms～秒级）</td>
+          <td>大量短 D 切片，累计占比高</td>
+        </tr>
+        <tr>
+          <td><code>block_rq</code> 直方图</td>
+          <td>P99 / max 极端长尾</td>
+          <td>P50 尚可，但 IOPS / 次数爆表</td>
+        </tr>
+        <tr>
+          <td>iostat</td>
+          <td><code>await</code> 飙、队列深</td>
+          <td><code>r/s</code>·<code>w/s</code> 高，单次 await 中等</td>
+        </tr>
+        <tr>
+          <td>典型根因层</td>
+          <td>L2 FUSE/锁 · L4 journal/GC · L6 设备尖刺</td>
+          <td>L4 缺页/小 IO · App 模式 · L5 权重点名</td>
+        </tr>
+        <tr>
+          <td>错误对策</td>
+          <td>只调 BFQ weight「匀一下」</td>
+          <td>只怪「UFS 太慢」却不改调用模式</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="flow" style="margin-top:.8rem"><span class="m"># 延迟拆分（两种形态都要用）</span>
+用户态等待墙钟 ≈ <span class="ok">排队</span>(insert→issue) + <span class="d">设备</span>(issue→complete) + <span class="s">软件</span>(VFS/FUSE/回写)
+
+<span class="m">长阻塞：先看 issue→complete 是否单笔很长；若短则回看 FUSE/锁/嵌套 Binder</span>
+<span class="m">短频繁：先数 rq 次数与缺页次数；再谈单笔设备延迟</span></div>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>观测缺口：Perfetto 默认看不到 Kernel IO 调度时</h2>
+    <div class="verdict" style="margin-bottom:.85rem">
+      <strong>常见误区：</strong>UI 里开了 Perfetto「Record system trace」或只勾 atrace，轨迹上只有 <code>disk</code> 用户态切片 / 调度色条，
+      <strong>没有</strong> <code>block_rq_*</code>、<code>mmc_*</code>、<code>f2fs_*</code>——于是「看不到 kernel 侧 IO 调度」。
+      根因：这些是 <strong>ftrace events</strong>，必须显式进 <code>linux.ftrace</code> 配置；默认 config / 精简 buffer 常省略 block 类。
+    </div>
+    <div class="grid2">
+      <div class="mini">
+        <h3>你以为开了，实际缺什么</h3>
+        <p>
+          · 仅 atrace <code>disk</code> / <code>sched</code> → 看见「在读」，看不见 rq 排队与设备完成<br/>
+          · UI 默认 ftrace 子集常无完整 <code>block:*</code><br/>
+          · buffer 太小 → block 事件被挤掉，看起来像「没抓到」<br/>
+          · SELinux / vendor 裁剪 tracepoint → issue/complete 计数为 0
+        </p>
+      </div>
+      <div class="mini">
+        <h3>最小必开（对齐卷3·24 §3.4 IO 卡顿）</h3>
+        <p>
+          <strong>ftrace</strong>：<code>sched_switch</code> · <code>sched_blocked_reason</code> ·
+          <code>block_rq_issue</code> · <code>block_rq_complete</code> · <code>block_rq_merge</code>
+          （+ 按需 <code>mmc_*</code> / <code>f2fs_*</code> / <code>ext4_*</code> / <code>dm_*</code>）<br/>
+          <strong>atrace</strong>：<code>disk</code> + <code>sched</code><br/>
+          <strong>DS</strong>：<code>linux.ftrace</code> + <code>android.process_stats</code>
+        </p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" style="margin-top:.85rem">
+      <button class="tab active" data-tab="systrace" type="button">systrace / atrace 抓法</button>
+      <button class="tab" data-tab="perfetto-cfg" type="button">Perfetto 文本配置</button>
+      <button class="tab" data-tab="fallback" type="button">仍没有 block_* 时</button>
+    </div>
+
+    <div id="tab-systrace" class="panel active">
+      <div class="flow"><span class="m"># 1) 经典 systrace.py（把 disk + 调度 + 内核 block 事件一起拉起）</span>
+python systrace.py -t 10 -b 8192 \
+  sched disk freq idle am view \
+  -e block,block_rq,mmc,f2fs,ext4,dm \
+  -o io_stall.html
+
+<span class="m"># 部分环境用 categories 名；若 -e 不生效，改直接写 ftrace：</span>
+adb shell "echo 0 &gt; /sys/kernel/tracing/tracing_on"
+adb shell "echo &gt; /sys/kernel/tracing/set_event"
+adb shell "echo 1 &gt; /sys/kernel/tracing/events/block/block_rq_issue/enable"
+adb shell "echo 1 &gt; /sys/kernel/tracing/events/block/block_rq_complete/enable"
+adb shell "echo 1 &gt; /sys/kernel/tracing/events/block/block_rq_insert/enable"
+adb shell "echo 1 &gt; /sys/kernel/tracing/events/sched/sched_blocked_reason/enable"
+adb shell "echo 1 &gt; /sys/kernel/tracing/tracing_on"
+<span class="m"># 复现后：</span>
+adb shell "echo 0 &gt; /sys/kernel/tracing/tracing_on"
+adb pull /sys/kernel/tracing/trace ./block_trace.txt
+
+<span class="m"># 2) atrace 只保证用户态 disk 标签；kernel rq 仍靠上面 ftrace events</span>
+adb shell atrace --async_start -b 8192 sched disk freq
+<span class="m"># …复现…</span>
+adb shell atrace --async_stop -o /data/local/tmp/atrace.html</div>
+    </div>
+
+    <div id="tab-perfetto-cfg" class="panel">
+      <div class="flow"><span class="m"># 对齐卷3·24 io_stall 思路（精简可粘贴）</span>
+adb shell perfetto -o /data/misc/perfetto-traces/io.pftrace -t 20s \
+  -c - --txt &lt;&lt;'EOF'
+buffers: { size_kb: 32768 fill_policy: RING_BUFFER }
+data_sources: {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      ftrace_events: "sched/sched_switch"
+      ftrace_events: "sched/sched_blocked_reason"
+      ftrace_events: "block/block_rq_issue"
+      ftrace_events: "block/block_rq_complete"
+      ftrace_events: "block/block_rq_insert"
+      ftrace_events: "block/block_rq_merge"
+      ftrace_events: "block/block_bio_queue"
+      atrace_categories: "disk"
+      atrace_categories: "sched"
+    }
+  }
+}
+data_sources: { config { name: "android.process_stats" } }
+EOF
+
+<span class="m"># 拉回后在 UI 搜：block_rq_issue / complete；对照主线程 D 切片</span>
+<span class="m"># 验证「真的抓到了」：</span>
+SELECT COUNT(*) FROM slice WHERE name GLOB 'block_rq_*';
+<span class="m"># 或 trace_processor：ftrace_event 里 block_rq_complete &gt; 0</span></div>
+    </div>
+
+    <div id="tab-fallback" class="panel">
+      <div class="flow"><span class="m"># Perfetto/systrace 仍无 block_* → 降级工具阶梯</span>
+① iostat -xz 1          <span class="m"># await / r_await / %util / r/s 先定形态</span>
+② cat /proc/&lt;pid&gt;/stack <span class="m"># 是否卡在 wait_on_page / fuse / io_schedule</span>
+③ blktrace -d /dev/block/sdX -w 15 -o /tmp/bt
+   blkparse -i /tmp/bt -d /tmp/bt.bin | head
+④ bpftrace（A11）聚合 issue→complete 延迟直方图（可按 pid 过滤）
+   tracepoint:block:block_rq_complete { @us = hist(args-&gt;nr_sector); }
+
+<span class="m"># 厂商裁剪 tip：</span>
+ls /sys/kernel/tracing/events/block/
+<span class="m"># 若目录都没有 → GKI/厂商关了 tracepoint，只能 iostat + /proc + 厂商节点</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">9</span>工具阶梯（5 分钟选型）</h2>
+    <table>
+      <thead>
+        <tr><th>阶</th><th>工具</th><th>回答什么</th><th>不回答什么</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0</td>
+          <td>ANR/tombstone · <code>/proc/pid/stack</code></td>
+          <td>waiter 卡在哪句内核路径</td>
+          <td>设备侧排队 vs 服务时间</td>
+        </tr>
+        <tr>
+          <td>1</td>
+          <td><code>iostat -xz 1</code></td>
+          <td>整盘忙闲、await、IOPS → 长阻塞 vs 短频繁粗判</td>
+          <td>哪个进程、哪次 rq</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Perfetto/systrace（§8 完整 ftrace）</td>
+          <td>主线程 D ↔ <code>block_rq_*</code> 时间对齐；FUSE/缺页并发</td>
+          <td>生产长周期低开销直方图</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>blktrace + btt</td>
+          <td>块层 merge/排队精细时间线</td>
+          <td>跨 VFS/FUSE 语义</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>bpftrace（A11）</td>
+          <td>按 pid/设备过滤的延迟分布、长尾计数</td>
+          <td>需 root / 允许 bpf</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="color:var(--muted);font-size:.82rem;margin:.7rem 0 0">
+      口令：<strong>先形态（§7）→ 再确认事件真进 trace（§8）→ 再下钻层（§1）</strong>。空 trace 上谈 BFQ 权重等于空转。
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">10</span>真机自证命令</h2>
     <div class="flow"># 进程在等什么
 cat /proc/&lt;pid&gt;/stack | head
 cat /proc/&lt;pid&gt;/io
@@ -549,36 +760,45 @@ ls -l /dev/block/mapper/
 dmsetup table 2&gt;/dev/null | head
 
 # 脏页 / 回写压力
-cat /proc/meminfo | grep -E "Dirty|Writeback"</div>
+cat /proc/meminfo | grep -E "Dirty|Writeback"
+
+# 形态粗判（长阻塞 vs 短频繁）
+iostat -xz 1 5
+# await 飙 → 偏长阻塞；r/s·w/s 爆而 await 中等 → 偏短频繁</div>
   </section>
 
   <section>
-    <h2><span class="n">8</span>下钻正文</h2>
+    <h2><span class="n">11</span>下钻正文</h2>
     <div class="grid2">
       <div class="mini">
         <h3>卷 2 · 第 16 章</h3>
-        <p>16.A 调度/Block/VFS/PageCache · 16.B 存储栈/FUSE/Vold · 16.C Device Mapper。目录：<code>02-卷2-核心机制/16-IO 与存储/</code></p>
+        <p>16.A 调度/Block/VFS/PageCache · 16.B 存储栈/FUSE/Vold · 16.C Device Mapper · B10 工具链 · A11 eBPF。目录：<code>02-卷2-核心机制/16-IO 与存储/</code></p>
       </div>
       <div class="mini">
-        <h3>卷 7 姊妹图</h3>
-        <p>Binder 分层图 · cgroup×oom_adj 调度组图（IO weight 扇出）。本图管「IO 管道全层符号」。</p>
+        <h3>卷 3 · 观测 / 卷 7 姊妹图</h3>
+        <p>Perfetto Tag 体系（含 IO 卡顿模板）见卷3·24·06；cgroup IO weight 扇出见本卷 cgroup 图；Binder 等锁嵌套见 Binder 图。</p>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  对齐：A01 全链路 · A02/A03 Block+调度 · A04 cgroup · A07/A08/A10 VFS+PageCache · B04/B08/B17 存储栈 · C02 DM · B09 设备<br/>
+  对齐：A01 全链路 · A02/A03 Block+调度 · A04 cgroup · A07/A08/A10 VFS+PageCache · B04/B08/B10/B17 存储栈与工具 · C02 DM · B09 设备 · 卷3·24 IO Tag<br/>
   文件：07-卷7-架构师串讲（面试专项）/io-architecture-map.html
 </footer>
 
 <script>
-  document.querySelectorAll('.tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  document.querySelectorAll('.tabs').forEach(group => {
+    const tabs = group.querySelectorAll('.tab');
+    const section = group.closest('section');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.remove('active'));
+        section.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = section.querySelector('#tab-' + btn.dataset.tab);
+        if (panel) panel.classList.add('active');
+      });
     });
   });
 </script>
