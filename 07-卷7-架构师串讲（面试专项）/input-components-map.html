@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Input 能力地图 · 架构师视角（高密度）</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
+:root{
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#1f4e79; --hi2:#0a6b6b; --row:#f3f6f8; --hit:#d8e2f0;
+  --src:#0a6b6b; --rd:#a13d12; --dp:#1f4e79; --rx:#7d3c98; --gv:#1e6b3a;
+  --arch-bg:#f0f4f8; --arch-line:#b6c2cf;
+}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#1c2734; background:#dde6f0; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .85rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.85rem; margin:0 0 .3rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.sec h2 .n{color:var(--hi); margin-right:.25rem}
+.sec h2 .sub{font-family:"IBM Plex Sans",sans-serif; font-size:.7rem; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:500; margin-left:.4rem}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#dbe5f0}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
+
+/* 架构责任分组视觉（与 AMS / WMS 同款，主题色偏冷蓝） */
+.arch-bar{display:grid; gap:.4rem; margin-bottom:.6rem}
+.arch-card{background:var(--arch-bg); border:1px solid var(--arch-line); border-radius:8px; padding:.45rem .6rem; position:relative}
+.arch-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:8px 0 0 8px}
+.arch-card[data-g="src"]::before{background:var(--src)}
+.arch-card[data-g="rd"]::before{background:var(--rd)}
+.arch-card[data-g="dp"]::before{background:var(--dp)}
+.arch-card[data-g="rx"]::before{background:var(--rx)}
+.arch-card[data-g="gv"]::before{background:var(--gv)}
+.arch-tag{font-size:.66rem; font-weight:700; padding:.06rem .4rem; border-radius:5px; border:1px solid; letter-spacing:.05em; display:inline-block; margin-right:.4rem}
+.arch-card[data-g="src"] .arch-tag{color:var(--src); border-color:var(--src); background:#fff}
+.arch-card[data-g="rd"]  .arch-tag{color:var(--rd);  border-color:var(--rd);  background:#fff}
+.arch-card[data-g="dp"]  .arch-tag{color:var(--dp);  border-color:var(--dp);  background:#fff}
+.arch-card[data-g="rx"]  .arch-tag{color:var(--rx);  border-color:var(--rx);  background:#fff}
+.arch-card[data-g="gv"]  .arch-tag{color:var(--gv);  border-color:var(--gv);  background:#fff}
+.arch-name{font-weight:700; font-size:.78rem; color:#222}
+.arch-one{font-size:.7rem; color:#445; margin-top:.15rem}
+
+/* 表格里的 arch 列小标签 */
+.arch-td{font-size:.62rem; padding:.04rem .35rem; border-radius:4px; font-weight:700; display:inline-block; font-family:"IBM Plex Mono",monospace; white-space:nowrap}
+.arch-td[data-g="src"]{color:var(--src); background:#d6e8e8}
+.arch-td[data-g="rd"] {color:var(--rd);  background:#f0d8c8}
+.arch-td[data-g="dp"] {color:var(--dp);  background:#d8e2f0}
+.arch-td[data-g="rx"] {color:var(--rx);  background:#e6d8f0}
+.arch-td[data-g="gv"] {color:var(--gv);  background:#d4e6d4}
+
+/* 坐标图 */
+.coord{display:grid; gap:.45rem; grid-template-columns:1fr 1fr}
+@media(max-width:880px){.coord{grid-template-columns:1fr}}
+.coord-box{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .65rem}
+.coord-box h3{margin:0 0 .3rem; font-size:.78rem; color:var(--ink)}
+.coord-box .layer-r{display:flex; flex-wrap:wrap; gap:.2rem; font-size:.7rem; margin-top:.15rem}
+.coord-box .layer-r .pill{padding:.08rem .4rem; border-radius:999px; background:#eef2f5; color:#234}
+.coord-box .ims-core{background:#d8e2f0; color:var(--dp); font-weight:700; border:1px solid var(--dp)}
+.coord-box .ims-near{background:#e0eaf5; color:var(--dp)}
+
+/* 历史表 */
+.hist td.ea{font-weight:700; min-width:7.5rem; color:var(--ink)}
+.hist td.ea small{display:block; color:var(--muted); font-weight:400; font-size:.62rem; font-family:"IBM Plex Mono",monospace}
+
+/* 决策树 */
+.dec{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .7rem; margin:0 0 .5rem}
+.dec-q{font-weight:700; color:var(--hi2); font-size:.82rem; margin:0 0 .25rem}
+.dec-a{font-size:.74rem; color:#222; line-height:1.55; margin:0 0 .2rem}
+.dec-t{font-size:.68rem; color:var(--muted); font-style:italic; margin:0}
+
+/* 不可替代性 */
+.spof-list{display:grid; gap:.35rem; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr))}
+.spof-item{background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:.4rem .55rem}
+.spof-k{font-weight:700; color:var(--ink); font-size:.74rem; margin:0 0 .12rem}
+.spof-p{font-size:.7rem; color:#334; margin:0; line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Input · Android 的「输入控制平面」</h1>
+    <nav class="nav"><a href="input-components-map.html" class="on">Input</a><a href="wms-components-map.html">WMS</a><a href="ams-components-map.html">AMS</a><a href="ams-wms-input-architecture-map.html">AMS×WMS×Input</a><a href="activity-capability-map.html">Activity</a><a href="service-capability-map.html">Service</a></nav>
+  </div>
+  <div class="verdict">
+    <strong>Input = Android 的「输入控制平面」—— system_server 内 12 项输入事件核心服务的总指挥。</strong>它把"触摸 / 按键 / sensor 来自哪里、如何分类、去哪个 App、App 不响应怎么办、延迟如何观测"这 6 件事统一在一个进程里给答案。
+    没有 Input，App 收不到触摸、焦点路由失效、5s ANR 无从判定、高刷 / HDR 输入无法实现——Android 就退化成「屏幕能亮但摸不活」。
+  </div>
+  <div class="meta">AOSP 17 · GKI 6.18 · 对齐 17 (Input) · 14 (WMS) · 9.3 (AMS) · 22 / 27-D02 · 点矩阵格看 title 说明 · <span id="count"></span></div>
+
+  
+  <section class="sec">
+    <h2><span class="n">0</span>架构意义 — Input 的 5 大架构责任 <span class="sub">把它从「12 项输入能力」压成「5 块输入责任」</span></h2>
+    <div class="arch-bar"><div class="arch-card" data-g="src"><span class="arch-tag">A 源头</span><span class="arch-name">InputDevice / EventHub</span><div class="arch-one">触摸 / 按键 / sensor 来自哪里 —— /dev/input/event* 是用户态入口</div></div><div class="arch-card" data-g="rd"><span class="arch-tag">B 读取</span><span class="arch-name">InputReader / Classifier</span><div class="arch-one">epoll 多路监听 + 类型识别 —— 把硬件事件翻译成统一 MotionEvent</div></div><div class="arch-card" data-g="dp"><span class="arch-tag">C 派发</span><span class="arch-name">InputDispatcher / 路由</span><div class="arch-one">焦点窗口路由 + 队列管理 + 触摸/按键策略 —— 输入的中央调度器</div></div><div class="arch-card" data-g="rx"><span class="arch-tag">D 接收</span><span class="arch-name">InputChannel / Receiver</span><div class="arch-one">跨进程共享内存通道 + App 端 InputEventReceiver —— 绕开 Binder</div></div><div class="arch-card" data-g="gv"><span class="arch-tag">E 治理</span><span class="arch-name">ANR / Latency 监控</span><div class="arch-one">5s 超时检测 + 输入延迟监控 + 触摸防抖 —— 稳定与可观测真相源</div></div></div>
+  </section>
+
+  
+  <section class="sec">
+    <h2><span class="n">1</span>架构坐标 — Input 在 system_server 内的位置 <span class="sub">离它越近的子系统，越跟「触摸 / 按键 / sensor」直接相关</span></h2>
+    <div class="coord">
+      <div class="coord-box">
+        <h3>① system_server 的同心圆模型</h3>
+        <p style="font-size:.72rem;color:#334;margin:.1rem 0 .25rem">IMS（InputManagerService）是「输入核心」—— WMS / AMS / SurfaceFlinger 都围在它周围，Kernel input 子系统是最内圈（直接跟硬件对话），Power / Watchdog 在最外圈。</p>
+        <div class="layer-r">
+          <span class="pill ims-core">IMS 核心</span>
+          <span class="pill ims-near">WMS</span>
+          <span class="pill ims-near">AMS</span>
+          <span class="pill ims-near">SurfaceFlinger</span>
+          <span class="pill">Power</span>
+          <span class="pill">Watchdog</span>
+          <span class="pill">Kernel input</span>
+        </div>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">Input 是「事件流」—— 同心圆里所有子系统都查它的派发状态、ANR 计时、焦点路由。</p>
+      </div>
+      <div class="coord-box">
+        <h3>② 5 大架构责任 ⇄ 12 项能力 ⇄ 3 层运行时</h3>
+        <table style="font-size:.66rem">
+          <thead><tr><th>责任</th><th>能力</th><th>运行时</th></tr></thead>
+          <tbody>
+            <tr><td><span class="arch-td" data-g="src">A 源头</span></td><td>InputDevice / EventHub</td><td>Native + Kernel</td></tr>
+            <tr><td><span class="arch-td" data-g="rd">B 读取</span></td><td>InputReader / Classifier</td><td>Native inputflinger</td></tr>
+            <tr><td><span class="arch-td" data-g="dp">C 派发</span></td><td>InputDispatcher / 焦点路由</td><td>Native + Fwk</td></tr>
+            <tr><td><span class="arch-td" data-g="rx">D 接收</span></td><td>InputChannel / Receiver</td><td>Native + App</td></tr>
+            <tr><td><span class="arch-td" data-g="gv">E 治理</span></td><td>ANR / Latency 监控</td><td>Fwk + Native + Kernel</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">12 项能力是 5 块责任的具体执行；5 块责任是 Android 看待「输入治理」的最高抽象。</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="sec">
+    <h2><span class="n">2</span>历史演进 — 从 EventHub 单线程到 inputflinger 多线程 <span class="sub">6 代演进 = 6 次「把输入拆细 + 加观测」的工程决策</span></h2>
+    <div class="box">
+      <table class="hist">
+        <thead><tr><th>代际</th><th>Input 形态</th><th>关键痛点</th></tr></thead>
+        <tbody><tr><td class="ea">Froyo<small>Froyo (2.x) 早期</small></td><td>EventHub + InputManager 单进程实现；触摸 / 按键简单分发</td><td class="risk">无 ANR 监控；触摸和按键未分离；输入延迟无观测</td></tr><tr><td class="ea">KitKat<small>KitKat - Marshmallow (4-6)</small></td><td>InputDispatcher 从 InputManager 拆出；inputDispatchingTimedOut 5s 引入</td><td class="risk">持锁竞争；触摸 batching 未优化；多指支持差</td></tr><tr><td class="ea">Nougat<small>Nougat - Oreo (7-8)</small></td><td>触摸防抖、palm rejection、InputMonitor 引入；触摸策略层显式化</td><td class="risk">OEM 定制策略常踩；palm 误识别；batching 过度</td></tr><tr><td class="ea">Q<small>Q - R (10-11) 关键分水岭</small></td><td>InputChannel 跨进程优化（共享内存 + 信号）；5G 高刷适配；latency 监控雏形</td><td class="risk">fd 泄漏问题突出；多指乱序偶发；高刷下 latency 抖动</td></tr><tr><td class="ea">S<small>S - U (12-14) 体验完善</small></td><td>MotionEvent batching、GestureDetector 增强；latency histogram 完善</td><td class="risk">Gesture 策略碎片化；OEM 与 AOSP 主线策略分裂</td></tr><tr><td class="ea">AOSP<small>AOSP 17 / GKI 6.18 现状</small></td><td>Input latency 监控完善；HDR / 折叠屏输入适配；perfetto input trace 普及</td><td class="risk">极致低延迟场景（VR / 高刷游戏）仍不够稳；折叠屏 hinge 输入适配是新坑</td></tr></tbody>
+      </table>
+    </div>
+    <p class="hint">架构师视角：每一代都在「把一个超载的输入服务拆成多份」或「把隐性的输入延迟显性化」。AOSP 17 还在演进 —— Input latency 监控完善、HDR / 折叠屏输入适配、perfetto input trace 普及。</p>
+  </section>
+
+
+  <section class="sec">
+    <h2><span class="n">3</span>能力总表（全量 · 含架构责任列）<span class="sub">12 项能力 = 5 大责任的具体执行</span></h2>
+    <div class="filter"><input id="q" type="search" placeholder="过滤能力 / 符号 / 风险 / 责任…" /></div>
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>能力</th><th>责任</th><th>一句话 · 架构师为什么保留</th>
+            <th>关键符号</th><th>谁在用</th><th>跨模块意味着</th>
+            <th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body">
+          <!-- JS 接管 -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2><span class="n">4</span>消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body">
+            <!-- JS 接管 -->
+            <tr><td class="stub">能力</td><td colspan="8">（JS 渲染中）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2><span class="n">5</span>稳定性速查</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
+          <tbody id="stab-body">
+            <!-- JS 接管 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h2><span class="n">6</span>架构师决策树 — 5 个「为什么这么设计」</h2>
+    <div class="dec"><p class="dec-q">Q1  为什么 InputDispatcher 在 system_server 而不是放 App 端？</p><p class="dec-a">InputDispatcher 是「焦点路由的中央调度」—— 它要查 WMS 的 mFocusedApp、要计算 InputChannel 派发、要启动 5s ANR 计时。这些都依赖 system_server 里的全局真相源（进程表 / WindowMap / 焦点状态）。如果放 App 端，每个 App 都要自己算焦点路由，焦点真相会分裂。</p><p class="dec-t">代价：代价：跨进程通信成本——所以 InputChannel 用共享内存绕开 Binder，保证吞吐。</p></div><div class="dec"><p class="dec-q">Q2  为什么用 InputChannel 共享内存而不用 Binder？</p><p class="dec-a">触摸事件 60-120Hz 持续派发，Binder 的同步性 + 线程池调度开销会导致 ~3-5ms 延迟 + 抖动。共享内存 + 信号机制：server fd 写、client fd 读、零拷贝、epoll 唤醒——总延迟 < 1ms，能保证高刷 / HDR 输入不卡。</p><p class="dec-t">代价：代价：InputChannel 需要显式生命周期管理（窗口销毁时 unregister）——漏了 = fd 泄漏 + SharedMemory 不回收。</p></div><div class="dec"><p class="dec-q">Q3  为什么 ANR 超时是 5s 而不是 3s/10s？</p><p class="dec-a">5s 是「用户感知 + 正常事件」的平衡点：< 3s 用户会感觉系统过于敏感（长 GC / 大 UI 刷新也被判 ANR），> 10s 用户早就摔手机。Google 的 5s 阈值在历年 Android 版本都保留，是工程经验值。</p><p class="dec-t">代价：代价：5s 适合主流 App，对超低延迟场景（VR / 高刷游戏）仍然偏长；OEM 可在 config 调整，但会破坏一致性。</p></div><div class="dec"><p class="dec-q">Q4  为什么 InputReader 单独线程而不跟 InputDispatcher 合并？</p><p class="dec-a">InputReader 是「读取的活泵」，InputDispatcher 是「派发的中央调度」——两者职责不同：读取是 epoll 阻塞 + 事件合并 + 分类，调度是焦点查询 + 队列 + 派发。解耦后读取慢（设备多）不会卡派发；派发慢（App 主线程）也不会影响读取。</p><p class="dec-t">代价：代价：线程切换 + Listener 通信有微小开销；同步性问题要靠事件时间戳 + VSync 协调。</p></div><div class="dec"><p class="dec-q">Q5  为什么触摸事件走 Native 路径、按键可以走其他路径？</p><p class="dec-a">触摸是高吞吐低延迟事件（120Hz × 多指 = 数百 events/s），需要 InputChannel 共享内存直通；按键是低频高语义事件（10/s 不到），可以走 IMS monitor + ViewRootImpl 的 ViewPreIme 链路。两者在协议、时延、语义层都不同。</p><p class="dec-t">代价：代价：触摸和按键的 ANR 检测、latency 监控、调试工具要分别实现——dumpsys input 要输出两条独立的 trace。</p></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="n">7</span>不可替代性 — Input 是 single point of failure</h2>
+    <p class="hint">下面的每一行都在说同一件事：<strong>如果没有 Input，这个子系统就瞎</strong>。这是 Input 在 Android 中不可被替代的架构原因。</p>
+    <div class="spof-list">
+      <div class="spof-item"><p class="spof-k">App 依赖 Input</p><p class="spof-p">所有交互的入口：触摸 / 按键 / sensor 全部经 IMS-Dispatcher-Channel-Receiver 链。App 端没有其他通道。</p></div><div class="spof-item"><p class="spof-k">WMS 依赖 Input</p><p class="spof-p">WMS 算焦点，但 InputDispatcher 调它查焦点窗口。焦点路由 = WMS 真相 + Input 调用。</p></div><div class="spof-item"><p class="spof-k">AMS 依赖 Input</p><p class="spof-p">ANR 5s = Input 计时 + AMS 处置。Input 触发 ANR 上报，AMS 写 /data/anr + 决策 kill。</p></div><div class="spof-item"><p class="spof-k">Kernel 依赖 Input</p><p class="spof-p">/dev/input/event* 是用户态入口；EventHub epoll 监听；Kernel input 子系统是物理设备用户态可见的唯一通道。</p></div><div class="spof-item"><p class="spof-k">SurfaceFlinger 依赖 Input</p><p class="spof-p">触摸 / 按键触发 invalidate；高刷 / HDR 输入适配要 SF 配合。Input latency → 帧延迟。</p></div><div class="spof-item"><p class="spof-k">Power 依赖 Input</p><p class="spof-p">wakeup 事件（power key / 触摸唤醒）= InputDevice 解锁屏幕；Wakelock 持有与 Input 状态联动。</p></div><div class="spof-item"><p class="spof-k">Launcher 依赖 Input</p><p class="spof-p">桌面手势（上滑 / 多任务 / Home）= InputDispatcher 派发到 Launcher；导航手势是 Input 端到端的体验。</p></div>
+    </div>
+  </section>
+
+  <p class="foot">同族七页互通 · Input 升级到「架构师视角」——12 项能力 → 5 大架构责任 + 4 个架构师专章 · 基线 AOSP 17 / GKI 6.18</p>
+</div>
+
+<script>
+const CAPS = [{"id": "device", "n": "01", "t": "InputDevice 设备管理", "arch": "src", "one": "InputDevice / DeviceInfo / Vendor ID —— 触摸 / 按键 / sensor 的设备描述", "archWhy": "Input 是「设备身份」的真相源：每个 /dev/input/event* 绑定一个 InputDevice，含 vendor/product/配置（键盘布局 / 触摸分辨率）。", "provide": ["InputDevice", "InputDeviceIdentifier", "DeviceInfo", "KeyboardLayout"], "consume": ["EventHub 监听 /dev/input", "App 通过 getInputDevice 获取", "dumpsys input", "OEM 校准工具"], "toOthers": "对 EventHub：每个 fd 对应一个 InputDevice；对 App：可通过 InputManager 枚举；对 OEM：vendor id 决定驱动加载。", "flow": "udev / 热插拔\n→ EventHub.openDevice\n→ InputDevice 初始化\n→ 加入设备列表\n→ 通知 InputReader", "risk": "设备枚举错（TP 识别为鼠标）→ 触摸事件被错处理 / 坐标轴翻转。"}, {"id": "eventhub", "n": "02", "t": "EventHub / 内核监听", "arch": "src", "one": "EventHub (epoll /dev/input/event*) —— 触摸 / 按键从内核态到用户态的唯一入口", "archWhy": "EventHub 是「输入流量的第一道闸」：它把 /dev/input/event* 多路复用，给 InputReader 一个统一的 epoll 唤醒源。所有触摸 / 按键 / sensor 都从这进。", "provide": ["EventHub", "epoll fd 集合", "input_event 解析", "inotify 热插拔"], "consume": ["Kernel input 子系统", "udev / sysfs", "InputReader.loopOnce"], "toOthers": "对 Kernel：用户态的 /dev/input 客户端；对 InputReader：epoll 回调；对 OEM：input 模块驱动注册入口。", "flow": "Kernel 中断 → input_event\n→ 写 /dev/input/event*\n→ EventHub epoll 唤醒\n→ InputReader 处理", "risk": "EventHub epoll 漏注册 → 整个设备无输入；inotify 误触发 → 设备频繁重连。"}, {"id": "reader", "n": "03", "t": "InputReader 线程", "arch": "rd", "one": "InputReader::loopOnce —— 持续从 EventHub 读 + 注入到 InputClassifier", "archWhy": "InputReader 是「输入的活泵」—— 独立线程，持续循环；它跟 InputDispatcher 解耦，避免读取阻塞派发。", "provide": ["InputReader", "InputThread", "loopOnce", "事件合并 / batching"], "consume": ["EventHub 事件", "InputClassifier", "Vsync 同步（同步派发节奏）"], "toOthers": "对 EventHub：epoll 后调 InputReader 处理；对 Dispatcher：通过 InputListener 注入事件；对 Power：wakeup 事件触发屏幕。", "flow": "EventHub 唤醒\n→ InputReader.loopOnce\n→ 合并 batched events\n→ 注入 InputClassifier\n→ 通知 InputDispatcher", "risk": "InputReader 线程挂 → 整个设备无输入；batching 过度 → 延迟增加。"}, {"id": "classify", "n": "04", "t": "InputClassifier 类型识别", "arch": "rd", "one": "InputClassifier / Touch / Key / Gesture / Sensor —— 把硬件事件翻译成统一类型", "archWhy": "InputClassifier 是「输入语义的真相源」：它把 raw event 翻译成 MotionEvent / KeyEvent / Gesture，决定后续派发路径。", "provide": ["InputClassifier", "MotionEvent", "KeyEvent", "GestureDetector", "TouchClassifier"], "consume": ["InputReader 注入", "InputDispatcher 派发", "palm rejection", "触摸防抖"], "toOthers": "对 InputReader：注入时已分类；对 Dispatcher：按类型选派发策略；对 Power：wakeup key 单独处理。", "flow": "raw input_event\n→ InputClassifier.scanForEvents\n→ 翻译成 MotionEvent / KeyEvent\n→ 标 type / source / flags\n→ 注入 Dispatcher", "risk": "palm 误识别 → 屏幕被手掌误触；gesture 误判 → 多任务误触发。"}, {"id": "dispatch", "n": "05", "t": "InputDispatcher 派发主线程", "arch": "dp", "one": "InputDispatcher::dispatchOnce —— 输入派发的中央调度", "archWhy": "InputDispatcher 是「输入的中央调度」：从 InputListener 拿事件 → 查焦点 → 派发到对应 InputChannel。所有触摸 / 按键的最终去向由它定。", "provide": ["InputDispatcher", "dispatchOnce", "InputListener", "outbound queue / inbound queue"], "consume": ["InputClassifier 注入", "WMS findFocusedWindow", "App InputEventReceiver", "IMS monitor 监控"], "toOthers": "对 WMS：每帧查焦点窗口 = Dispatcher 调 WMS；对 App：通过 InputChannel 派发；对 ANR：超时监控 = Dispatcher 计 5s。", "flow": "InputListener → 事件入 outbound queue\n→ dispatchOnce\n→ 查 WMS 焦点窗口\n→ 通过 InputChannel 派发", "risk": "dispatchOnce 持锁过久 → 输入卡死；outbound queue 堆积 → 输入延迟。"}, {"id": "focus", "n": "06", "t": "焦点路由", "arch": "dp", "one": "查 WMS findFocusedWindow / mInputMethodTarget —— 输入去哪儿", "archWhy": "焦点路由 = WMS 真相源 + IMS 调用方。Dispatcher 每帧都查 WMS get mFocusedApp / mInputMethodTarget，所以「输入去哪儿」永远是最新的。", "provide": ["findFocusedWindow", "mInputMethodTarget", "window obscuring 检测", "canReceiveInput"], "consume": ["InputDispatcher", "WMS mWindowMap", "ATMS mResumedActivity"], "toOthers": "对 WMS：查它的 mWindowMap；对 ATMS：mResumedActivity 决定焦点；对 InputMonitor：监控输入是否进到目标。", "flow": "InputDispatcher 派发\n→ 调 WMS findFocusedWindow\n→ 拿到焦点 WindowState + InputChannel\n→ 写入对应 channel", "risk": "焦点丢失（mFocusedApp 异常）→ 输入派发到错误窗口；WMS 持锁 → 输入路由卡。"}, {"id": "queue", "n": "07", "t": "队列管理", "arch": "dp", "one": "outbound / inbound / wait-queue —— 派发节奏 + ANR 计时", "archWhy": "Dispatcher 用三队列协调派发与 App 响应：outbound 待发、inbound 已收、wait-queue 等待 App ack。队列是 ANR 计时的真相源。", "provide": ["outbound queue", "inbound queue", "wait-queue", "connection", "ANR 计时器"], "consume": ["InputDispatcher", "App InputEventReceiver", "WMS window 生命周期"], "toOthers": "对 App：ack 慢 = wait-queue 滞留 → ANR；对 Kernel：epoll wake 频率受队列长度影响；对 Power：wakelock 持有。", "flow": "派发事件 → outbound queue\n→ 写到 InputChannel\n→ App 收事件 → inbound queue\n→ App ack → 释放 wait-queue slot", "risk": "outbound 堆积 → 输入延迟；wait-queue 满 → ANR 触发。"}, {"id": "policy", "n": "08", "t": "触摸 / 按键策略", "arch": "dp", "one": "palm rejection / debounce / 触摸倾斜校正 / 长按 / 多指 —— 输入的语义策略", "archWhy": "策略层把「物理事件」翻译成「用户意图」：palm rejection 让手掌误触不算；debounce 让抖动不算一次点击。这是「输入语义」最丰富的层。", "provide": ["palm rejection", "debounce", "倾斜校正", "长按 / 双击 / 多指", "KeyEvent 修饰键"], "consume": ["InputClassifier", "InputDispatcher", "InputMonitor", "OEM 定制层"], "toOthers": "对 App：策略过滤后的事件；对 OEM：可扩展的策略 hook；对 InputMonitor：监控策略误判。", "flow": "raw event\n→ palm rejection 过滤\n→ debounce 去抖\n→ 倾斜校正 / 多指合并\n→ 输出到 App", "risk": "palm 误识别 → 屏幕被手掌误触；debounce 过长 → 点击延迟。"}, {"id": "channel", "n": "09", "t": "InputChannel 跨进程", "arch": "rx", "one": "InputChannel (server fd ↔ client fd + 共享内存) —— 跨进程事件通道", "archWhy": "InputChannel 绕过 Binder 直接传事件：server fd 留在 system_server，client fd 给 App；用共享内存 + 信号保证吞吐与延迟。", "provide": ["InputChannel", "shared memory", "fd pair", "信号唤醒"], "consume": ["InputDispatcher 写入", "App 端 epoll 读", "ViewRootImpl 注册 channel"], "toOthers": "对 Dispatcher：派发写 server fd；对 App：client fd 在 ViewRootImpl；对 IMS：监控 fd 健康。", "flow": "App addWindow → IMS monitorInput\n→ InputChannel 创建 (server+client fd)\n→ App 端 epoll client fd\n→ Dispatcher 写 server fd\n→ App 端 epoll 唤醒 → 读事件", "risk": "fd 泄漏（窗口未 unregisterInputChannel）→ 残留 InputChannel + 不可回收的 SharedMemory。"}, {"id": "receiver", "n": "10", "t": "InputEventReceiver (App 端)", "arch": "rx", "one": "ViewRootImpl$WindowInputEventReceiver —— App 端接收并分发到 View", "archWhy": "InputEventReceiver 是「App 端最后一公里」：从 InputChannel 收事件 → 转 MotionEvent → 派发到 View 树。", "provide": ["InputEventReceiver", "InputStage 责任链", "ViewPreIme / ViewPostIme", "onInputEvent"], "consume": ["View.dispatchTouchEvent", "View.onTouchEvent", "WindowInputEventReceiver", "InputStage 派发"], "toOthers": "对 Dispatcher：app 端入口；对 View 树：事件源头；对 ANR：finishInput 是 ack 动作。", "flow": "InputChannel 唤醒\n→ InputEventReceiver.onInputEvent\n→ InputStage 责任链（ViewPreIme / IME / ViewPostIme）\n→ View.dispatchTouchEvent\n→ finishInput ack", "risk": "onInputEvent 同步卡死 → ANR；finishInput 漏调 → ANR 误判。"}, {"id": "anr", "n": "11", "t": "ANR 5s 检测", "arch": "gv", "one": "inputDispatchingTimedOut (5s) —— App 主线程未及时 ack", "archWhy": "Input ANR 是「系统认为你卡了」的硬证据：5s 内 App 未调 finishInput → Dispatcher 调 AMS inputDispatchingTimedOut → 抓 traces + 写 /data/anr。", "provide": ["inputDispatchingTimedOut", "AnrHelper", "SignalCatcher", "/data/anr dump"], "consume": ["InputDispatcher 计时", "AMS 处置", "dumpsys input", "ANR trace"], "toOthers": "对 AMS：ANR 入口；对 App：traces 落盘；对稳定性：四类 ANR 之一（Input 5s / Broadcast FG 10s / Service 20s / Provider 10s）。", "flow": "Dispatcher 派发事件 → 启动 ANR 计时器 (5s)\n→ App ack → 重置\n→ 超时 → 调 AMS inputDispatchingTimedOut\n→ AnrHelper dump + 写 /data/anr\n→ 决策是否 kill", "risk": "App 主线程长事务 → 触发 ANR；Dispatcher 自身卡 → ANR 误判。"}, {"id": "latency", "n": "12", "t": "Latency 监控 / 调试", "arch": "gv", "one": "dumpsys input / InputLatency / Perfetto tracing —— 可观测真相源", "archWhy": "Input 延迟抖动是「触摸不跟手」的根因。latency 监控 = 触摸事件从 /dev/input 到 View 渲染的总耗时。", "provide": ["dumpsys input", "InputLatency histogram", "perfetto input trace", "input --latency"], "consume": ["Perfetto 全栈 tracing", "OEM 自定义 monitor", "dumpsys input --latency"], "toOthers": "对调试：触摸延迟溯源；对 OEM：高刷 / HDR 适配校准；对稳定：可观测基线。", "flow": "dumpsys input --latency SurfaceView\n→ 输出 event time / dispatch time / consume time\n→ Perfetto 抓 input event 链路\n→ 计算总 latency", "risk": "latency > 100ms → 触摸不跟手；batching 过度 → 帧内多个事件合并丢精度。"}];
+const MX = {"device": {"app": "getInputDevice 枚举", "kernel": "/dev/input 设备节点", "power": "wakeup source"}, "eventhub": {"kernel": "epoll /dev/input/event*", "rd": "唤醒 InputReader", "app": "未直接消费", "binder": "不走 Binder"}, "reader": {"rd": "持续 loopOnce", "dp": "注入 InputDispatcher", "kernel": "epoll 唤醒源"}, "classify": {"rd": "翻译 raw event", "dp": "按类型选策略", "app": "App 收到已分类事件"}, "dispatch": {"app": "InputChannel 写入", "wms": "每帧查焦点", "ams": "ANR 计时 → 上报"}, "focus": {"wms": "findFocusedWindow 真相源", "ams": "mResumedActivity 联动", "app": "决定事件去向"}, "queue": {"app": "wait-queue 满 → ANR", "ams": "ANR 上报", "kernel": "epoll wake 频率"}, "policy": {"app": "App 收到已策略过滤", "rd": "Classifier 翻译后", "dp": "Dispatcher 按策略派发"}, "channel": {"app": "ViewRootImpl 持 client fd", "dp": "Dispatcher 写 server fd", "binder": "绕过 Binder"}, "receiver": {"app": "View 派发", "dp": "finishInput ack", "ams": "finishInput 是 ANR 关键"}, "anr": {"app": "主线程未 ack 触发", "ams": "inputDispatchingTimedOut", "kernel": "traces 落盘"}, "latency": {"app": "触摸延迟溯源", "sf": "高刷 / HDR 适配", "kernel": "epoll + 派发全链路监控"}};
+const STAB = [{"t": "输入卡死", "p": "InputReader 线程挂（死锁 / IO 阻塞 / native crash）→ 整个设备无输入；通常 5s 内无任何触摸事件。", "cmd": "dumpsys input  ·  systrace -t 8 input view"}, {"t": "5s ANR", "p": "App 主线程长事务 / 死锁 → 5s 内未调 finishInput → Dispatcher 调 AMS inputDispatchingTimedOut。", "cmd": "dumpsys input | grep anr  ·  /data/anr/anr_*  ·  ANR trace"}, {"t": "触摸防抖误判", "p": "palm rejection 把手指当手掌 → 屏幕误触；debounce 过长 → 点击延迟。OEM 自定义策略最常踩。", "cmd": "dumpsys input | grep -E 'palm|debounce'  ·  触摸重采样 trace"}, {"t": "InputChannel fd 泄漏", "p": "窗口销毁未 unregisterInputChannel → 残留 InputChannel + 不可回收 SharedMemory；多次切换拖慢。", "cmd": "dumpsys input 计数  ·  /proc/<pid>/fd 数对账"}, {"t": "多指触摸乱序", "p": "多指事件被 batching 后顺序错位 → 手势识别失败（捏合 / 旋转）；常因 VSync 同步 + 多 thread 派发引入。", "cmd": "dumpsys input --latency  ·  Perfetto input 事件流"}, {"t": "Latency 抖动", "p": "触摸总延迟 > 100ms → 触摸不跟手；通常因 Dispatcher 持锁 / SurfaceFlinger 合成抖动 / Choreographer 失帧。", "cmd": "dumpsys input --latency  ·  dumpsys gfxinfo  ·  Perfetto 全栈"}];
+const CONSUMERS = ["app", "wms", "ams", "sf", "kernel", "power", "launcher", "binder"];
+const CONSUMER_LABEL = {"app": "App 运行时", "wms": "WMS", "ams": "AMS", "sf": "SurfaceFlinger", "kernel": "Kernel input", "power": "Power", "launcher": "Launcher/三方", "binder": "Binder"};
+const ARCH_OF = {"device": "src", "eventhub": "src", "reader": "rd", "classify": "rd", "dispatch": "dp", "focus": "dp", "queue": "dp", "policy": "dp", "channel": "rx", "receiver": "rx", "anr": "gv", "latency": "gv"};
+const ARCH_TAG = {src:'A 源头', rd:'B 读取', dp:'C 派发', rx:'D 接收', gv:'E 治理'};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,c.archWhy||'',(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>{
+    const a=ARCH_OF[c.id]||'src';
+    return `<tr>
+      <td class="n">${esc(c.n)}</td>
+      <td class="t">${esc(c.t)}</td>
+      <td><span class="arch-td" data-g="${a}">${ARCH_TAG[a]}</span></td>
+      <td class="one">${esc(c.one)}<br><span style="font-size:.65rem;color:var(--muted)">${esc(c.archWhy||'')}</span></td>
+      <td class="sym">${join(c.provide)}</td>
+      <td class="cons">${join(c.consume)}</td>
+      <td class="cross">${esc(c.toOthers)}</td>
+      <td class="flow">${flowOneLine(c.flow)}</td>
+      <td class="risk">${esc(c.risk)}</td>
+    </tr>`}).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="9">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
+}
+
+function renderMx(){
+  const head='<th class="stub">能力 \\ 消费者</th>'+CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=head;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+renderMain('');
+renderMx();
+renderStab();
+const fi=document.getElementById('q');
+if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
+</script>
+
+</body>
+</html>

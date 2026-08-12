@@ -24,6 +24,7 @@
 | 16 | [ContentProvider 能力地图](16-ContentProvider能力地图.md) | 同款 · 跨进程数据面 |
 | 17 | [AMS × WMS × Input 分层架构图](17-AMS×WMS×Input分层架构图.md) | 交互图 · App/Fwk/Native/Kernel 四层 × AMS/WMS/IMS 三线（类/`struct` 串联 + 三场景流） |
 | 18 | [WMS 能力地图 · 架构师视角](18-WMS能力地图.md) | **能力地图**：显示控制平面（12 项窗口能力 / 5 大架构责任 / 决策树 / 不可替代性） |
+| 19 | [Input 能力地图 · 架构师视角](19-Input能力地图.md) | **能力地图**：输入控制平面（12 项输入能力 / 5 大架构责任 / 决策树 / 不可替代性） |
 
 ### 面试宏观 HTML 地图
 
@@ -35,6 +36,7 @@
 | [内存架构地图](memory-architecture-map.html) | **蓝图检视**：四账本会合 + 释放阀（对齐卷2·15）——站内页见 [11](11-内存分层架构图.md) |
 | [AMS 能力地图](ams-components-map.html) | **能力地图**：控制平面（对齐 9.3/13/15/22）——站内页见 [12](12-AMS四大组件架构图.md) |
 | [WMS 能力地图](wms-components-map.html) | **能力地图**：显示控制平面（12 项 / 5 大责任 / 决策树）——站内页见 [18](18-WMS能力地图.md) |
+| [Input 能力地图](input-components-map.html) | **能力地图**：输入控制平面（12 项 / 5 大责任 / 决策树）——站内页见 [19](19-Input能力地图.md) |
 | [Activity 能力地图](activity-capability-map.html) | **能力地图**：UI 前台门面——站内页见 [13](13-Activity能力地图.md) |
 | [Service 能力地图](service-capability-map.html) | **能力地图**：后台执行面——站内页见 [14](14-Service能力地图.md) |
 | [Broadcast 能力地图](broadcast-capability-map.html) | **能力地图**：事件分发面——站内页见 [15](15-Broadcast能力地图.md) |

@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · series · 新增 Input 能力地图 · 架构师视角
+- **路径**：`input-components-map.html` · `19-Input能力地图.md`；同卷 `index.md`
+- **动作**：卷 7 三姐妹篇收官（控制平面 12-AMS / 显示平面 18-WMS / 输入平面 19-Input）。同款 8 节架构师体例：① 5 大架构责任分组（源头/读取/派发/接收/治理）② 架构坐标（system_server 同心圆 + 责任-能力-运行时对照）③ 6 代历史演进（Froyo → Q-R 关键分水岭 → AOSP 17 延迟观测）④ 12 项能力总表（含 InputDevice / EventHub / InputReader / InputClassifier / InputDispatcher / 焦点路由 / 队列 / 策略 / InputChannel / InputEventReceiver / ANR 5s / Latency 监控）⑤ 8×12 消费矩阵 ⑥ 5 个「为什么这么设计」决策树（含 InputDispatcher 在 system_server / InputChannel 共享内存绕 Binder / ANR 5s 工程经验 / Reader 与 Dispatcher 解耦 / 触摸与按键走不同路径）⑦ 6 项稳定性速查（输入卡死 / 5s ANR / 触摸防抖 / fd 泄漏 / 多指乱序 / Latency 抖动）⑧ 7 大不可替代性论证（App/WMS/AMS/Kernel/SurfaceFlinger/Power/Launcher）
+- **摘要**：与 AMS / WMS 形成「控制平面 / 显示平面 / 输入平面」三姐妹篇；5 大责任分组体例便于面试快速对照
+- **关联**：卷7 · 卷2·14 (WMS) · 17 (Input) · 22 · E12
+
 ### 2026-08-12 · site · 全库脱敏（本机用户名 + 某OEM/品牌指纹）
 - **路径**：正文 / about / 版本分析静态报告 / 简历；脚本 `00-Meta/scripts/desensitize_repo.py`
 - **动作**：本机 Windows 用户路径→`demo.user`；厂商名/品牌/`com.<vendor>.*`/内网单号前缀等替换为 OEM/CASE 占位；冷门路径改 `va-dev-20260122`
