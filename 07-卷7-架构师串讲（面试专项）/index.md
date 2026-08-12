@@ -15,6 +15,7 @@
 | 07 | [系统冷开机优化：5 段诊断 + 10 手段 + 5 业内实践](07-系统冷开机优化：5段诊断+10手段+5业内实践.md) | 优化方法论型 · 与 05 镜像 |
 | 08 | [Binder 分层架构图](08-Binder分层架构图.md) | 交互图 · Client\|Server 类名/`struct`（站内 iframe） |
 | 09 | [cgroup × oom_adj 调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) | 交互图 · OomAdj 扇出 CPU/IO |
+| 10 | [IO 分层架构图](10-IO分层架构图.md) | 交互图 · App→VFS→PageCache→Block→UFS 类/`struct` |
 
 ### 面试宏观 HTML 地图
 
@@ -22,5 +23,6 @@
 |------|------|
 | [Binder 架构地图](binder-architecture-map.html) | 分层 Client\|Server 架构图（类名 / `struct` 对照，对齐卷2·12）——站内页见 [08](08-Binder分层架构图.md) |
 | [cgroup × oom_adj × CPU × IO](cgroup-oomadj-cpu-io-map.html) | OomAdj 扇出调度组串联——站内页见 [09](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
+| [IO 架构地图](io-architecture-map.html) | IO 全链路分层（类名 / `struct`，对齐卷2·16）——站内页见 [10](10-IO分层架构图.md) |
 
 更完整的导读见 [README](README.md)。

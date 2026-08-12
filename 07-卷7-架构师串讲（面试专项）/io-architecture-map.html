@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IO 分层架构图 — 类 / 结构体对照（卷2·16）</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a222c;
+    --panel2: #232d3a;
+    --line: #3a4a5c;
+    --text: #e8eef4;
+    --muted: #8b9aab;
+    --accent: #3dd6c3;
+    --app: #5b8def;
+    --fwk: #e5c07b;
+    --vfs: #c27bea;
+    --pc: #98c379;
+    --blk: #e06c75;
+    --dev: #56b6c2;
+    --ok: #98c379;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "IBM Plex Sans", "Noto Sans SC", "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1100px 560px at 8% -10%, #1a3540 0%, transparent 55%),
+      radial-gradient(900px 480px at 100% 0%, #2a2818 0%, transparent 48%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header { padding: 2rem 1.5rem .85rem; max-width: 1180px; margin: 0 auto; }
+  header h1 {
+    font-family: "IBM Plex Serif", "Noto Serif SC", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.4rem, 2.8vw, 2rem);
+    margin: 0 0 .45rem;
+    letter-spacing: -0.02em;
+  }
+  header p { color: var(--muted); margin: 0; max-width: 60rem; font-size: .92rem; }
+  .badge {
+    display: inline-block; margin-top: .75rem; margin-right: .35rem;
+    padding: .18rem .5rem; border: 1px solid var(--line); border-radius: 999px;
+    font-size: .72rem; color: var(--accent);
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem 2.8rem; }
+  section {
+    margin-top: 1.5rem;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 1.15rem 1.25rem 1.3rem;
+  }
+  section h2 {
+    margin: 0 0 .75rem; font-size: 1.02rem; font-weight: 600;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  section h2 .n {
+    width: 1.45rem; height: 1.45rem; border-radius: 50%;
+    background: var(--accent); color: #04201c; font-size: .78rem;
+    display: grid; place-items: center; font-weight: 700; flex-shrink: 0;
+  }
+  .verdict {
+    border-left: 3px solid var(--accent); padding: .7rem .95rem;
+    background: #142028; border-radius: 0 10px 10px 0; font-size: .9rem;
+  }
+  .verdict strong { color: var(--accent); }
+  code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .74rem;
+    background: #0c1117; padding: .08rem .3rem; border-radius: 4px; color: #b8d4ff;
+  }
+  .arch-legend {
+    display: flex; flex-wrap: wrap; gap: .55rem 1.1rem;
+    margin-bottom: .9rem; font-size: .78rem; color: var(--muted);
+  }
+  .arch-legend span::before {
+    content: ""; display: inline-block; width: .65rem; height: .65rem;
+    border-radius: 2px; margin-right: .35rem; vertical-align: -1px;
+  }
+  .lg-app::before { background: var(--app); }
+  .lg-fwk::before { background: var(--fwk); }
+  .lg-vfs::before { background: var(--vfs); }
+  .lg-pc::before { background: var(--pc); }
+  .lg-blk::before { background: var(--blk); }
+  .lg-dev::before { background: var(--dev); }
+  .stack { display: grid; gap: .5rem; }
+  .layer {
+    border-radius: 10px; border: 1px solid var(--line);
+    padding: .65rem .8rem; position: relative; overflow: hidden;
+  }
+  .layer::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  }
+  .layer.app { background: color-mix(in srgb, var(--app) 10%, var(--panel2)); }
+  .layer.app::before { background: var(--app); }
+  .layer.fwk { background: color-mix(in srgb, var(--fwk) 10%, var(--panel2)); }
+  .layer.fwk::before { background: var(--fwk); }
+  .layer.vfs { background: color-mix(in srgb, var(--vfs) 10%, var(--panel2)); }
+  .layer.vfs::before { background: var(--vfs); }
+  .layer.pc { background: color-mix(in srgb, var(--pc) 10%, var(--panel2)); }
+  .layer.pc::before { background: var(--pc); }
+  .layer.blk { background: color-mix(in srgb, var(--blk) 10%, var(--panel2)); }
+  .layer.blk::before { background: var(--blk); }
+  .layer.dev { background: color-mix(in srgb, var(--dev) 10%, var(--panel2)); }
+  .layer.dev::before { background: var(--dev); }
+  .layer-top {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem .85rem; margin-bottom: .3rem;
+  }
+  .layer-tag {
+    font-size: .7rem; font-weight: 700; letter-spacing: .05em;
+    padding: .12rem .4rem; border-radius: 6px; border: 1px solid;
+  }
+  .layer.app .layer-tag { color: #9bbcff; border-color: color-mix(in srgb, var(--app) 50%, transparent); }
+  .layer.fwk .layer-tag { color: var(--fwk); border-color: color-mix(in srgb, var(--fwk) 50%, transparent); }
+  .layer.vfs .layer-tag { color: #ddb0f5; border-color: color-mix(in srgb, var(--vfs) 50%, transparent); }
+  .layer.pc .layer-tag { color: var(--pc); border-color: color-mix(in srgb, var(--pc) 50%, transparent); }
+  .layer.blk .layer-tag { color: #f0a0a6; border-color: color-mix(in srgb, var(--blk) 50%, transparent); }
+  .layer.dev .layer-tag { color: var(--dev); border-color: color-mix(in srgb, var(--dev) 50%, transparent); }
+  .layer h3 { margin: 0; font-size: .9rem; }
+  .layer .path {
+    font-family: "IBM Plex Mono", monospace; font-size: .68rem; color: var(--muted); margin: .15rem 0 .4rem;
+  }
+  .names { display: flex; flex-wrap: wrap; gap: .28rem; }
+  .name {
+    font-family: "IBM Plex Mono", monospace; font-size: .7rem;
+    padding: .16rem .38rem; border-radius: 5px; background: #0c1117;
+    border: 1px solid var(--line); color: #d4e2f5;
+  }
+  .name.cls { border-color: color-mix(in srgb, var(--app) 45%, var(--line)); color: #b8d4ff; }
+  .name.fw { border-color: color-mix(in srgb, var(--fwk) 45%, var(--line)); color: #f0d9a0; }
+  .name.str { border-color: color-mix(in srgb, var(--blk) 50%, var(--line)); color: #f0a0a6; }
+  .name.fn { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--accent); }
+  .name.note { color: var(--muted); border-style: dashed; }
+  .arrow-down { text-align: center; color: var(--muted); font-size: .72rem; letter-spacing: .1em; padding: .05rem 0; }
+  .boundary {
+    text-align: center; font-family: "IBM Plex Mono", monospace; font-size: .72rem;
+    color: var(--accent); padding: .35rem; margin: .1rem 0;
+    border-top: 1px dashed color-mix(in srgb, var(--accent) 50%, var(--line));
+    border-bottom: 1px dashed color-mix(in srgb, var(--accent) 50%, var(--line));
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: .5rem .4rem; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .72rem; letter-spacing: .04em; }
+  tr:hover td { background: #1c2733; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
+  .tab {
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    padding: .3rem .65rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .78rem;
+  }
+  .tab.active { color: #04201c; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .flow {
+    font-family: "IBM Plex Mono", monospace; font-size: .72rem;
+    background: #0c1117; border: 1px solid var(--line); border-radius: 10px;
+    padding: .85rem 1rem; overflow-x: auto; white-space: pre; color: #c8d6e5; line-height: 1.4;
+  }
+  .flow .c { color: #9bbcff; }
+  .flow .s { color: var(--fwk); }
+  .flow .k { color: #f0a0a6; }
+  .flow .p { color: var(--pc); }
+  .flow .m { color: var(--muted); }
+  .flow .ok { color: var(--ok); }
+  .flow .d { color: var(--dev); }
+  .grid2 { display: grid; gap: .7rem; }
+  @media (min-width: 800px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .grid3 { display: grid; gap: .7rem; }
+  @media (min-width: 900px) { .grid3 { grid-template-columns: 1fr 1fr 1fr; } }
+  .mini {
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: .75rem .85rem;
+  }
+  .mini h3 { margin: 0 0 .35rem; font-size: .85rem; }
+  .mini p { margin: 0; color: var(--muted); font-size: .8rem; }
+  footer {
+    max-width: 1180px; margin: 0 auto; padding: 0 1.5rem 2.2rem;
+    color: var(--muted); font-size: .75rem;
+  }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>IO 分层架构图 · 类名 / 结构体对照</h1>
+  <p>对齐卷 2 第 16 章（16.A 全链路 · 16.B 存储栈 · 16.C DM）。自上而下：App → Framework/Vold → VFS → Page Cache/FS → Block/调度 → DM → 驱动/UFS。框内为面试可点名的类与 <code>struct</code>。</p>
+  <span class="badge">AOSP android-17.0.0_r1 + android17-6.18 GKI</span>
+  <span class="badge">素材：16-IO 与存储 / A01–A11 · B04–B17 · C02</span>
+</header>
+
+<main>
+  <section>
+    <h2><span class="n">0</span>读图口令</h2>
+    <div class="verdict">
+      <strong>文件 IO = 一条向下变「块」的管道：</strong>
+      用户态 <code>read/write</code> → VFS <code>file_operations</code> 多态 →
+      Page Cache（命中则返回，未命中 <code>submit_bio</code>）→
+      <code>bio</code> 合成 <code>request</code> → BFQ/mq-deadline → 驱动 DMA → UFS/eMMC。
+      Android 多一层：外部存储常走 <code>FUSE</code>；挂载协调走 <code>StorageManagerService</code> + <code>vold</code>；动态分区走 <code>mapped_device</code>。
+      卡顿时先问：卡在缺页、脏页回写、FUSE daemon，还是 blk-mq/BFQ 排队？
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span>分层总图（上→下）</h2>
+    <div class="arch-legend">
+      <span class="lg-app">App / libc</span>
+      <span class="lg-fwk">Framework / Vold</span>
+      <span class="lg-vfs">VFS</span>
+      <span class="lg-pc">Page Cache / FS</span>
+      <span class="lg-blk">Block / 调度 / DM</span>
+      <span class="lg-dev">驱动 / 设备</span>
+    </div>
+    <div class="stack">
+      <div class="layer app">
+        <div class="layer-top"><span class="layer-tag">L1 APP</span><h3>业务 IO API</h3></div>
+        <div class="path">java.io / android.content / bionic</div>
+        <div class="names">
+          <span class="name cls">java.io.File</span>
+          <span class="name cls">FileInputStream</span>
+          <span class="name cls">RandomAccessFile</span>
+          <span class="name cls">ContentResolver</span>
+          <span class="name cls">MediaStore</span>
+          <span class="name cls">StorageManager</span>
+          <span class="name fn">open/read/write/mmap</span>
+          <span class="name note">bionic libc → syscall</span>
+        </div>
+      </div>
+      <div class="arrow-down">↓ Binder / JNI</div>
+      <div class="layer fwk">
+        <div class="layer-top"><span class="layer-tag">L2 FWK · VOLD</span><h3>挂载 · 配额 · 外部存储协调</h3></div>
+        <div class="path">frameworks/base/.../storage · system/vold/</div>
+        <div class="names">
+          <span class="name fw">StorageManagerService</span>
+          <span class="name fw">StorageSessionController</span>
+          <span class="name fw">VolumeInfo / DiskInfo</span>
+          <span class="name fw">VolumeManager</span>
+          <span class="name fw">NetlinkManager</span>
+          <span class="name fw">CommandListener</span>
+          <span class="name fw">vold</span>
+          <span class="name fw">sdcard / fuse daemon</span>
+          <span class="name fn">mount / encrypt / checkpoint</span>
+          <span class="name note">uevent → Netlink → VolumeManager</span>
+        </div>
+      </div>
+      <div class="boundary">═══ syscall：ksys_read / ksys_write / vfs_read / vfs_write / do_mmap ═══</div>
+      <div class="layer vfs">
+        <div class="layer-top"><span class="layer-tag">L3 VFS</span><h3>统一文件抽象 · 路径 · 多态分发</h3></div>
+        <div class="path">fs/read_write.c · fs/open.c · fs/namei.c · fs/dcache.c</div>
+        <div class="names">
+          <span class="name str">struct file</span>
+          <span class="name str">struct inode</span>
+          <span class="name str">struct dentry</span>
+          <span class="name str">struct super_block</span>
+          <span class="name str">struct file_operations</span>
+          <span class="name str">struct inode_operations</span>
+          <span class="name str">struct kiocb</span>
+          <span class="name str">struct iov_iter</span>
+          <span class="name fn">vfs_read / vfs_write</span>
+          <span class="name fn">path_lookupat</span>
+          <span class="name fn">f_op-&gt;read_iter</span>
+        </div>
+      </div>
+      <div class="arrow-down">↓ 命中缓存 or miss → IO</div>
+      <div class="layer pc">
+        <div class="layer-top"><span class="layer-tag">L4 PAGE CACHE · FS</span><h3>缓冲 · 预读 · 具体文件系统</h3></div>
+        <div class="path">mm/filemap.c · mm/readahead.c · mm/page-writeback.c · fs/{f2fs,ext4,erofs,fuse}/</div>
+        <div class="names">
+          <span class="name str">struct address_space</span>
+          <span class="name str">struct folio / page</span>
+          <span class="name str">address_space_operations</span>
+          <span class="name fn">filemap_read / filemap_get_pages</span>
+          <span class="name fn">page_cache_ra / readahead</span>
+          <span class="name fn">balance_dirty_pages</span>
+          <span class="name fn">writeback_sb_inodes</span>
+          <span class="name fw">f2fs_file_operations</span>
+          <span class="name fw">ext4_file_operations</span>
+          <span class="name fw">erofs_file_operations</span>
+          <span class="name fw">fuse_file_operations</span>
+          <span class="name str">fuse_conn / fuse_req / fuse_inode</span>
+          <span class="name note">O_DIRECT → fs/direct-io.c 跳过 cache</span>
+        </div>
+      </div>
+      <div class="arrow-down">↓ submit_bio</div>
+      <div class="layer blk">
+        <div class="layer-top"><span class="layer-tag">L5 BLOCK · SCHED · DM</span><h3>bio → request · 调度 · 限流 · 映射</h3></div>
+        <div class="path">block/blk-core.c · blk-mq.c · bfq-iosched.c · blk-throttle.c · drivers/md/dm-*.c</div>
+        <div class="names">
+          <span class="name str">struct bio</span>
+          <span class="name str">struct bio_vec</span>
+          <span class="name str">struct request</span>
+          <span class="name str">struct request_queue</span>
+          <span class="name str">struct blk_mq_hw_ctx</span>
+          <span class="name str">struct blk_mq_tags</span>
+          <span class="name str">struct block_device</span>
+          <span class="name str">struct gendisk</span>
+          <span class="name fn">submit_bio</span>
+          <span class="name fn">blk_mq_make_request</span>
+          <span class="name fn">blk_mq_get_request</span>
+          <span class="name fn">blk_attempt_bio_merge</span>
+          <span class="name fw">bfq_iosched / mq-deadline</span>
+          <span class="name fw">blk-throttle · io.weight</span>
+          <span class="name str">struct mapped_device</span>
+          <span class="name str">struct dm_target</span>
+          <span class="name fn">dm_target.map(bio)</span>
+          <span class="name note">dm-linear / crypt / default-key / snapshot / verity</span>
+        </div>
+      </div>
+      <div class="arrow-down">↓ queue_rq · DMA · IRQ</div>
+      <div class="layer dev">
+        <div class="layer-top"><span class="layer-tag">L6 DRIVER · HW</span><h3>命令队列 · 闪存 · FTL</h3></div>
+        <div class="path">drivers/ufs/ · drivers/mmc/ · drivers/nvme/ · drivers/block/zram/</div>
+        <div class="names">
+          <span class="name str">struct ufs_hba</span>
+          <span class="name fn">ufshcd_queuecommand</span>
+          <span class="name fn">blk_mq_ops.queue_rq</span>
+          <span class="name note">UFS CQ / eMMC HS400 / NVMe SQ-CQ</span>
+          <span class="name note">FTL · GC · WriteBooster · HPB</span>
+          <span class="name str">zram</span>
+          <span class="name note">swap IO → mm/page_io.c</span>
+        </div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.8rem;margin:.85rem 0 0">
+      系列对照：A01 §2.1 六层链路 · B04 §2.1 四层物理架构 · B08 FUSE · B17 StorageManager/Vold · C02 DM 双态 · A02/A03 Block+调度 · A04 cgroup IO · A07/A10 VFS+Page Cache。
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>对象映射表（按层）</h2>
+    <table>
+      <thead>
+        <tr><th>层</th><th>用户可见 / 类</th><th>内核核心 struct / 函数</th><th>系列篇</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>App</td>
+          <td><code>File</code> · <code>ContentResolver</code> · <code>StorageManager</code></td>
+          <td>bionic <code>read</code>/<code>write</code>/<code>mmap</code></td>
+          <td>B04 / B18</td>
+        </tr>
+        <tr>
+          <td>挂载协调</td>
+          <td><code>StorageManagerService</code> · <code>vold</code></td>
+          <td><code>VolumeManager</code> · <code>NetlinkManager</code> · uevent</td>
+          <td>B17 / B21</td>
+        </tr>
+        <tr>
+          <td>VFS</td>
+          <td>fd → <code>struct file</code></td>
+          <td><code>inode</code> · <code>dentry</code> · <code>super_block</code> · <code>file_operations</code></td>
+          <td>A07 / A08 / A09</td>
+        </tr>
+        <tr>
+          <td>Page Cache</td>
+          <td>缓冲读写语义</td>
+          <td><code>address_space</code> · <code>folio</code> · <code>filemap_*</code> · <code>readahead</code></td>
+          <td>A05 / A10</td>
+        </tr>
+        <tr>
+          <td>具体 FS</td>
+          <td><code>/data</code> f2fs · <code>/system</code> erofs · ext4</td>
+          <td><code>*_file_operations</code> · journal/GC/checkpoint</td>
+          <td>B12–B14 / B22–B23</td>
+        </tr>
+        <tr>
+          <td>FUSE 外置</td>
+          <td>MediaProvider / sdcard daemon</td>
+          <td><code>fuse_conn</code> · <code>fuse_req</code> · <code>fuse_file_read_iter</code></td>
+          <td>B08 / B19 / B20</td>
+        </tr>
+        <tr>
+          <td>Block</td>
+          <td>—</td>
+          <td><code>bio</code> · <code>request</code> · <code>blk_mq_hw_ctx</code> · <code>submit_bio</code></td>
+          <td>A03 / B15</td>
+        </tr>
+        <tr>
+          <td>调度 / 限流</td>
+          <td>cgroup <code>io.weight</code> · ionice</td>
+          <td>BFQ · mq-deadline · <code>blk-throttle</code></td>
+          <td>A02 / A04 · 卷7·03</td>
+        </tr>
+        <tr>
+          <td>DM</td>
+          <td>dynamic partitions / FBE / AVB</td>
+          <td><code>mapped_device</code> · <code>dm_target</code> · <code>dm_task</code></td>
+          <td>16.C / B16</td>
+        </tr>
+        <tr>
+          <td>设备</td>
+          <td>UFS / eMMC / NVMe</td>
+          <td><code>ufs_hba</code> · queue_rq · FTL/GC</td>
+          <td>B09 / A01 L6</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>关键路径符号链</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="read" type="button">缓冲读</button>
+      <button class="tab" data-tab="write" type="button">写 / 回写</button>
+      <button class="tab" data-tab="fuse" type="button">FUSE 外置</button>
+      <button class="tab" data-tab="cgroup" type="button">cgroup IO</button>
+      <button class="tab" data-tab="dm" type="button">DM 映射</button>
+    </div>
+
+    <div id="tab-read" class="panel active">
+      <div class="flow"><span class="c">FileInputStream.read</span> / bionic read(fd)
+  → <span class="ok">ksys_read</span> → <span class="ok">vfs_read</span>
+  → <span class="k">file-&gt;f_op-&gt;read_iter</span>          <span class="m">// 多态：f2fs/ext4/fuse…</span>
+  → <span class="p">filemap_read / filemap_get_pages</span>
+       · hit  → copy_to_iter → 返回
+       · miss → <span class="p">page_cache_ra_unbounded</span>
+  → alloc folio → <span class="k">a_ops-&gt;read_folio</span>
+  → <span class="k">submit_bio(bio)</span>
+  → <span class="k">blk_mq_make_request</span> → merge/plug
+  → <span class="s">bfq / mq-deadline</span> 选队
+  → <span class="d">queue_rq</span> → UFS CQ → IRQ complete
+  → <span class="k">bio_endio</span> → 解锁 folio → 拷贝用户缓冲</div>
+    </div>
+
+    <div id="tab-write" class="panel">
+      <div class="flow"><span class="c">write(fd)</span> → <span class="ok">vfs_write</span> → <span class="p">filemap_write</span>
+  → 标脏 folio / <span class="p">address_space</span>
+  →（多数路径此刻不立刻下盘）
+
+<span class="m">// 回写触发</span>
+<span class="p">balance_dirty_pages_ratelimited</span>
+  / pdflush · <span class="p">wb_workfn</span> · fsync
+  → <span class="p">writeback_sb_inodes</span>
+  → <span class="k">a_ops-&gt;writepages</span>
+  → <span class="k">submit_bio</span>（写方向）
+  → Block 调度 → 设备
+
+<span class="m">// 稳定性：脏页过多 → 前台写被限速；jbd2/f2fs_gc 可放大延迟</span></div>
+    </div>
+
+    <div id="tab-fuse" class="panel">
+      <div class="flow"><span class="c">App read(/storage/emulated/...)</span>
+  → VFS → <span class="k">fuse_file_read_iter</span>
+  → 组 <span class="k">fuse_req</span> → 挂到 <span class="k">fuse_conn</span> 队列
+  → wakeup <span class="s">sdcard / MediaProvider daemon</span>
+  → daemon 读 <span class="ok">/dev/fuse</span> → 处理 → 写回
+  → <span class="k">fuse_req</span> end → 返回 App
+
+<span class="m">卡点：daemon 忙 / 锁（B20 四类）/ passthrough 未命中 → 主线程 D 状态</span>
+<span class="m">对比旧路径：</span> sdcardfs 内核直通（已退场）</div>
+    </div>
+
+    <div id="tab-cgroup" class="panel">
+      <div class="flow"><span class="m">// 与卷7 cgroup 图呼应：OomAdj → setProcessGroup → profiles</span>
+App 切后台
+  → <span class="s">JoinCgroup(blkio, background)</span>
+  → <span class="k">/dev/blkio/background/tasks</span>
+  → BFQ 读 <span class="k">blkio.bfq.weight</span>（低权）
+
+前台 / top-app：常留在 blkio <span class="ok">根组</span>（High/MaxIoPriority）
+
+<span class="m">另路：</span> <span class="k">blk-throttle</span>（io.max）硬限带宽
+<span class="m">进程视角：</span> 主线程 read 可进 <span class="k">TASK_UNINTERRUPTIBLE</span>（D）→ ANR</div>
+    </div>
+
+    <div id="tab-dm" class="panel">
+      <div class="flow"><span class="s">vold / fs_mgr</span> → libdevmapper <span class="s">dm_task_*</span>
+  → ioctl → 内核创建 <span class="k">mapped_device</span>
+  → 挂 <span class="k">dm_target</span> 表（linear / crypt / default-key / verity …）
+
+IO：<span class="k">submit_bio</span> → DM <span class="k">__split_and_process_bio</span>
+  → <span class="k">ti-&gt;map(bio)</span> 改写 bi_bdev / 扇区
+  → 再 submit 到底层真实块设备
+
+<span class="m">Android 17：动态分区 · FBE · AVB 多挂在 DM Target 链上</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Block 五件套关系（A03）</h2>
+    <div class="flow"><span class="m">// 面试默写：一次未命中读如何变成磁盘命令</span>
+
+<span class="p">folio</span>（Page Cache 未命中）
+  └─ 组装 <span class="k">bio</span> + <span class="k">bio_vec[]</span>（page, offset, len）
+        bi_bdev → <span class="k">block_device</span> / <span class="k">gendisk</span>
+        └─ <span class="ok">submit_bio</span>
+              └─ <span class="k">blk_mq_make_request</span>
+                    · plug 列表合并相邻 bio
+                    · 取 <span class="k">request</span>（<span class="k">blk_mq_tags</span>）
+                    · 挂到 <span class="k">blk_mq_hw_ctx</span> 软件/硬件队列
+                    · 调度器（BFQ 按 weight / deadline 按期限）
+                    └─ <span class="d">mq_ops-&gt;queue_rq</span> → 设备
+
+<span class="m">完成：</span> IRQ → <span class="k">blk_mq_complete_request</span> → <span class="k">bio_endio</span> → 解锁 folio</div>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>IO ↔ MM ↔ Process 耦合（A01）</h2>
+    <div class="grid3">
+      <div class="mini">
+        <h3>① Page Cache</h3>
+        <p>MM 与 IO 共享对象：<code>address_space</code> 挂在 inode；命中免磁盘，未命中变 bio。</p>
+      </div>
+      <div class="mini">
+        <h3>② dirty / swap</h3>
+        <p>回写与 zRAM/swap 都走 Block；内存紧时 reclaim 反向打 IO（A05）。</p>
+      </div>
+      <div class="mini">
+        <h3>③ D 状态 / 调度</h3>
+        <p>进程卡在 IO → <code>TASK_UNINTERRUPTIBLE</code>；cgroup io.weight 与 CFS 组并行落地（A06 · A04）。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>风险速查（面试 / oncall）</h2>
+    <table>
+      <thead><tr><th>现象</th><th>优先怀疑层</th><th>首查符号 / 工具</th></tr></thead>
+      <tbody>
+        <tr><td>冷启动慢、大量缺页</td><td>L4 Page Cache</td><td><code>filemap</code> / readahead · simpleperf page_fault</td></tr>
+        <tr><td>主线程 ANR，栈在 read</td><td>L3–L6 或 FUSE</td><td>D 状态 · FUSE daemon · Perfetto</td></tr>
+        <tr><td>切后台 IO 饿死前台</td><td>L5 调度 / cgroup</td><td><code>blkio.bfq.weight</code> · 卷7 cgroup 图</td></tr>
+        <tr><td>写卡顿、fsync 慢</td><td>L4 回写 · journal/GC</td><td>jbd2 · f2fs_gc · dirty 比例</td></tr>
+        <tr><td>外置存储偶发卡死</td><td>FUSE</td><td><code>fuse_req</code> · B20 锁链</td></tr>
+        <tr><td>分区/加密挂载失败</td><td>L2 + DM</td><td>vold · <code>mapped_device</code> · dm-crypt</td></tr>
+        <tr><td>随机读延迟尖刺</td><td>L6 UFS</td><td>CQ 深度 · GC · B09</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>真机自证命令</h2>
+    <div class="flow"># 进程在等什么
+cat /proc/&lt;pid&gt;/stack | head
+cat /proc/&lt;pid&gt;/io
+
+# 块层与调度
+cat /sys/block/sd*/queue/scheduler
+cat /dev/blkio/background/blkio.bfq.weight 2&gt;/dev/null
+cat /proc/&lt;pid&gt;/cgroup | grep -E "blkio|io"
+
+# FUSE / 挂载
+mount | grep -E "fuse|f2fs|erofs|dm-"
+ps -A | grep -E "fuse|sdcard|vold"
+
+# DM
+ls -l /dev/block/mapper/
+dmsetup table 2&gt;/dev/null | head
+
+# 脏页 / 回写压力
+cat /proc/meminfo | grep -E "Dirty|Writeback"</div>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>下钻正文</h2>
+    <div class="grid2">
+      <div class="mini">
+        <h3>卷 2 · 第 16 章</h3>
+        <p>16.A 调度/Block/VFS/PageCache · 16.B 存储栈/FUSE/Vold · 16.C Device Mapper。目录：<code>02-卷2-核心机制/16-IO 与存储/</code></p>
+      </div>
+      <div class="mini">
+        <h3>卷 7 姊妹图</h3>
+        <p>Binder 分层图 · cgroup×oom_adj 调度组图（IO weight 扇出）。本图管「IO 管道全层符号」。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  对齐：A01 全链路 · A02/A03 Block+调度 · A04 cgroup · A07/A08/A10 VFS+PageCache · B04/B08/B17 存储栈 · C02 DM · B09 设备<br/>
+  文件：07-卷7-架构师串讲（面试专项）/io-architecture-map.html
+</footer>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

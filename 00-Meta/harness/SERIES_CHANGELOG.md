@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · series · 卷7 IO 分层架构图（10 + HTML）上站
+- **路径**：`07-卷7-架构师串讲（面试专项）/10-IO分层架构图.md` · `io-architecture-map.html`；`index.md` / `README.md`
+- **动作**：新增 IO 全链路分层交互图（对齐卷2·16）及站内 iframe 壳页；纳入卷目录与 HTML 地图表
+- **摘要**：与 Binder/cgroup 图并列，面试可按层点到 file/inode/bio/request
+- **关联**：卷7 面试专项
+
 ### 2026-08-12 · site · 同目录任意 HTML 自动生成站内壳页
 - **路径**：`00-Meta/scripts/prepare_web_docs.py`（`ensure_html_map_shells`）；`07-…/README.md`
 - **动作**：公开卷内 `*.html` 若无手写嵌入页，则自动写 `map-<stem>.md`（iframe + 全屏链）；已有 08/09 等手写壳则跳过且不双挂
