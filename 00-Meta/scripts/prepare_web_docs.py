@@ -323,23 +323,31 @@ def _series_list_items(
                 repo_root=REPO_ROOT,
             )
         )
-    # 同目录配套 HTML 图示（静态页，不经 Markdown 渲染）
-    for html_path in sorted(target_dir.glob("*.html"), key=lambda p: p.name.lower()):
-        title = _companion_html_title(html_path)
-        items.append(
-            ArticleListItem(
-                href=f"{link_prefix}{html_path.name}",
-                title=title,
-                index="图",
-                summary="交互图示 · 独立 HTML",
+    # 同目录配套 HTML：若已有 08/09 等 Markdown 壳页则不再重复挂「图」条目
+    # （壳页进 nav + iframe；.html 仍作静态资源供全屏 / iframe src）
+    has_map_shell = any(
+        p.is_file()
+        and p.suffix.lower() == ".md"
+        and ("架构图" in p.stem or "串联图" in p.stem)
+        for p in target_dir.iterdir()
+    )
+    if not has_map_shell:
+        for html_path in sorted(target_dir.glob("*.html"), key=lambda p: p.name.lower()):
+            title = _companion_html_title(html_path)
+            items.append(
+                ArticleListItem(
+                    href=to_site_href(f"{link_prefix}{html_path.name}"),
+                    title=title,
+                    index="图",
+                    summary="交互图示 · 独立 HTML",
+                )
             )
-        )
     return items
 
 
 _COMPANION_HTML_TITLES: dict[str, str] = {
     "cgroup-oomadj-cpu-io-map.html": "cgroup × oom_adj × CPU × IO 调度组串联图",
-    "binder-architecture-map.html": "Binder 架构地图（面试宏观）",
+    "binder-architecture-map.html": "Binder 分层架构图（类名/结构体）",
 }
 
 

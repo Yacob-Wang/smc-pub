@@ -5,6 +5,18 @@
 
 ## 最新
 
+### 2026-08-12 · web · 卷7 Binder/cgroup 架构图进站（iframe + docs）
+- **路径**：`07-卷7-架构师串讲（面试专项）/08-Binder分层架构图.md` · `09-cgroup-oomadj-CPU-IO调度组串联图.md`；`binder-architecture-map.html` / `cgroup-oomadj-cpu-io-map.html`；`00-Meta/web/stylesheets/extra.css`（`.jk-html-map`）；`prepare_web_docs.py`
+- **动作**：Markdown 壳页 iframe 嵌入（`use_directory_urls` 下 src 用 `../`）；有壳页时落地列表不再重复挂裸 HTML；站内可进图亦可全屏 HTML
+- **摘要**：GitHub Pages / mkdocs 卷 7 导航可看图
+- **关联**：卷7 面试专项
+
+### 2026-08-12 · series · 卷7 Binder HTML 改为分层类名/结构体架构图
+- **路径**：`07-卷7-架构师串讲（面试专项）/binder-architecture-map.html`
+- **动作**：按卷2·12（01–06）重画：Client|Server 分层总图与对象映射；面试可按层点名到类与 struct
+- **摘要**：细节仍下钻第 12 章
+- **关联**：卷7 面试专项
+
 ### 2026-08-12 · site · 卷7 独立 HTML 图示纳入 Pages 构建
 - **路径**：`00-Meta/scripts/content_policy.py`（`ASSET_SUFFIXES`+`.html`）；`feed_cards.to_site_href`；`prepare_web_docs._series_list_items`；`01`/`03`/`README` 入口链；`cgroup-oomadj-cpu-io-map.html`
 - **动作**：`.html` 可拷入 `docs/`；卷落地页列出配套图示；正文用 `../` 适配 directory URLs；顺带覆盖已有 `binder-architecture-map.html`

@@ -55,8 +55,8 @@
 
 | 文件 | 面试用途 |
 |------|---------|
-| [binder-architecture-map.html](binder-architecture-map.html) | Binder 四层栈 · T0–T6 调用旅程 · sync/oneway/线程池 Tab · ANR 30 秒分流 · 三道口述题 |
-| [cgroup-oomadj-cpu-io-map.html](cgroup-oomadj-cpu-io-map.html) | OomAdj 如何并行落地 CPU/IO/oom_score_adj |
+| [binder-architecture-map.html](binder-architecture-map.html) | 静态全屏 HTML；站内嵌入见 [08-Binder分层架构图](08-Binder分层架构图.md) |
+| [cgroup-oomadj-cpu-io-map.html](cgroup-oomadj-cpu-io-map.html) | 静态全屏 HTML；站内嵌入见 [09-cgroup-oomadj-CPU-IO调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
 
 > Binder 机制正文仍在卷 2 第 12 章；本图只做「开口第一张图」，避免面试时从细节堆里找入口。
 

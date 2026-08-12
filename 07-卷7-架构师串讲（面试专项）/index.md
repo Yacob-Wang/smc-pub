@@ -13,12 +13,14 @@
 | 05 | [系统冷开机全景：从电源键到桌面的可观测性地图](05-系统冷开机全景：从电源键到桌面的可观测性地图.md) | 可观测性地图型 · 6 大段 × 7 工具矩阵 |
 | 06 | [应用冷启动优化：4 阶段闭环 + 8 手段 + 5 业内实践](06-应用冷启动优化：4阶段闭环+8手段+5业内实践.md) | 优化方法论型 · 与 04 镜像 |
 | 07 | [系统冷开机优化：5 段诊断 + 10 手段 + 5 业内实践](07-系统冷开机优化：5段诊断+10手段+5业内实践.md) | 优化方法论型 · 与 05 镜像 |
+| 08 | [Binder 分层架构图](08-Binder分层架构图.md) | 交互图 · Client\|Server 类名/`struct`（站内 iframe） |
+| 09 | [cgroup × oom_adj 调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) | 交互图 · OomAdj 扇出 CPU/IO |
 
 ### 面试宏观 HTML 地图
 
 | 地图 | 用途 |
 |------|------|
-| [Binder 架构地图](binder-architecture-map.html) | 四层栈 + 一次调用旅程 + ANR 分流 + 口述题（本页浏览器打开） |
-| [cgroup × oom_adj × CPU × IO](cgroup-oomadj-cpu-io-map.html) | OomAdj 扇出调度组串联 |
+| [Binder 架构地图](binder-architecture-map.html) | 分层 Client\|Server 架构图（类名 / `struct` 对照，对齐卷2·12）——站内页见 [08](08-Binder分层架构图.md) |
+| [cgroup × oom_adj × CPU × IO](cgroup-oomadj-cpu-io-map.html) | OomAdj 扇出调度组串联——站内页见 [09](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
 
 更完整的导读见 [README](README.md)。
