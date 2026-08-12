@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · series · AMS 升级为架构师视角
+- **路径**：`ams-components-map.html` · `12-AMS四大组件架构图.md`
+- **动作**：从「能力目录 + 消费矩阵 + 稳定性速查」3 节 → 8 节，新增 4 个架构师专章：① 5 大架构责任分组（户口/调度/治理/稳定/启动）② 架构坐标（system_server 同心圆 + 责任-能力-运行时对照）③ 5 代历史演进（Froyo → Q/R 关键分水岭 → AOSP 17）⑥ 5 个「为什么这么设计」决策树 ⑦ 7 大不可替代性论证（single point of failure）；能力总表加「架构责任」列 + 「架构师为什么保留」副栏
+- **摘要**：让 AMS 不只回答「提供什么」，更回答「为什么是 Android 核心」「为什么这么拆」「为什么不可替代」
+- **关联**：卷7 · 卷1·9 · 卷2·13/15/22 · E12
+
 ### 2026-08-12 · site · 作品页挂载隐藏版「版本整机状态分析」
 - **路径**：`00-Meta/web/about/assets/p/va-kl4-20260122/` · `report-va-kl4.md` · `works.md`
 - **动作**：入库 KL4 整机状态分析静态 HTML（summary / ANR 明细 / package_details / Jira 报告）；冷门路径 + `not_in_nav` + search exclude + robots noindex；仅作品页留入口

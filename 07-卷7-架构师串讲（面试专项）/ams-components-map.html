@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>AMS 能力地图 · 高密度</title>
+<title>AMS 能力地图 · 架构师视角（高密度）</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
 :root{
   --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
   --hi:#0a6b6b; --hi2:#a13d12; --row:#f3f6f8; --hit:#cfe8e6;
+  --hu:#0a6b6b; --sc:#a13d12; --gv:#1f4e79; --sb:#7d3c98; --bt:#1e6b3a;
+  --arch-bg:#f7f3ea; --arch-line:#d6c9a6;
 }
 *{box-sizing:border-box}
 html,body{margin:0; background:var(--bg); color:var(--ink);
-  font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif}
+  font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif}
 a{color:var(--hi)}
 .wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
 .head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
@@ -26,9 +28,11 @@ h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; le
   padding:.35rem .55rem; margin:0 0 .55rem}
 .verdict strong{color:var(--hi)}
 .meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
-.sec{margin:0 0 .65rem}
-.sec h2{font-family:Syne,sans-serif; font-size:.78rem; margin:0 0 .28rem; letter-spacing:.04em;
+.sec{margin:0 0 .85rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.85rem; margin:0 0 .3rem; letter-spacing:.04em;
   text-transform:uppercase; color:var(--muted); font-weight:700}
+.sec h2 .n{color:var(--hi); margin-right:.25rem}
+.sec h2 .sub{font-family:"IBM Plex Sans",sans-serif; font-size:.7rem; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:500; margin-left:.4rem}
 .box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
 table{width:100%; border-collapse:collapse; font-size:.72rem}
 th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
@@ -57,290 +61,212 @@ td.one{min-width:11rem; max-width:16rem}
 .filter{margin:0 0 .35rem}
 .filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
   border:1px solid var(--line); border-radius:6px; background:#fff}
+
+/* 架构责任分组的视觉 */
+.arch-bar{display:grid; gap:.4rem; margin-bottom:.6rem}
+.arch-card{background:var(--arch-bg); border:1px solid var(--arch-line); border-radius:8px; padding:.45rem .6rem; position:relative}
+.arch-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:8px 0 0 8px}
+.arch-card[data-g="hu"]::before{background:var(--hu)}
+.arch-card[data-g="sc"]::before{background:var(--sc)}
+.arch-card[data-g="gv"]::before{background:var(--gv)}
+.arch-card[data-g="sb"]::before{background:var(--sb)}
+.arch-card[data-g="bt"]::before{background:var(--bt)}
+.arch-tag{font-size:.66rem; font-weight:700; padding:.06rem .4rem; border-radius:5px; border:1px solid; letter-spacing:.05em; display:inline-block; margin-right:.4rem}
+.arch-card[data-g="hu"] .arch-tag{color:var(--hu); border-color:var(--hu); background:#fff}
+.arch-card[data-g="sc"] .arch-tag{color:var(--sc); border-color:var(--sc); background:#fff}
+.arch-card[data-g="gv"] .arch-tag{color:var(--gv); border-color:var(--gv); background:#fff}
+.arch-card[data-g="sb"] .arch-tag{color:var(--sb); border-color:var(--sb); background:#fff}
+.arch-card[data-g="bt"] .arch-tag{color:var(--bt); border-color:var(--bt); background:#fff}
+.arch-name{font-weight:700; font-size:.78rem; color:#222}
+.arch-one{font-size:.7rem; color:#445; margin-top:.15rem}
+
+/* 表格里的 arch 列小标签 */
+.arch-td{font-size:.62rem; padding:.04rem .35rem; border-radius:4px; font-weight:700; display:inline-block; font-family:"IBM Plex Mono",monospace; white-space:nowrap}
+.arch-td[data-g="hu"]{color:var(--hu); background:#d6e8e8}
+.arch-td[data-g="sc"]{color:var(--sc); background:#f0d8c8}
+.arch-td[data-g="gv"]{color:var(--gv); background:#d8e2f0}
+.arch-td[data-g="sb"]{color:var(--sb); background:#e6d8f0}
+.arch-td[data-g="bt"]{color:var(--bt); background:#d4e6d4}
+
+/* 坐标图：system_server 内 AMS 的位置 */
+.coord{display:grid; gap:.45rem; grid-template-columns:1fr 1fr}
+@media(max-width:880px){.coord{grid-template-columns:1fr}}
+.coord-box{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .65rem}
+.coord-box h3{margin:0 0 .3rem; font-size:.78rem; color:var(--ink)}
+.coord-box .layer-r{display:flex; flex-wrap:wrap; gap:.2rem; font-size:.7rem; margin-top:.15rem}
+.coord-box .layer-r .pill{padding:.08rem .4rem; border-radius:999px; background:#eef2f5; color:#234}
+.coord-box .ams-core{background:#cfe8e6; color:var(--hu); font-weight:700; border:1px solid var(--hu)}
+.coord-box .ams-near{background:#e7f1f1; color:var(--hu)}
+
+/* 历史表 */
+.hist td.ea{font-weight:700; min-width:7.5rem; color:var(--ink)}
+.hist td.ea small{display:block; color:var(--muted); font-weight:400; font-size:.62rem; font-family:"IBM Plex Mono",monospace}
+
+/* 决策树 */
+.dec{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .7rem; margin:0 0 .5rem}
+.dec-q{font-weight:700; color:var(--hi2); font-size:.82rem; margin:0 0 .25rem}
+.dec-a{font-size:.74rem; color:#222; line-height:1.55; margin:0 0 .2rem}
+.dec-t{font-size:.68rem; color:var(--muted); font-style:italic; margin:0}
+
+/* 不可替代性 */
+.spof-list{display:grid; gap:.35rem; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr))}
+.spof-item{background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:.4rem .55rem}
+.spof-k{font-weight:700; color:var(--ink); font-size:.74rem; margin:0 0 .12rem}
+.spof-p{font-size:.7rem; color:#334; margin:0; line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="head">
-    <h1>AMS · 应用控制平面（高密度）</h1>
+    <h1>AMS · Android 的「应用控制平面」</h1>
     <nav class="nav"><a href="ams-components-map.html" class="on">AMS</a><a href="activity-capability-map.html" class="">Activity</a><a href="service-capability-map.html" class="">Service</a><a href="broadcast-capability-map.html" class="">Broadcast</a><a href="provider-capability-map.html" class="">Provider</a></nav>
   </div>
-  <div class="verdict"><strong>AMS = system_server 应用控制平面。</strong>下表一次看清：提供什么 / 谁用 / 跨模块含义 / 路径 / 咬人点；右侧为消费矩阵。</div>
-  <div class="meta">AOSP 17 · 对齐 9.3 / 13.A / 15.B-B03 / 22 / 27-D02 · 点矩阵格看 title 说明 · <span id="count"></span></div>
+  <div class="verdict">
+    <strong>AMS = Android 的「应用控制平面」—— system_server 内 12 项核心服务的总指挥。</strong>它把"谁活着、谁能起、谁重要、谁该被劝、谁该被杀、谁卡了"这 6 件事统一在一个进程里给答案。
+    没有 AMS，WMS 不知道焦点、PMS 不知道调度、IMS 不知道路由、LMKD 不知道重要性、NMS 不知道 FGS——Android 就退化成「Linux 跑个 Launcher」。
+  </div>
+  <div class="meta">AOSP 17 · GKI 6.18 · 对齐 9.3 / 13.A / 15.B-B03 / 22 / 27-D02 · 点矩阵格看 title 说明 · <span id="count"></span></div>
+
+  
+  <section class="sec">
+    <h2><span class="n">0</span>架构意义 — AMS 的 5 大架构责任 <span class="sub">把它从「12 项能力目录」压成「5 块架构责任」</span></h2>
+    <div class="arch-bar"><div class="arch-card" data-g="hu"><span class="arch-tag">A 户口</span><span class="arch-name">进程与户口</span><div class="arch-one">谁活着、谁是哪个 uid、谁能跨进程对话 —— 资源/身份的真相源</div></div><div class="arch-card" data-g="sc"><span class="arch-tag">B 调度</span><span class="arch-name">组件调度</span><div class="arch-one">四大组件的入场、退场、Task 栈、隐式 Intent 解析</div></div><div class="arch-card" data-g="gv"><span class="arch-tag">C 治理</span><span class="arch-name">内存与生命周期治理</span><div class="arch-one">算重要性、劝放缓存、收尸 —— 调度组、adj、trim、kill</div></div><div class="arch-card" data-g="sb"><span class="arch-tag">D 稳定</span><span class="arch-name">稳定边界</span><div class="arch-one">超时门禁、权限/可见性门禁、ANR 取证 —— 稳定性切面</div></div><div class="arch-card" data-g="bt"><span class="arch-tag">E 启动</span><span class="arch-name">启动枢纽</span><div class="arch-one">PMS 之后 systemReady / BOOT_COMPLETED / 第三方可启动</div></div></div>
+  </section>
+
+
+  
+  <section class="sec">
+    <h2><span class="n">1</span>架构坐标 — AMS 在 system_server 内的位置 <span class="sub">离它越近的子系统，越依赖它</span></h2>
+    <div class="coord">
+      <div class="coord-box">
+        <h3>① system_server 的同心圆模型</h3>
+        <p style="font-size:.72rem;color:#334;margin:.1rem 0 .25rem">AMS 是「核心圈」—— ATMS / WMS / IMS / PMS / NMS / LMKD 都围在它周围，Power / Watchdog 在最外圈。</p>
+        <div class="layer-r">
+          <span class="pill ams-core">AMS 核心</span>
+          <span class="pill ams-near">ATMS</span>
+          <span class="pill ams-near">WMS</span>
+          <span class="pill ams-near">IMS</span>
+          <span class="pill ams-near">PMS</span>
+          <span class="pill ams-near">NMS</span>
+          <span class="pill ams-near">LMKD-mm</span>
+          <span class="pill">Power</span>
+          <span class="pill">Watchdog</span>
+          <span class="pill">DropBox</span>
+          <span class="pill">DiskStats</span>
+        </div>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">AMS 是「户口本」—— 同心圆里所有服务都查它给的 ProcessRecord、adj、状态。</p>
+      </div>
+      <div class="coord-box">
+        <h3>② 5 大架构责任 ⇄ 12 项能力 ⇄ 3 层运行时</h3>
+        <table style="font-size:.66rem">
+          <thead><tr><th>责任</th><th>能力</th><th>运行时</th></tr></thead>
+          <tbody>
+            <tr><td><span class="arch-td" data-g="hu">A 户口</span></td><td>进程生命周期 / Binder 桥</td><td>Fwk system_server + App</td></tr>
+            <tr><td><span class="arch-td" data-g="sc">B 调度</span></td><td>Activity / Service / Broadcast / Provider</td><td>Fwk + App + ATMS</td></tr>
+            <tr><td><span class="arch-td" data-g="gv">C 治理</span></td><td>OomAdj / trim / kill</td><td>Fwk + LMKD + cgroup</td></tr>
+            <tr><td><span class="arch-td" data-g="sb">D 稳定</span></td><td>ANR / 权限可见性</td><td>Fwk + IMS + 硬件</td></tr>
+            <tr><td><span class="arch-td" data-g="bt">E 启动</span></td><td>Boot / systemReady</td><td>Fwk + PMS + WMS</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">12 项能力是 5 块责任的具体执行；5 块责任是 Android 看待「App 治理」的最高抽象。</p>
+      </div>
+    </div>
+  </section>
+
+
+  
+  <section class="sec">
+    <h2><span class="n">2</span>历史演进 — 从单进程到分层治理 <span class="sub">5 代演进 = 5 次「把控制拆细」的工程决策</span></h2>
+    <div class="box">
+      <table class="hist">
+        <thead><tr><th>代际</th><th>AMS 形态</th><th>关键痛点</th></tr></thead>
+        <tbody><tr><td class="ea">Froyo<small>Froyo (2.x) 早期</small></td><td>ActivityManager + PackageManager + WindowManager 在同一进程简单实现</td><td class="risk">进程表简单、组件回调直调、无 adj 概念，LMKD 只看 RSS</td></tr><tr><td class="ea">KitKat<small>KitKat - Marshmallow (4-6)</small></td><td>ActivityStack / Task / ActivityRecord 入主，ActivityManager 真正成为 system_server 重量级服务</td><td class="risk">大锁 / 系统卡顿、adj 公式粗糙、保活生态开始出现</td></tr><tr><td class="ea">Nougat<small>Nougat - Oreo (7-8)</small></td><td>JobScheduler 引入，OomAdj 改 cgroup-aware；FGS 概念提出</td><td class="risk">保活蔓延 → 引入 doze/standby，AMS 加 BackgroundRestricted</td></tr><tr><td class="ea">Q<small>Q - R (10-11) 关键分水岭</small></td><td>ATMS 从 AMS 拆出；BLASTBufferQueue 优化冷启；包可见性强制；FGS 类型化</td><td class="risk">拆服务带双源同步成本；FGS 类型校验打中一堆边缘 App</td></tr><tr><td class="ea">S<small>S - U (12-14) 后台治理收紧</small></td><td>ForegroundServiceManager；BypassIdle / RestrictedBucket；Cloud Profile 联动</td><td class="risk">AMS 持锁时长被频繁盯上；Watchdog 阈值得调</td></tr><tr><td class="ea">AOSP<small>AOSP 17 / GKI 6.18 现状</small></td><td>MGLRU + 7 级 trim + FGS 类型持续完善；AIDL 化推进；perfetto 全栈 tracing 普及</td><td class="risk">AMS 大锁依然是最常见全系统 ANR 根因（E12 案例）</td></tr></tbody>
+      </table>
+    </div>
+    <p class="hint">架构师视角：每一代都在「把一个超载的服务拆成多份」或「把隐性的治理显性化」。AOSP 17 还在演进 —— FGS 类型细化、MGLRU 联动 Cloud Profile、Watchdog 阈值调优。</p>
+  </section>
+
 
   <section class="sec">
-    <h2>① 能力总表（全量）</h2>
-    <div class="filter"><input id="q" type="search" placeholder="过滤能力 / 符号 / 风险…" /></div>
+    <h2><span class="n">3</span>能力总表（全量 · 含架构责任列）<span class="sub">12 项能力 = 5 大责任的具体执行</span></h2>
+    <div class="filter"><input id="q" type="search" placeholder="过滤能力 / 符号 / 风险 / 责任…" /></div>
     <div class="box">
       <table>
         <thead>
           <tr>
-            <th>#</th><th>能力</th><th>一句话</th><th>关键符号</th>
-            <th>谁在用</th><th>跨模块意味着</th><th>主路径</th><th>咬人点</th>
+            <th>#</th><th>能力</th><th>责任</th><th>一句话 · 架构师为什么保留</th>
+            <th>关键符号</th><th>谁在用</th><th>跨模块意味着</th>
+            <th>主路径</th><th>咬人点</th>
           </tr>
         </thead>
-        <tbody id="main-body"></tbody>
+        <tbody id="main-body">
+          <!-- 默认全量，JS 接管 -->
+          <tr><td class="n">01</td><td class="t">进程生命周期</td><td><span class="arch-td" data-g="hu">A 户口</span></td><td class="one">fork / attach / 进程表 / 死亡回收 —— App 进程的户口本<br><span style="font-size:.65rem;color:var(--muted)">户口主键：ProcessRecord 是 Android 看待「一个 App」的最小身份单位，组件/Binder/adj 全部挂在它上面。</span></td><td class="sym">startProcessLocked · attachApplication · ProcessRecord · HostingRecord · handleAppDied</td><td class="cons">Zygote 执行 fork · App 拿到 ApplicationThread · LMKD/杀进程后清理状态 · dumpsys activity processes</td><td class="cross">对 Zygote：下发启动参数与 uid；对 LMKD：死后回收 ProcessRecord；对组件：无进程则先起进程再交付组件。</td><td class="flow">API/组件请求 → AMS 查 mProcessNames  →  → 冷启动：ProcessList → ZygoteProcess  →  → attachApplication → 可调度组件  →  → 死亡：pidfd/SIGKILL → handleAppDied</td><td class="risk">冷启动判定错 / uid 串号 / attach 超时 → 整次启动失败。</td></tr>
+<tr><td class="n">02</td><td class="t">Activity / Task（ATMS）</td><td><span class="arch-td" data-g="sc">B 调度</span></td><td class="one">UI 任务栈与生命周期调度（AOSP 10+ 主体在 ATMS，AMS 仍管进程侧）<br><span style="font-size:.65rem;color:var(--muted)">AMS 把 Activity/Task 拆到 ATMS：让「进程户口」与「UI 任务栈」解耦，AMS 仍保留起进程+attach 的硬控制。</span></td><td class="sym">ActivityTaskManagerService · ActivityStarter · ActivityRecord · Task · ClientTransaction</td><td class="cons">Launcher/App startActivity · WMS 建窗与焦点 · IMS 输入目标 · PMS Intent 解析结果</td><td class="cross">对 WMS：何时 resume/pause 决定窗口可见；对 IMS：焦点 Activity 决定输入路由；对 PMS：隐式 Intent 解析后再启动。</td><td class="flow">startActivity → ATMS/Starter  →  →（必要时）AMS 起进程  →  → scheduleTransaction → ActivityThread  →  → onCreate…onResume + WMS</td><td class="risk">启动 ANR、黑白屏、Task 错乱——须 AMS/ATMS+WMS+IMS 同查。</td></tr>
+<tr><td class="n">03</td><td class="t">Service 管理</td><td><span class="arch-td" data-g="sc">B 调度</span></td><td class="one">后台执行容器：start / bind / FGS / 多客户端 Death<br><span style="font-size:.65rem;color:var(--muted)">Service 是「长任务载体」，FGS 强制通知是 AMS 与 NMS 之间的契约 —— 后台治理的主战场。</span></td><td class="sym">ActiveServices · ServiceRecord · startService · bindService · startForeground</td><td class="cons">业务长任务 · 跨进程 AIDL · FGS→NMS 通知 · OomAdjuster 抬升优先级</td><td class="cross">对 NMS：FGS 强制通知；对 OomAdjuster：前台服务抬 adj；对 Binder：暴露 BBinder 给多客户端。</td><td class="flow">start/bind → ActiveServices  →  → 必要时起进程  →  → onCreate/onBind  →  → FGS：startForeground + 类型校验</td><td class="risk">SERVICE_TIMEOUT 20s、FGS 类型失败、Binder 连接数顶满。</td></tr>
+<tr><td class="n">04</td><td class="t">Broadcast 管理</td><td><span class="arch-td" data-g="sc">B 调度</span></td><td class="one">一对多系统/应用事件分发与排队<br><span style="font-size:.65rem;color:var(--muted)">Broadcast 是「系统事件总线」，AOSP 12+ 起 AMS 用 BackgroundRestricted 策略把系统广播退到队列末尾。</span></td><td class="sym">BroadcastQueue · BroadcastRecord · registerReceiver · sendBroadcast</td><td class="cons">系统 BOOT_COMPLETED 等 · App 动态/静态 Receiver · 后台启动限制策略</td><td class="cross">对 PMS：静态 Receiver 与包可见性；对进程策略：后台广播可触发临时拉起；对 ANR：FG 超时 10s。</td><td class="flow">sendBroadcast → 匹配 Receiver  →  → 入队 BroadcastQueue  →  → 调度 onReceive（主线程）</td><td class="risk">广播 ANR、收不到（可见性/后台限制）、开机广播丢失。</td></tr>
+<tr><td class="n">05</td><td class="t">ContentProvider 管理</td><td><span class="arch-td" data-g="sc">B 调度</span></td><td class="one">跨进程数据面：install / publish / 权限门禁<br><span style="font-size:.65rem;color:var(--muted)">Provider 是「启动期 pre-warm」的标准通道；AMS 把 publish 设成阻塞是为了让 App 进程就绪后再交付。</span></td><td class="sym">ContentProviderHelper · ProviderMap · installProvider · publishContentProviders</td><td class="cons">ContentResolver CRUD · 启动期预加载 · 跨 App 数据共享 · Observer 通知</td><td class="cross">对 PMS：authority/权限/包可见性；对 Binder：IContentProvider 调用；对启动：publish 阻塞可拖慢冷启动。</td><td class="flow">首次访问 → 拉起进程  →  → installProvider → publish（超时监控）  →  → query/insert…</td><td class="risk">publish 10s 超时、Binder ANR、启动同步初始化过重。</td></tr>
+<tr><td class="n">06</td><td class="t">OomAdj / ProcState</td><td><span class="arch-td" data-g="gv">C 治理</span></td><td class="one">算进程「有多重要」——调度组、oom_score_adj、LRU 的输入<br><span style="font-size:.65rem;color:var(--muted)">AMS 是「重要性真相源」：LMKD 不自己算 adj，它读 AMS 写进去的 /proc/pid/oom_score_adj。</span></td><td class="sym">OomAdjuster · updateOomAdjLocked · applyOomAdjLocked · ProcessState · oom_score_adj</td><td class="cons">LMKD 选杀顺序 · cgroup/cpu/io 权重扇出 · trimMemory 决策分支 · 保活与后台治理</td><td class="cross">对 LMKD：写入 /proc/pid/oom_score_adj；对 libprocessgroup：sched group；对组件：绑定关系改变 adj。</td><td class="flow">组件/状态变化  →  → OomAdjuster 重算  →  → 写 adj + 迁移 cgroup  →  → 可能 scheduleTrimMemory</td><td class="risk">adj 漂移 → 误杀；只看 RSS 不看 adj 会误判。</td></tr>
+<tr><td class="n">07</td><td class="t">内存压力 / trimMemory</td><td><span class="arch-td" data-g="gv">C 治理</span></td><td class="one">在杀之前先「劝」App 放缓存（7 级回调）<br><span style="font-size:.65rem;color:var(--muted)">trim 是「劝」不要「杀」——AMS 把治理权移交给 App 自己，避免 LMKD 误杀核心后台。</span></td><td class="sym">scheduleTrimMemory · ComponentCallbacks2 · updateOomAdj 决策树</td><td class="cons">App onTrimMemory · 与 PSI/memcg 压力联动 · 避免过早 LMKD</td><td class="cross">对 App：释放 Bitmap/缓存的官方通道；对内存章：四释放阀之「劝」；对 LMKD：劝不动再杀。</td><td class="flow">低压 / 状态变化 → updateOomAdj  →  → 决策是否 trim  →  → 派发到 Application/Activity</td><td class="risk">漏派发（非 cached / 跳过 / 未注册）→ 看起来从不 trim。</td></tr>
+<tr><td class="n">08</td><td class="t">杀进程决策与执行</td><td><span class="arch-td" data-g="gv">C 治理</span></td><td class="one">主动杀（策略）与死后收尸（状态机）<br><span style="font-size:.65rem;color:var(--muted)">AMS 是「杀」的最高决定者：LMKD 给压力信号，AMS 拿 adj+策略+白名单决定真杀谁。</span></td><td class="sym">removeProcessLocked · killPackageProcessesLSP · pidfd_send_signal · handleAppDied</td><td class="cons">一键清理 · 权限撤销 · MemoryLimiter/LMKD 协同 · 组件死后解绑</td><td class="cross">对 Kernel：发信号；对 LMKD：并行存在的外部杀手；对组件：死亡通知 DeathRecipient。</td><td class="flow">策略触发 → AMS 选进程  →  → SIGKILL / pidfd  →  → do_exit → handleAppDied  →  → 清 Record / 通知客户端</td><td class="risk">杀得慢、zombie、清后台卡死——看 13.C 全链路。</td></tr>
+<tr><td class="n">09</td><td class="t">ANR 检测与取证</td><td><span class="arch-td" data-g="sb">D 稳定</span></td><td class="one">定义「系统认为你卡住了」并抓 traces<br><span style="font-size:.65rem;color:var(--muted)">「系统认为」是 AMS 独家话语权 —— 四类超时阈值（Input 5s/Broadcast FG 10s/Service 20s/Provider 10s）都硬编码在 AMS。</span></td><td class="sym">AnrHelper · inputDispatchingTimedOut · service/broadcast/provider timeout</td><td class="cons">Input ANR · Broadcast/Service/Provider ANR · SignalCatcher dumpsys</td><td class="cross">对 IMS：输入超时上报；对 ART：SIGQUIT→traces；对稳定性：四类超时阈值不同。</td><td class="flow">超时 → AMS 记录 ANR  →  → kill -3 / dump stack  →  → 写 /data/anr · 可能杀进程</td><td class="risk">AMS 自身持锁过久会放大全系统 ANR（见 E12）。</td></tr>
+<tr><td class="n">10</td><td class="t">权限 / 用户 / 可见性门禁</td><td><span class="arch-td" data-g="sb">D 稳定</span></td><td class="one">组件调用前的策略闸门（常与 PMS 联判）<br><span style="font-size:.65rem;color:var(--muted)">AMS 是一切「能不能起来」的最终门禁 —— 后台启动限制、Android 11+ 包可见性、跨用户都由它判定。</span></td><td class="sym">checkComponentPermission · IntentFirewall · 多用户 UserHandle · 后台启动限制</td><td class="cons">隐式启动 · 跨用户 · OEM 后台治理拦截点</td><td class="cross">对 PMS：签名/权限/可见性数据源；对 OEM：startActivity/bindService 主拦截面。</td><td class="flow">调用入口 → 权限/可见性/后台策略  →  → 拒绝则 START_* 错误码  →  → 通过才进入组件路径</td><td class="risk">Android 11+ 包可见性导致「找不到组件」。</td></tr>
+<tr><td class="n">11</td><td class="t">Boot / systemReady</td><td><span class="arch-td" data-g="bt">E 启动</span></td><td class="one">第三方可启动阶段的发令枪：Launcher 与 BOOT_COMPLETED<br><span style="font-size:.65rem;color:var(--muted)">systemReady 是「Android 对开发者世界正式开放」的信号 —— 在此之前所有 API 调用都可能不完整。</span></td><td class="sym">systemReady · enableScreen · 启动 Home · BOOT_COMPLETED 调度</td><td class="cons">开机动画结束 · Launcher · 系统广播接收者 · bootstat 分段</td><td class="cross">对 WMS：enableScreen；对 PMS：依赖其全功能后才能解析第三方；对启动性能：systemReady 监听者阻塞=无桌面。</td><td class="flow">PMS 全功能 → AMS.systemReady  →  → 起 Home / 发 boot 广播  →  → 进入用户可交互</td><td class="risk">systemReady 监听阻塞 → 无 Launcher / 无 boot_completed。</td></tr>
+<tr><td class="n">12</td><td class="t">Binder 控制桥</td><td><span class="arch-td" data-g="hu">A 户口</span></td><td class="one">IActivityManager ↔ ApplicationThread：指令下发与回调上行<br><span style="font-size:.65rem;color:var(--muted)">AMS 是「最热系统服务」 —— 它把 system_server 的控制语义通过 IActivityManager 暴露给所有 App，Watchdog 也盯着它。</span></td><td class="sym">IActivityManager.Stub · IApplicationThread · ClientTransaction · TransactionExecutor</td><td class="cons">所有组件跨进程生命周期 · 同步调用嵌套风险 · Watchdog 监控 AMS</td><td class="cross">对 Binder 驱动：AMS 是最热 stub 之一；对 App：主线程执行生命周期；对 Watchdog：Monitor 卡住会重启 system_server。</td><td class="flow">App → Binder → AMS  →  AMS → ApplicationThread → ActivityThread.H  →  → 组件回调</td><td class="risk">Binder 线程池打满、嵌套同步调用、AMS 锁竞争。</td></tr>
+        </tbody>
       </table>
     </div>
   </section>
 
   <div class="two">
     <section class="sec">
-      <h2>② 消费矩阵</h2>
+      <h2><span class="n">4</span>消费矩阵</h2>
       <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
       <div class="box">
         <table class="mx">
           <thead><tr id="mx-head"></tr></thead>
-          <tbody id="mx-body"></tbody>
+          <tbody id="mx-body">
+            <!-- JS 接管 -->
+            <tr><td class="stub">能力</td><td colspan="8">（JS 渲染中）</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
     <section class="sec">
-      <h2>③ 稳定性速查</h2>
+      <h2><span class="n">5</span>稳定性速查</h2>
       <div class="box">
         <table>
           <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
-          <tbody id="stab-body"></tbody>
+          <tbody id="stab-body">
+            <tr><td class="t">ANR 四类超时</td><td>Input ~5s · Broadcast FG 10s · Service 20s · Provider publish 10s。超时定义在 AMS（及 IMS 上报），不是 App 自己喊的。</td><td class="sym">dumpsys activity broadcasts|services · dumpsys input</td></tr><tr><td class="t">AMS 大锁 / 繁忙</td><td>全量 dumpsys activity、密集 registerReceiver、冷开机高峰持锁，会阻塞几乎所有组件路径——表现为「系统卡」而非单 App bug。</td><td class="sym">ANR trace 看 monitor contention · 避免高峰无参 dump</td></tr><tr><td class="t">adj 与误杀</td><td>LMKD 吃的是 AMS 写入的 oom_score_adj。组件绑定变化、FGS、可见 Activity 都会改 adj；只盯 RSS 会误判。</td><td class="sym">dumpsys activity oom · dumpsys activity processes</td></tr><tr><td class="t">trim 漏派发</td><td>updateOomAdj 决策树多分支：adj 变了不等于 trim 发了；未注册 ComponentCallbacks2 等于白派。</td><td class="sym">对照 mLastTrimMemoryLevel · 见 15.B-B03</td></tr><tr><td class="t">Boot 卡在 AMS</td><td>systemReady 监听者阻塞 / ATMS 起 Home 失败 → 无桌面。依赖链：PMS 全功能 → AMS.systemReady → WMS/IMS。</td><td class="sym">logcat -s ActivityManager,SystemServer</td></tr><tr><td class="t">Binder 嵌套打满</td><td>主线程同步调 AMS，同时 AMS 回调又堵在别的锁/IO，线程池耗尽 → Service/CP ANR。</td><td class="sym">dumpsys binder · systrace binder_lock</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
   </div>
-  <p class="foot">同族五页互通 · 信息一次铺开，不再点选左侧一条条翻。</p>
+
+  <section class="sec">
+    <h2><span class="n">6</span>架构师决策树 — 5 个「为什么这么设计」</h2>
+    <div class="dec"><p class="dec-q">Q1  为什么把 ATMS 从 AMS 拆出来？</p><p class="dec-a">AMS = 进程户口 + 通用治理（adj/trim/kill/ANR/perm/boot/bridge）。Activity/Task 是 UI 任务栈，与 WMS/IMS 强耦合。让 ATMS 独立，可以单独优化冷启动、单独演进 Task 规则、单独给 OEM 改 UI 策略；AMS 只保留「进程能不能起、谁要 attach」这种硬控制。两边解耦 = 改动风险隔离。</p><p class="dec-t">代价：代价：ATMS 与 AMS 共享大量数据（ProcessRecord/WindowProcessController），双源状态需要持续同步。</p></div><div class="dec"><p class="dec-q">Q2  为什么 OomAdj 归 AMS 而不是 LMKD 自己算？</p><p class="dec-a">adj 不是「按内存大小」，而是「按业务重要性」——谁是前台 Activity、谁是 FGS、谁在 Task 顶部、谁有可见媒体会话，都要在 AMS 才知道。LMKD 只是个执行者，它读 AMS 写入的 /proc/pid/oom_score_adj。把 adj 真相源收在 AMS，是「业务语义集中」原则的体现。</p><p class="dec-t">代价：代价：AMS 任何一次起停/前台切换都要触发 updateOomAdj，AMS 大锁 + 调度压力是常见问题。</p></div><div class="dec"><p class="dec-q">Q3  为什么 FGS 必须挂通知（FGS-FOREGROUND-SERVICE-TYPE）？</p><p class="dec-a">FGS 是「带用户感知的后台」——必须显式告诉用户「我在跑」。AMS + NMS 联判，类型不对就拒；OEM 也靠这个做后台治理。这是把「后台」从「隐性」变成「显性」的标准动作。</p><p class="dec-t">代价：代价：FGS 类型校验可能误拒边缘业务（如短数据传输），AOSP 持续加新类型（shortService / specialUse 等）。</p></div><div class="dec"><p class="dec-q">Q4  为什么杀进程决策是 AMS 而不是 PowerManager？</p><p class="dec-a">PowerManager 只管「锁屏/亮屏/Doze」，不知道谁在 Task 顶部、谁在 IMS 焦点上、谁有 ServiceRecord。杀进程是「业务重要性的最终判决」，必须 AMS 算：拿 adj + 策略白名单 + 当前用户活动，再决定 SIGKILL 谁。</p><p class="dec-t">代价：代价：AMS 的 kill 路径里要拿 WindowMap / OomAdjuster / ProcessList 多把锁，cold path 上容易卡全系统。</p></div><div class="dec"><p class="dec-q">Q5  为什么 Activity 一共 4 个 callback 入口（onCreate/onNewIntent/onConfigurationChanged/onTrimMemory）？</p><p class="dec-a">把「冷启」「热复用」「配置变化」「内存压力」拆开 —— 让 AMS 按当前语义精准推 App 该做哪一步。AMS 调度成本 = 它能精细控制 App 行为的资本。如果合并成一个 onUpdate，AMS 拿不到「Intent 复用 / 内存不足」这种信号，治理就退化成 LMKD 滥杀。</p><p class="dec-t">代价：代价：App 写多分支 callback 容易漏一两个，导致状态恢复不完整。</p></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="n">7</span>不可替代性 — AMS 是 single point of failure</h2>
+    <p class="hint">下面的每一行都在说同一件事：<strong>如果没有 AMS，这个子系统就瞎</strong>。这是 AMS 在 Android 中不可被替代的架构原因。</p>
+    <div class="spof-list">
+      <div class="spof-item"><p class="spof-k">WMS 依赖 AMS</p><p class="spof-p">没有 ProcessRecord 就不知道 window 属于谁；没有 adj 就不知道谁来抢焦点；没有 systemReady 就不知道起不起 Launcher。</p></div><div class="spof-item"><p class="spof-k">PMS 依赖 AMS</p><p class="spof-p">PMS 管「能不能装」,AMS 管「能不能跑」；装完的 App 必须经 AMS 调度才能生效。</p></div><div class="spof-item"><p class="spof-k">IMS 依赖 AMS</p><p class="spof-p">输入路由查焦点窗口=查 ATMS 给出的 mResumedActivity；ANR 超时上报=查 AMS 的 inputDispatchingTimedOut。</p></div><div class="spof-item"><p class="spof-k">NMS 依赖 AMS</p><p class="spof-p">FGS 必须挂通知=NMS + AMS 联判；通知点击转 Activity=走 startActivity=AMS。</p></div><div class="spof-item"><p class="spof-k">LMKD 依赖 AMS</p><p class="spof-p">LMKD 是个无脑的 RSS 排序器,adj 真相源在 AMS；没有 adj = LMKD 滥杀。</p></div><div class="spof-item"><p class="spof-k">Power 依赖 AMS</p><p class="spof-p">Doze / Standby 的「临时拉起」白名单=AMS 决定；屏幕关闭=AMS 排 Task 顺序。</p></div><div class="spof-item"><p class="spof-k">App 依赖 AMS</p><p class="spof-p">所有四大组件的入场+生命周期都走 IActivityManager；主线程 H 接收的所有消息=AMS 客户端。</p></div>
+    </div>
+  </section>
+
+  <p class="foot">同族五页互通 · AMS 升级到「架构师视角」——12 项能力 → 5 大架构责任 + 4 个架构师专章 · 基线 AOSP 17 / GKI 6.18</p>
 </div>
+
 <script>
-const CAPS = [
-  {
-    id:"proc", n:"01", t:"进程生命周期",
-    one:"fork / attach / 进程表 / 死亡回收 —— App 进程的户口本",
-    provide:["startProcessLocked","attachApplication","ProcessRecord","HostingRecord","handleAppDied"],
-    consume:["Zygote 执行 fork","App 拿到 ApplicationThread","LMKD/杀进程后清理状态","dumpsys activity processes"],
-    toOthers:"对 Zygote：下发启动参数与 uid；对 LMKD：死后回收 ProcessRecord；对组件：无进程则先起进程再交付组件。",
-    flow:"API/组件请求 → AMS 查 mProcessNames\n→ 冷启动：ProcessList → ZygoteProcess\n→ attachApplication → 可调度组件\n→ 死亡：pidfd/SIGKILL → handleAppDied",
-    risk:"冷启动判定错 / uid 串号 / attach 超时 → 整次启动失败。"
-  },
-  {
-    id:"activity", n:"02", t:"Activity / Task（ATMS）",
-    one:"UI 任务栈与生命周期调度（AOSP 10+ 主体在 ATMS，AMS 仍管进程侧）",
-    provide:["ActivityTaskManagerService","ActivityStarter","ActivityRecord","Task","ClientTransaction"],
-    consume:["Launcher/App startActivity","WMS 建窗与焦点","IMS 输入目标","PMS Intent 解析结果"],
-    toOthers:"对 WMS：何时 resume/pause 决定窗口可见；对 IMS：焦点 Activity 决定输入路由；对 PMS：隐式 Intent 解析后再启动。",
-    flow:"startActivity → ATMS/Starter\n→（必要时）AMS 起进程\n→ scheduleTransaction → ActivityThread\n→ onCreate…onResume + WMS",
-    risk:"启动 ANR、黑白屏、Task 错乱——须 AMS/ATMS+WMS+IMS 同查。"
-  },
-  {
-    id:"service", n:"03", t:"Service 管理",
-    one:"后台执行容器：start / bind / FGS / 多客户端 Death",
-    provide:["ActiveServices","ServiceRecord","startService","bindService","startForeground"],
-    consume:["业务长任务","跨进程 AIDL","FGS→NMS 通知","OomAdjuster 抬升优先级"],
-    toOthers:"对 NMS：FGS 强制通知；对 OomAdjuster：前台服务抬 adj；对 Binder：暴露 BBinder 给多客户端。",
-    flow:"start/bind → ActiveServices\n→ 必要时起进程\n→ onCreate/onBind\n→ FGS：startForeground + 类型校验",
-    risk:"SERVICE_TIMEOUT 20s、FGS 类型失败、Binder 连接数顶满。"
-  },
-  {
-    id:"broadcast", n:"04", t:"Broadcast 管理",
-    one:"一对多系统/应用事件分发与排队",
-    provide:["BroadcastQueue","BroadcastRecord","registerReceiver","sendBroadcast"],
-    consume:["系统 BOOT_COMPLETED 等","App 动态/静态 Receiver","后台启动限制策略"],
-    toOthers:"对 PMS：静态 Receiver 与包可见性；对进程策略：后台广播可触发临时拉起；对 ANR：FG 超时 10s。",
-    flow:"sendBroadcast → 匹配 Receiver\n→ 入队 BroadcastQueue\n→ 调度 onReceive（主线程）",
-    risk:"广播 ANR、收不到（可见性/后台限制）、开机广播丢失。"
-  },
-  {
-    id:"provider", n:"05", t:"ContentProvider 管理",
-    one:"跨进程数据面：install / publish / 权限门禁",
-    provide:["ContentProviderHelper","ProviderMap","installProvider","publishContentProviders"],
-    consume:["ContentResolver CRUD","启动期预加载","跨 App 数据共享","Observer 通知"],
-    toOthers:"对 PMS：authority/权限/包可见性；对 Binder：IContentProvider 调用；对启动：publish 阻塞可拖慢冷启动。",
-    flow:"首次访问 → 拉起进程\n→ installProvider → publish（超时监控）\n→ query/insert…",
-    risk:"publish 10s 超时、Binder ANR、启动同步初始化过重。"
-  },
-  {
-    id:"oom", n:"06", t:"OomAdj / ProcState",
-    one:"算进程「有多重要」——调度组、oom_score_adj、LRU 的输入",
-    provide:["OomAdjuster","updateOomAdjLocked","applyOomAdjLocked","ProcessState","oom_score_adj"],
-    consume:["LMKD 选杀顺序","cgroup/cpu/io 权重扇出","trimMemory 决策分支","保活与后台治理"],
-    toOthers:"对 LMKD：写入 /proc/pid/oom_score_adj；对 libprocessgroup：sched group；对组件：绑定关系改变 adj。",
-    flow:"组件/状态变化\n→ OomAdjuster 重算\n→ 写 adj + 迁移 cgroup\n→ 可能 scheduleTrimMemory",
-    risk:"adj 漂移 → 误杀；只看 RSS 不看 adj 会误判。"
-  },
-  {
-    id:"trim", n:"07", t:"内存压力 / trimMemory",
-    one:"在杀之前先「劝」App 放缓存（7 级回调）",
-    provide:["scheduleTrimMemory","ComponentCallbacks2","updateOomAdj 决策树"],
-    consume:["App onTrimMemory","与 PSI/memcg 压力联动","避免过早 LMKD"],
-    toOthers:"对 App：释放 Bitmap/缓存的官方通道；对内存章：四释放阀之「劝」；对 LMKD：劝不动再杀。",
-    flow:"低压 / 状态变化 → updateOomAdj\n→ 决策是否 trim\n→ 派发到 Application/Activity",
-    risk:"漏派发（非 cached / 跳过 / 未注册）→ 看起来从不 trim。"
-  },
-  {
-    id:"kill", n:"08", t:"杀进程决策与执行",
-    one:"主动杀（策略）与死后收尸（状态机）",
-    provide:["removeProcessLocked","killPackageProcessesLSP","pidfd_send_signal","handleAppDied"],
-    consume:["一键清理","权限撤销","MemoryLimiter/LMKD 协同","组件死后解绑"],
-    toOthers:"对 Kernel：发信号；对 LMKD：并行存在的外部杀手；对组件：死亡通知 DeathRecipient。",
-    flow:"策略触发 → AMS 选进程\n→ SIGKILL / pidfd\n→ do_exit → handleAppDied\n→ 清 Record / 通知客户端",
-    risk:"杀得慢、zombie、清后台卡死——看 13.C 全链路。"
-  },
-  {
-    id:"anr", n:"09", t:"ANR 检测与取证",
-    one:"定义「系统认为你卡住了」并抓 traces",
-    provide:["AnrHelper","inputDispatchingTimedOut","service/broadcast/provider timeout"],
-    consume:["Input ANR","Broadcast/Service/Provider ANR","SignalCatcher dumpsys"],
-    toOthers:"对 IMS：输入超时上报；对 ART：SIGQUIT→traces；对稳定性：四类超时阈值不同。",
-    flow:"超时 → AMS 记录 ANR\n→ kill -3 / dump stack\n→ 写 /data/anr · 可能杀进程",
-    risk:"AMS 自身持锁过久会放大全系统 ANR（见 E12）。"
-  },
-  {
-    id:"perm", n:"10", t:"权限 / 用户 / 可见性门禁",
-    one:"组件调用前的策略闸门（常与 PMS 联判）",
-    provide:["checkComponentPermission","IntentFirewall","多用户 UserHandle","后台启动限制"],
-    consume:["隐式启动","跨用户","OEM 后台治理拦截点"],
-    toOthers:"对 PMS：签名/权限/可见性数据源；对 OEM：startActivity/bindService 主拦截面。",
-    flow:"调用入口 → 权限/可见性/后台策略\n→ 拒绝则 START_* 错误码\n→ 通过才进入组件路径",
-    risk:"Android 11+ 包可见性导致「找不到组件」。"
-  },
-  {
-    id:"boot", n:"11", t:"Boot / systemReady",
-    one:"第三方可启动阶段的发令枪：Launcher 与 BOOT_COMPLETED",
-    provide:["systemReady","enableScreen","启动 Home","BOOT_COMPLETED 调度"],
-    consume:["开机动画结束","Launcher","系统广播接收者","bootstat 分段"],
-    toOthers:"对 WMS：enableScreen；对 PMS：依赖其全功能后才能解析第三方；对启动性能：systemReady 监听者阻塞=无桌面。",
-    flow:"PMS 全功能 → AMS.systemReady\n→ 起 Home / 发 boot 广播\n→ 进入用户可交互",
-    risk:"systemReady 监听阻塞 → 无 Launcher / 无 boot_completed。"
-  },
-  {
-    id:"bridge", n:"12", t:"Binder 控制桥",
-    one:"IActivityManager ↔ ApplicationThread：指令下发与回调上行",
-    provide:["IActivityManager.Stub","IApplicationThread","ClientTransaction","TransactionExecutor"],
-    consume:["所有组件跨进程生命周期","同步调用嵌套风险","Watchdog 监控 AMS"],
-    toOthers:"对 Binder 驱动：AMS 是最热 stub 之一；对 App：主线程执行生命周期；对 Watchdog：Monitor 卡住会重启 system_server。",
-    flow:"App → Binder → AMS\nAMS → ApplicationThread → ActivityThread.H\n→ 组件回调",
-    risk:"Binder 线程池打满、嵌套同步调用、AMS 锁竞争。"
-  }
-];
-
-const CONSUMERS = ["app","comp","ui","pms","zygote","lmkd","binder","power"];
-const CONSUMER_LABEL = {
-  app:"App 运行时", comp:"四大组件", ui:"ATMS/WMS/IMS", pms:"PMS",
-  zygote:"Zygote", lmkd:"LMKD/mm", binder:"Binder", power:"Power/WD"
-};
-
-/* matrix hits: capId -> { consumerId: note } */
-const MX = {
-  proc:{
-    app:"attach 后 App 才真正「活着」",
-    comp:"组件调度前必须有 ProcessRecord",
-    zygote:"AMS 请求 Zygote fork",
-    lmkd:"死后 handleAppDied 收尸",
-    binder:"attachApplication 走 Binder"
-  },
-  activity:{
-    app:"startActivity API 入口",
-    comp:"Activity 生命周期真相源在 ATMS/AMS",
-    ui:"WMS 窗口 / IMS 焦点强依赖 resume 状态",
-    pms:"隐式 Intent 先经 PMS",
-    binder:"ClientTransaction 下发"
-  },
-  service:{
-    app:"start/bindService",
-    comp:"ServiceRecord 生命周期",
-    ui:"FGS 与通知展示协作（NMS）",
-    lmkd:"FGS 抬 adj，降低被杀概率",
-    binder:"AIDL 多客户端"
-  },
-  broadcast:{
-    app:"send/registerReceiver",
-    comp:"onReceive 调度",
-    pms:"静态 Receiver / 可见性",
-    binder:"跨进程投递"
-  },
-  provider:{
-    app:"ContentResolver",
-    comp:"Provider publish/CRUD",
-    pms:"authority 与权限",
-    binder:"IContentProvider",
-    zygote:"首次访问可触发起进程"
-  },
-  oom:{
-    app:"决定你是否保得住",
-    comp:"绑定关系改 adj",
-    ui:"top-app / 焦点影响权重",
-    lmkd:"oom_score_adj 直接喂给 LMKD",
-    power:"与后台限制、待机策略交叉"
-  },
-  trim:{
-    app:"onTrimMemory 回调",
-    comp:"Activity/Application 释放点",
-    lmkd:"劝放失败才更多依赖杀"
-  },
-  kill:{
-    app:"被杀 / 清后台",
-    comp:"DeathRecipient 回调",
-    lmkd:"与外部杀手并行",
-    binder:"打断跨进程调用"
-  },
-  anr:{
-    app:"主线程被认定卡住",
-    comp:"四类组件超时",
-    ui:"Input ANR 来自 IMS→AMS",
-    binder:"dump/SIGQUIT 路径"
-  },
-  perm:{
-    app:"启动被拒 / SecurityException",
-    comp:"组件导出与调用门禁",
-    pms:"权限与可见性数据源",
-    power:"后台启动限制"
-  },
-  boot:{
-    app:"第三方可启动窗口打开",
-    comp:"BOOT_COMPLETED 等",
-    ui:"enableScreen / Home",
-    pms:"必须 PMS 全功能之后",
-    power:"开机阶段收尾"
-  },
-  bridge:{
-    app:"所有 AMS API",
-    comp:"生命周期指令通道",
-    ui:"与 WMS 事务交织",
-    binder:"最热系统服务之一",
-    power:"Watchdog.Monitor"
-  }
-};
-
-const STAB = [
-  {
-    t:"ANR 四类超时",
-    p:"Input ~5s · Broadcast FG 10s · Service 20s · Provider publish 10s。超时定义在 AMS（及 IMS 上报），不是 App 自己喊的。",
-    cmd:"dumpsys activity broadcasts|services · dumpsys input"
-  },
-  {
-    t:"AMS 大锁 / 繁忙",
-    p:"全量 dumpsys activity、密集 registerReceiver、冷开机高峰持锁，会阻塞几乎所有组件路径——表现为「系统卡」而非单 App bug。",
-    cmd:"ANR trace 看 monitor contention · 避免高峰无参 dump"
-  },
-  {
-    t:"adj 与误杀",
-    p:"LMKD 吃的是 AMS 写入的 oom_score_adj。组件绑定变化、FGS、可见 Activity 都会改 adj；只盯 RSS 会误判。",
-    cmd:"dumpsys activity oom · dumpsys activity processes"
-  },
-  {
-    t:"trim 漏派发",
-    p:"updateOomAdj 决策树多分支：adj 变了不等于 trim 发了；未注册 ComponentCallbacks2 等于白派。",
-    cmd:"对照 mLastTrimMemoryLevel · 见 15.B-B03"
-  },
-  {
-    t:"Boot 卡在 AMS",
-    p:"systemReady 监听者阻塞 / ATMS 起 Home 失败 → 无桌面。依赖链：PMS 全功能 → AMS.systemReady → WMS/IMS。",
-    cmd:"logcat -s ActivityManager,SystemServer"
-  },
-  {
-    t:"Binder 嵌套打满",
-    p:"主线程同步调 AMS，同时 AMS 回调又堵在别的锁/IO，线程池耗尽 → Service/CP ANR。",
-    cmd:"dumpsys binder · systrace binder_lock"
-  }
-];
-
-/* ----- render rail + detail ----- */
+const CAPS = [{"id": "proc", "n": "01", "t": "进程生命周期", "arch": "hu", "one": "fork / attach / 进程表 / 死亡回收 —— App 进程的户口本", "archWhy": "户口主键：ProcessRecord 是 Android 看待「一个 App」的最小身份单位，组件/Binder/adj 全部挂在它上面。", "provide": ["startProcessLocked", "attachApplication", "ProcessRecord", "HostingRecord", "handleAppDied"], "consume": ["Zygote 执行 fork", "App 拿到 ApplicationThread", "LMKD/杀进程后清理状态", "dumpsys activity processes"], "toOthers": "对 Zygote：下发启动参数与 uid；对 LMKD：死后回收 ProcessRecord；对组件：无进程则先起进程再交付组件。", "flow": "API/组件请求 → AMS 查 mProcessNames\n→ 冷启动：ProcessList → ZygoteProcess\n→ attachApplication → 可调度组件\n→ 死亡：pidfd/SIGKILL → handleAppDied", "risk": "冷启动判定错 / uid 串号 / attach 超时 → 整次启动失败。"}, {"id": "activity", "n": "02", "t": "Activity / Task（ATMS）", "arch": "sc", "one": "UI 任务栈与生命周期调度（AOSP 10+ 主体在 ATMS，AMS 仍管进程侧）", "archWhy": "AMS 把 Activity/Task 拆到 ATMS：让「进程户口」与「UI 任务栈」解耦，AMS 仍保留起进程+attach 的硬控制。", "provide": ["ActivityTaskManagerService", "ActivityStarter", "ActivityRecord", "Task", "ClientTransaction"], "consume": ["Launcher/App startActivity", "WMS 建窗与焦点", "IMS 输入目标", "PMS Intent 解析结果"], "toOthers": "对 WMS：何时 resume/pause 决定窗口可见；对 IMS：焦点 Activity 决定输入路由；对 PMS：隐式 Intent 解析后再启动。", "flow": "startActivity → ATMS/Starter\n→（必要时）AMS 起进程\n→ scheduleTransaction → ActivityThread\n→ onCreate…onResume + WMS", "risk": "启动 ANR、黑白屏、Task 错乱——须 AMS/ATMS+WMS+IMS 同查。"}, {"id": "service", "n": "03", "t": "Service 管理", "arch": "sc", "one": "后台执行容器：start / bind / FGS / 多客户端 Death", "archWhy": "Service 是「长任务载体」，FGS 强制通知是 AMS 与 NMS 之间的契约 —— 后台治理的主战场。", "provide": ["ActiveServices", "ServiceRecord", "startService", "bindService", "startForeground"], "consume": ["业务长任务", "跨进程 AIDL", "FGS→NMS 通知", "OomAdjuster 抬升优先级"], "toOthers": "对 NMS：FGS 强制通知；对 OomAdjuster：前台服务抬 adj；对 Binder：暴露 BBinder 给多客户端。", "flow": "start/bind → ActiveServices\n→ 必要时起进程\n→ onCreate/onBind\n→ FGS：startForeground + 类型校验", "risk": "SERVICE_TIMEOUT 20s、FGS 类型失败、Binder 连接数顶满。"}, {"id": "broadcast", "n": "04", "t": "Broadcast 管理", "arch": "sc", "one": "一对多系统/应用事件分发与排队", "archWhy": "Broadcast 是「系统事件总线」，AOSP 12+ 起 AMS 用 BackgroundRestricted 策略把系统广播退到队列末尾。", "provide": ["BroadcastQueue", "BroadcastRecord", "registerReceiver", "sendBroadcast"], "consume": ["系统 BOOT_COMPLETED 等", "App 动态/静态 Receiver", "后台启动限制策略"], "toOthers": "对 PMS：静态 Receiver 与包可见性；对进程策略：后台广播可触发临时拉起；对 ANR：FG 超时 10s。", "flow": "sendBroadcast → 匹配 Receiver\n→ 入队 BroadcastQueue\n→ 调度 onReceive（主线程）", "risk": "广播 ANR、收不到（可见性/后台限制）、开机广播丢失。"}, {"id": "provider", "n": "05", "t": "ContentProvider 管理", "arch": "sc", "one": "跨进程数据面：install / publish / 权限门禁", "archWhy": "Provider 是「启动期 pre-warm」的标准通道；AMS 把 publish 设成阻塞是为了让 App 进程就绪后再交付。", "provide": ["ContentProviderHelper", "ProviderMap", "installProvider", "publishContentProviders"], "consume": ["ContentResolver CRUD", "启动期预加载", "跨 App 数据共享", "Observer 通知"], "toOthers": "对 PMS：authority/权限/包可见性；对 Binder：IContentProvider 调用；对启动：publish 阻塞可拖慢冷启动。", "flow": "首次访问 → 拉起进程\n→ installProvider → publish（超时监控）\n→ query/insert…", "risk": "publish 10s 超时、Binder ANR、启动同步初始化过重。"}, {"id": "oom", "n": "06", "t": "OomAdj / ProcState", "arch": "gv", "one": "算进程「有多重要」——调度组、oom_score_adj、LRU 的输入", "archWhy": "AMS 是「重要性真相源」：LMKD 不自己算 adj，它读 AMS 写进去的 /proc/pid/oom_score_adj。", "provide": ["OomAdjuster", "updateOomAdjLocked", "applyOomAdjLocked", "ProcessState", "oom_score_adj"], "consume": ["LMKD 选杀顺序", "cgroup/cpu/io 权重扇出", "trimMemory 决策分支", "保活与后台治理"], "toOthers": "对 LMKD：写入 /proc/pid/oom_score_adj；对 libprocessgroup：sched group；对组件：绑定关系改变 adj。", "flow": "组件/状态变化\n→ OomAdjuster 重算\n→ 写 adj + 迁移 cgroup\n→ 可能 scheduleTrimMemory", "risk": "adj 漂移 → 误杀；只看 RSS 不看 adj 会误判。"}, {"id": "trim", "n": "07", "t": "内存压力 / trimMemory", "arch": "gv", "one": "在杀之前先「劝」App 放缓存（7 级回调）", "archWhy": "trim 是「劝」不要「杀」——AMS 把治理权移交给 App 自己，避免 LMKD 误杀核心后台。", "provide": ["scheduleTrimMemory", "ComponentCallbacks2", "updateOomAdj 决策树"], "consume": ["App onTrimMemory", "与 PSI/memcg 压力联动", "避免过早 LMKD"], "toOthers": "对 App：释放 Bitmap/缓存的官方通道；对内存章：四释放阀之「劝」；对 LMKD：劝不动再杀。", "flow": "低压 / 状态变化 → updateOomAdj\n→ 决策是否 trim\n→ 派发到 Application/Activity", "risk": "漏派发（非 cached / 跳过 / 未注册）→ 看起来从不 trim。"}, {"id": "kill", "n": "08", "t": "杀进程决策与执行", "arch": "gv", "one": "主动杀（策略）与死后收尸（状态机）", "archWhy": "AMS 是「杀」的最高决定者：LMKD 给压力信号，AMS 拿 adj+策略+白名单决定真杀谁。", "provide": ["removeProcessLocked", "killPackageProcessesLSP", "pidfd_send_signal", "handleAppDied"], "consume": ["一键清理", "权限撤销", "MemoryLimiter/LMKD 协同", "组件死后解绑"], "toOthers": "对 Kernel：发信号；对 LMKD：并行存在的外部杀手；对组件：死亡通知 DeathRecipient。", "flow": "策略触发 → AMS 选进程\n→ SIGKILL / pidfd\n→ do_exit → handleAppDied\n→ 清 Record / 通知客户端", "risk": "杀得慢、zombie、清后台卡死——看 13.C 全链路。"}, {"id": "anr", "n": "09", "t": "ANR 检测与取证", "arch": "sb", "one": "定义「系统认为你卡住了」并抓 traces", "archWhy": "「系统认为」是 AMS 独家话语权 —— 四类超时阈值（Input 5s/Broadcast FG 10s/Service 20s/Provider 10s）都硬编码在 AMS。", "provide": ["AnrHelper", "inputDispatchingTimedOut", "service/broadcast/provider timeout"], "consume": ["Input ANR", "Broadcast/Service/Provider ANR", "SignalCatcher dumpsys"], "toOthers": "对 IMS：输入超时上报；对 ART：SIGQUIT→traces；对稳定性：四类超时阈值不同。", "flow": "超时 → AMS 记录 ANR\n→ kill -3 / dump stack\n→ 写 /data/anr · 可能杀进程", "risk": "AMS 自身持锁过久会放大全系统 ANR（见 E12）。"}, {"id": "perm", "n": "10", "t": "权限 / 用户 / 可见性门禁", "arch": "sb", "one": "组件调用前的策略闸门（常与 PMS 联判）", "archWhy": "AMS 是一切「能不能起来」的最终门禁 —— 后台启动限制、Android 11+ 包可见性、跨用户都由它判定。", "provide": ["checkComponentPermission", "IntentFirewall", "多用户 UserHandle", "后台启动限制"], "consume": ["隐式启动", "跨用户", "OEM 后台治理拦截点"], "toOthers": "对 PMS：签名/权限/可见性数据源；对 OEM：startActivity/bindService 主拦截面。", "flow": "调用入口 → 权限/可见性/后台策略\n→ 拒绝则 START_* 错误码\n→ 通过才进入组件路径", "risk": "Android 11+ 包可见性导致「找不到组件」。"}, {"id": "boot", "n": "11", "t": "Boot / systemReady", "arch": "bt", "one": "第三方可启动阶段的发令枪：Launcher 与 BOOT_COMPLETED", "archWhy": "systemReady 是「Android 对开发者世界正式开放」的信号 —— 在此之前所有 API 调用都可能不完整。", "provide": ["systemReady", "enableScreen", "启动 Home", "BOOT_COMPLETED 调度"], "consume": ["开机动画结束", "Launcher", "系统广播接收者", "bootstat 分段"], "toOthers": "对 WMS：enableScreen；对 PMS：依赖其全功能后才能解析第三方；对启动性能：systemReady 监听者阻塞=无桌面。", "flow": "PMS 全功能 → AMS.systemReady\n→ 起 Home / 发 boot 广播\n→ 进入用户可交互", "risk": "systemReady 监听阻塞 → 无 Launcher / 无 boot_completed。"}, {"id": "bridge", "n": "12", "t": "Binder 控制桥", "arch": "hu", "one": "IActivityManager ↔ ApplicationThread：指令下发与回调上行", "archWhy": "AMS 是「最热系统服务」 —— 它把 system_server 的控制语义通过 IActivityManager 暴露给所有 App，Watchdog 也盯着它。", "provide": ["IActivityManager.Stub", "IApplicationThread", "ClientTransaction", "TransactionExecutor"], "consume": ["所有组件跨进程生命周期", "同步调用嵌套风险", "Watchdog 监控 AMS"], "toOthers": "对 Binder 驱动：AMS 是最热 stub 之一；对 App：主线程执行生命周期；对 Watchdog：Monitor 卡住会重启 system_server。", "flow": "App → Binder → AMS\nAMS → ApplicationThread → ActivityThread.H\n→ 组件回调", "risk": "Binder 线程池打满、嵌套同步调用、AMS 锁竞争。"}];
+const MX = {"proc": {"app": "attach 后 App 才真正「活着」", "comp": "组件调度前必须有 ProcessRecord", "zygote": "AMS 请求 Zygote fork", "lmkd": "死后 handleAppDied 收尸", "binder": "attachApplication 走 Binder"}, "activity": {"app": "startActivity API 入口", "comp": "Activity 生命周期真相源在 ATMS/AMS", "ui": "WMS 窗口 / IMS 焦点强依赖 resume 状态", "pms": "隐式 Intent 先经 PMS", "binder": "ClientTransaction 下发"}, "service": {"app": "start/bindService", "comp": "ServiceRecord 生命周期", "ui": "FGS 与通知展示协作（NMS）", "lmkd": "FGS 抬 adj，降低被杀概率", "binder": "AIDL 多客户端"}, "broadcast": {"app": "send/registerReceiver", "comp": "onReceive 调度", "pms": "静态 Receiver / 可见性", "binder": "跨进程投递"}, "provider": {"app": "ContentResolver", "comp": "Provider publish/CRUD", "pms": "authority 与权限", "binder": "IContentProvider", "zygote": "首次访问可触发起进程"}, "oom": {"app": "决定你是否保得住", "comp": "绑定关系改 adj", "ui": "top-app / 焦点影响权重", "lmkd": "oom_score_adj 直接喂给 LMKD", "power": "与后台限制、待机策略交叉"}, "trim": {"app": "onTrimMemory 回调", "comp": "Activity/Application 释放点", "lmkd": "劝放失败才更多依赖杀"}, "kill": {"app": "被杀 / 清后台", "comp": "DeathRecipient 回调", "lmkd": "与外部杀手并行", "binder": "打断跨进程调用"}, "anr": {"app": "主线程被认定卡住", "comp": "四类组件超时", "ui": "Input ANR 来自 IMS→AMS", "binder": "dump/SIGQUIT 路径"}, "perm": {"app": "启动被拒 / SecurityException", "comp": "组件导出与调用门禁", "pms": "权限与可见性数据源", "power": "后台启动限制"}, "boot": {"app": "第三方可启动窗口打开", "comp": "BOOT_COMPLETED 等", "ui": "enableScreen / Home", "pms": "必须 PMS 全功能之后", "power": "开机阶段收尾"}, "bridge": {"app": "所有 AMS API", "comp": "生命周期指令通道", "ui": "与 WMS 事务交织", "binder": "最热系统服务之一", "power": "Watchdog.Monitor"}};
+const STAB = [{"t": "ANR 四类超时", "p": "Input ~5s · Broadcast FG 10s · Service 20s · Provider publish 10s。超时定义在 AMS（及 IMS 上报），不是 App 自己喊的。", "cmd": "dumpsys activity broadcasts|services · dumpsys input"}, {"t": "AMS 大锁 / 繁忙", "p": "全量 dumpsys activity、密集 registerReceiver、冷开机高峰持锁，会阻塞几乎所有组件路径——表现为「系统卡」而非单 App bug。", "cmd": "ANR trace 看 monitor contention · 避免高峰无参 dump"}, {"t": "adj 与误杀", "p": "LMKD 吃的是 AMS 写入的 oom_score_adj。组件绑定变化、FGS、可见 Activity 都会改 adj；只盯 RSS 会误判。", "cmd": "dumpsys activity oom · dumpsys activity processes"}, {"t": "trim 漏派发", "p": "updateOomAdj 决策树多分支：adj 变了不等于 trim 发了；未注册 ComponentCallbacks2 等于白派。", "cmd": "对照 mLastTrimMemoryLevel · 见 15.B-B03"}, {"t": "Boot 卡在 AMS", "p": "systemReady 监听者阻塞 / ATMS 起 Home 失败 → 无桌面。依赖链：PMS 全功能 → AMS.systemReady → WMS/IMS。", "cmd": "logcat -s ActivityManager,SystemServer"}, {"t": "Binder 嵌套打满", "p": "主线程同步调 AMS，同时 AMS 回调又堵在别的锁/IO，线程池耗尽 → Service/CP ANR。", "cmd": "dumpsys binder · systrace binder_lock"}];
+const CONSUMERS = ["app", "comp", "ui", "pms", "zygote", "lmkd", "binder", "power"];
+const CONSUMER_LABEL = {"app": "App 运行时", "comp": "四大组件", "ui": "ATMS/WMS/IMS", "pms": "PMS", "zygote": "Zygote", "lmkd": "LMKD/mm", "binder": "Binder", "power": "Power/WD"};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function join(a){return (a||[]).map(esc).join(' · ');}
@@ -350,26 +276,31 @@ function renderMain(filter){
   const q=(filter||'').trim().toLowerCase();
   const rows=CAPS.filter(c=>{
     if(!q) return true;
-    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,c.archWhy||'',(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
     return blob.includes(q);
   });
-  const body=rows.map(c=>`<tr>
-    <td class="n">${esc(c.n)}</td>
-    <td class="t">${esc(c.t)}</td>
-    <td class="one">${esc(c.one)}</td>
-    <td class="sym">${join(c.provide)}</td>
-    <td class="cons">${join(c.consume)}</td>
-    <td class="cross">${esc(c.toOthers)}</td>
-    <td class="flow">${flowOneLine(c.flow)}</td>
-    <td class="risk">${esc(c.risk)}</td>
-  </tr>`).join('');
-  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="8">无匹配</td></tr>';
+  const archMap = {proc:'hu',bridge:'hu',activity:'sc',service:'sc',broadcast:'sc',provider:'sc',oom:'gv',trim:'gv',kill:'gv',anr:'sb',perm:'sb',boot:'bt'};
+  const archTag = {hu:'A 户口',sc:'B 调度',gv:'C 治理',sb:'D 稳定',bt:'E 启动'};
+  const body=rows.map(c=>{
+    const a=archMap[c.id]||'hu';
+    return `<tr>
+      <td class="n">${esc(c.n)}</td>
+      <td class="t">${esc(c.t)}</td>
+      <td><span class="arch-td" data-g="${a}">${archTag[a]}</span></td>
+      <td class="one">${esc(c.one)}<br><span style="font-size:.65rem;color:var(--muted)">${esc(c.archWhy||'')}</span></td>
+      <td class="sym">${join(c.provide)}</td>
+      <td class="cons">${join(c.consume)}</td>
+      <td class="cross">${esc(c.toOthers)}</td>
+      <td class="flow">${flowOneLine(c.flow)}</td>
+      <td class="risk">${esc(c.risk)}</td>
+    </tr>`}).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="9">无匹配</td></tr>';
   document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
 }
 
 function renderMx(){
-  const head=CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
-  document.getElementById('mx-head').innerHTML=`<th class="stub">能力 \\ 消费者</th>${head}`;
+  const head='<th class="stub">能力 \\ 消费者</th>'+CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=head;
   document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
     const cells=CONSUMERS.map(id=>{
       const note=MX[c.id]&&MX[c.id][id];
@@ -392,7 +323,7 @@ renderMx();
 renderStab();
 const fi=document.getElementById('q');
 if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
-
 </script>
+
 </body>
 </html>
