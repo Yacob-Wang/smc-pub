@@ -518,6 +518,72 @@ def build_meta_module_index(module: str, mod_dir: Path) -> str:
     return landing_frontmatter(title) + hero + render_feed_grid(cards) + footer
 
 
+
+def _find_html_embedding_shell(html_path: Path) -> Path | None:
+    """同目录优先返回「以该 HTML 为主 iframe」的手写壳页，其次自动 map-<stem>.md。
+
+    仅认 iframe src（避免互通导航里提到别的 *.html 被误匹配到同一壳页）。
+    """
+    html_name = html_path.name
+    auto = _auto_html_shell_path(html_path)
+    iframe_needles = (
+        f'src="../{html_name}"',
+        f"src=\"../{html_name}\"",
+        f'src="{html_name}"',
+        f"src=\"{html_name}\"",
+    )
+
+    def embeds_as_iframe(body: str) -> bool:
+        return any(n in body for n in iframe_needles)
+
+    handwritten: list[Path] = []
+    for md in html_path.parent.glob("*.md"):
+        if md.name.lower() in {"index.md"} or md.name.lower().startswith("readme"):
+            continue
+        if md.resolve() == auto.resolve():
+            continue
+        try:
+            body = md.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if embeds_as_iframe(body):
+            handwritten.append(md)
+    if handwritten:
+        return sorted(handwritten, key=lambda p: natural_key(p.name))[0]
+    if auto.is_file():
+        try:
+            body = auto.read_text(encoding="utf-8")
+        except OSError:
+            body = ""
+        if embeds_as_iframe(body) or (_HTML_SHELL_MARKER in body and html_name in body):
+            return auto
+    return None
+
+
+def _html_map_list_items(
+    mod_dir: Path,
+    *,
+    link_prefix: str = "",
+) -> list[ArticleListItem]:
+    """卷内全部 *.html 交互图 → 站内壳页（或直链 HTML）列表。"""
+    items: list[ArticleListItem] = []
+    for html_path in sorted(mod_dir.glob("*.html"), key=lambda p: natural_key(p.name)):
+        if not html_path.is_file():
+            continue
+        title = _companion_html_title(html_path)
+        shell = _find_html_embedding_shell(html_path)
+        target = shell.name if shell is not None else html_path.name
+        items.append(
+            ArticleListItem(
+                href=to_site_href(f"{link_prefix}{target}"),
+                title=title,
+                label="地图",
+                summary=html_path.name,
+            )
+        )
+    return items
+
+
 def build_module_index(module: str, mod_dir: Path) -> str:
     """生成 module 落地页（有序系列列表，自上而下即阅读顺序）。"""
     if module == "00-Meta":
@@ -530,10 +596,13 @@ def build_module_index(module: str, mod_dir: Path) -> str:
     lead_parts: list[str] = []
     if blurb:
         lead_parts.append(blurb)
+    html_count = len(list(mod_dir.glob("*.html")))
     if series_count:
         lead_parts.append(
             f"本模块共 {series_count} 个系列、约 {article_count} 篇文章。按顺序阅读。"
         )
+    if html_count:
+        lead_parts.append(f"含 {html_count} 张交互 HTML 地图（见下方专区）。")
     lead = " · ".join(lead_parts)
 
     hero = render_page_hero(title, lead)
@@ -549,10 +618,27 @@ def build_module_index(module: str, mod_dir: Path) -> str:
                 )
             )
 
+    html_items = _html_map_list_items(mod_dir)
+
+    body_parts: list[str] = []
+    if html_items:
+        body_parts.append("## 交互 HTML 地图\n\n")
+        body_parts.append(
+            '<p markdown="0">本卷全部交互图入口（站内 iframe 壳页；点进后可全屏打开原 HTML）。'
+            f"共 <strong>{len(html_items)}</strong> 张。</p>\n\n"
+        )
+        body_parts.append(
+            render_article_list(html_items, aria_label="交互 HTML 地图")
+        )
     if items:
-        body = render_article_list(items, aria_label="本卷系列")
-    else:
-        body = '<p class="jk-article-list__empty">本卷尚未收录系列。</p>\n\n'
+        if html_items:
+            body_parts.append("## 全部篇章\n\n")
+        body_parts.append(render_article_list(items, aria_label="本卷系列"))
+    if not body_parts:
+        body_parts.append(
+            '<p class="jk-article-list__empty">本卷尚未收录系列。</p>\n\n'
+        )
+    body = "".join(body_parts)
 
     footer = '\n<p class="jk-foot">返回 <a href="../">站点首页</a>。</p>\n'
     return landing_frontmatter(title) + hero + body + footer
