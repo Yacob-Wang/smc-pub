@@ -401,6 +401,15 @@
     document.body.classList.toggle("jk-landing", landing);
   }
 
+  function fitBookPanorama() {
+    var pan = document.querySelector(".jk-panorama");
+    if (!pan) return;
+    // 首屏：全景顶边到视口顶的距离 → 高度吃满剩余视口，Hero 必须下滑才见
+    var top = pan.getBoundingClientRect().top + window.scrollY;
+    if (top < 0) top = 0;
+    document.documentElement.style.setProperty("--jk-chrome-h", top + "px");
+  }
+
   function initModuleStrip() {
     var strip = document.querySelector("[data-jk-module-strip]");
     if (!strip) return;
@@ -419,11 +428,14 @@
 
   function initNavigationChrome() {
     syncLandingLayout();
+    fitBookPanorama();
     initTabMenus();
     initDesktopNavActive();
     initModuleStrip();
     initSeriesStrip();
     initArticleStrip();
+    window.setTimeout(fitBookPanorama, 50);
+    window.setTimeout(fitBookPanorama, 250);
   }
 
   if (document.readyState === "loading") {
@@ -436,6 +448,7 @@
 
   window.addEventListener("resize", function () {
     syncLandingLayout();
+    fitBookPanorama();
     initModuleStrip();
     initSeriesStrip();
     initArticleStrip();

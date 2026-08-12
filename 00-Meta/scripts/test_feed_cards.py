@@ -181,11 +181,11 @@ def test_render_problem_index_html() -> None:
     _assert("jk-problem-index" in html, "problem index wrapper")
     _assert("| **" not in html, "no raw markdown table")
     _assert(
-        "](04-卷4-诊断方法论与稳定性症状/23-ANR 深度/" not in html,
+        "](04-卷4-稳定性症状/31-ANR 深度/" not in html,
         "no raw markdown links",
     )
     _assert(
-        'href="04-卷4-诊断方法论与稳定性症状/23-ANR 深度/"' in html, "ANR link href"
+        'href="04-卷4-稳定性症状/31-ANR 深度/"' in html, "ANR link href"
     )
     _assert("ANR 深度" in html, "ANR link label")
     _assert("按问题进入" in html, "summary text")
@@ -201,16 +201,20 @@ def test_homepage_uses_list_for_latest() -> None:
     _assert("jk-feed-card__summary" not in html, "homepage no card summaries")
     _assert("Author · JacobKing" not in html, "no author chip")
     _assert("jk-feed-card--module" in html, "module nav cards")
+    panorama_start = html.find("jk-panorama")
     modules_start = html.find("模块导览")
     problem_start = html.find("按问题进入")
     latest_start = html.find("jk-article-list--latest")
+    _assert(panorama_start != -1, "book panorama present")
+    _assert("全书分层全景" in html, "panorama title")
+    _assert("jk-panorama__chip" in html, "panorama chapter chips")
     _assert(
         modules_start != -1 and problem_start != -1 and latest_start != -1,
         "sections present",
     )
     _assert(
-        modules_start < problem_start < latest_start,
-        "section order: modules, problem, latest",
+        panorama_start < modules_start < problem_start < latest_start,
+        "section order: panorama, modules, problem, latest",
     )
     modules_slice = html[modules_start:problem_start]
     _assert("jk-feed-grid" in modules_slice, "modules section uses feed grid")

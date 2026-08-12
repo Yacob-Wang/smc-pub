@@ -1552,12 +1552,282 @@ article > h1:first-child,
   float: none;
 }
 
+/* 有全景时：首屏只留给全景，正文从下一屏开始 */
+.jk-landing:has(.jk-panorama) .md-content {
+  padding-top: 0.55rem;
+}
+
 .jk-landing .md-content__inner > h1:first-child {
   display: none;
 }
 
+/* ==========================================================================
+   首页 · 全书分层全景（首屏满视口；下滑才见 Hero）
+   ========================================================================== */
+
+:root {
+  /* 全景顶边到视口顶的近似距离（顶栏+内容区上内边距） */
+  --jk-chrome-h: 5rem;
+}
+
+.jk-panorama {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--jk-feed-max-width);
+  /* 顶边已在顶栏之下；高度直接吃到视口底，Hero 必须下滑才见 */
+  height: calc(100dvh - var(--jk-chrome-h));
+  max-height: calc(100dvh - var(--jk-chrome-h));
+  margin: 0;
+  padding: 0.55rem 0.75rem 0.35rem;
+  border: 1px solid var(--jk-line);
+  border-radius: var(--jk-radius-lg);
+  background: var(--jk-bg-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: hidden;
+}
+
+.jk-panorama__head {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+}
+
+.jk-panorama__title {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--jk-text-main);
+}
+
+.jk-panorama__lead {
+  margin: 0;
+  font-size: 0.68rem;
+  color: var(--jk-text-mute);
+}
+
+.jk-panorama__flow {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.3rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--jk-text-faint);
+  letter-spacing: 0.01em;
+}
+
+.jk-panorama__arrow {
+  color: var(--jk-text-link);
+  font-weight: 700;
+}
+
+.jk-panorama__stack {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.18rem;
+}
+
+.jk-panorama__row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr);
+  gap: 0.15rem 0.45rem;
+  align-items: center;
+  padding: 0.18rem 0.35rem;
+  border-radius: var(--jk-radius);
+  background: var(--jk-bg-page);
+  border: 1px solid var(--jk-line);
+  border-left-width: 3px;
+}
+
+.jk-panorama__row--foundation { border-left-color: #00acc1; }
+.jk-panorama__row--mechanism { border-left-color: #1a73e8; }
+.jk-panorama__row--tool { border-left-color: #f9ab00; }
+.jk-panorama__row--symptom { border-left-color: #ea4335; }
+.jk-panorama__row--perf { border-left-color: #e91e63; }
+.jk-panorama__row--case { border-left-color: #ff6d01; }
+.jk-panorama__row--governance { border-left-color: #34a853; }
+
+.jk-panorama__rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+  padding: 0.05rem 0.1rem;
+}
+
+.jk-panorama__rail:hover .jk-panorama__name {
+  color: var(--jk-text-link);
+}
+
+.jk-panorama__vol {
+  font-family: var(--jk-font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: var(--jk-text-faint);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.jk-panorama__name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--jk-text-main);
+  line-height: 1.15;
+}
+
+.jk-panorama__role {
+  font-size: 0.54rem;
+  color: var(--jk-text-mute);
+  line-height: 1.2;
+}
+
+.jk-panorama__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.jk-panorama__band {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.18rem 0.28rem;
+}
+
+.jk-panorama__band-label {
+  flex: 0 0 auto;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--jk-text-faint);
+  min-width: 2.2rem;
+}
+
+.jk-panorama__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.jk-panorama__chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--jk-line);
+  border-radius: var(--jk-radius-sm);
+  background: var(--jk-bg-soft);
+  color: var(--jk-text-main);
+  font-size: 0.6rem;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.jk-panorama__chip:hover {
+  border-color: var(--jk-text-link);
+  color: var(--jk-text-link);
+  background: var(--jk-bg-active);
+}
+
+.jk-panorama__scroll {
+  flex: 0 0 auto;
+  margin: 0;
+  padding-top: 0.1rem;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--jk-text-faint);
+}
+
+.jk-panorama__scroll::after {
+  content: " ↓";
+}
+
+[data-md-color-scheme="slate"] .jk-panorama {
+  background: var(--jk-bg-side);
+}
+
+[data-md-color-scheme="slate"] .jk-panorama__row {
+  background: var(--jk-bg-soft);
+}
+
+[data-md-color-scheme="slate"] .jk-panorama__chip {
+  background: var(--jk-bg-page);
+}
+
+@media screen and (max-width: 959px) {
+  :root {
+    --jk-chrome-h: 4.25rem;
+  }
+  .jk-panorama {
+    height: auto;
+    max-height: none;
+    min-height: calc(100dvh - var(--jk-chrome-h));
+    overflow: visible;
+  }
+  .jk-panorama__stack {
+    justify-content: flex-start;
+    gap: 0.28rem;
+  }
+  .jk-panorama__row {
+    flex: 0 0 auto;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .jk-panorama__flow {
+    margin-left: 0;
+    width: 100%;
+  }
+  .jk-panorama__rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.45rem;
+    padding-bottom: 0.1rem;
+    border-bottom: 1px dashed var(--jk-line);
+  }
+  .jk-panorama__role {
+    width: 100%;
+  }
+  .jk-panorama__band {
+    flex-wrap: wrap;
+  }
+}
+
+@media screen and (min-width: 960px) {
+  .jk-panorama__body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.12rem 0.5rem;
+  }
+  .jk-panorama__band {
+    flex: 0 1 auto;
+  }
+}
+
+/* Hero 在全景下一屏；首屏不应露出大标题 */
 .jk-page-hero {
-  margin: 0 0 2.5rem;
+  margin: 2.75rem 0 2.5rem;
+  scroll-margin-top: 5rem;
 }
 
 .jk-page-hero h1 {
