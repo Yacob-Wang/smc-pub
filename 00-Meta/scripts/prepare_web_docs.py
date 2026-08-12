@@ -341,6 +341,7 @@ _COMPANION_HTML_TITLES: dict[str, str] = {
     "service-capability-map.html": "Service 能力地图",
     "broadcast-capability-map-v2.html": "Broadcast 能力地图 v2",
     "provider-capability-map.html": "ContentProvider 能力地图",
+    "ai-agent-architecture-map.html": "AI Agent 能力地图（跨域专题）",
 }
 
 _HTML_SHELL_MARKER = "generator: prepare_web_docs.html_shell"
@@ -827,7 +828,8 @@ def sanitize_filename(name: str) -> str:
     - 中文冒号 ： → 连字符 -
     - 其他 URL 不安全字符 → 保持原样
     """
-    return name.replace("：", "-")
+    # 空格也会弄坏 clean URL / 侧栏路径
+    return name.replace("：", "-").replace(" ", "-")
 
 
 def collect_renamed_files(src_root: Path) -> dict[str, str]:

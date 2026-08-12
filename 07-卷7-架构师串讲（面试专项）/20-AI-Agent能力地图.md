@@ -22,7 +22,7 @@ hide:
 
 - AMS / WMS / Input 三姐妹篇：[AMS](12-AMS四大组件架构图.md) · [WMS](18-WMS能力地图.md) · [Input](19-Input能力地图.md)
 - AMS × WMS × Input 三方串联：[分层架构图](17-AMS×WMS×Input分层架构图.md)
-- 四大组件能力地图：[Activity](activity-capability-map.html) · [Service](service-capability-map.html) · [Broadcast](broadcast-capability-map.html) · [Provider](provider-capability-map.html)
+- 四大组件能力地图：[Activity](activity-capability-map.html) · [Service](service-capability-map.html) · [Broadcast](broadcast-capability-map-v2.html) · [Provider](provider-capability-map.html)
 
 [全屏打开交互图](ai-agent-architecture-map.html){ target=_blank }
 

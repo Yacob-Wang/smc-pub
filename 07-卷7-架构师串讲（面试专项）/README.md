@@ -67,10 +67,11 @@
 | [service-capability-map.html](service-capability-map.html) | **Service**；站内见 [14](14-Service能力地图.md) |
 | [broadcast-capability-map-v2.html](broadcast-capability-map-v2.html) | **Broadcast v2**；站内见 [15](15-Broadcast能力地图.md) |
 | [provider-capability-map.html](provider-capability-map.html) | **ContentProvider**；站内见 [16](16-ContentProvider能力地图.md) |
+| [ai-agent-architecture-map.html](ai-agent-architecture-map.html) | **AI Agent 能力地图**；站内见 [20](20-AI-Agent能力地图.md) |
 
-> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08–19）则不再重复。
+> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08–20）则不再重复。
 
-> **视觉分代**：08–10 旧式叠层；11 内存蓝图；**12–16 / 18–19 能力地图**；17 为 AMS×WMS×Input 分层串联。
+> **视觉分代**：08–10 旧式叠层；11 内存蓝图；**12–16 / 18–20 能力地图**；17 为 AMS×WMS×Input 分层串联；20 为跨域 AI Agent。
 
 > Binder 机制正文仍在卷 2 第 12 章；本图只做「开口第一张图」，避免面试时从细节堆里找入口。
 

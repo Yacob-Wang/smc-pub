@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · web · AI Agent 能力地图上站对齐
+- **路径**：`ai-agent-architecture-map.html` · `20-AI-Agent能力地图.md`（去空格）；`index.md` / `README.md`；`prepare_web_docs.py` companion + sanitize 空格
+- **动作**：手写 iframe 壳页进导航；文件名去空格避免 Pages clean URL 异常；登记 companion 标题
+- **摘要**：卷7 第20篇站内可嵌 iframe，全屏 HTML 可直开
+- **关联**：卷7 · Pages
+
 ### 2026-08-12 · site · 首页改回 Hero 置顶，全景挪到目录上方
 - **路径**：`00-Meta/scripts/public_readme.py` · `extra.css` · `test_feed_cards.py`
 - **动作**：首屏改为「稳知库 Hero + 模块导览」；「全书分层全景」紧挨「全站文章目录」之上；去掉全景占满视口与下滑提示
@@ -18,7 +24,7 @@
 - **关联**：卷7 · Pages
 
 ### 2026-08-12 · series · 新增 AI Agent 能力地图 · 架构师视角（卷7 20 篇）
-- **路径**：`ai-agent-architecture-map.html` · `20-AI Agent能力地图.md`；同卷 `index.md`
+- **路径**：`ai-agent-architecture-map.html` · `20-AI-Agent能力地图.md`；同卷 `index.md`
 - **动作**：卷 7 第一次"跨域"专题——跳出 Android 框架本身，讨论"上层智能化"在稳定性架构中的落地。同款 8 节架构师体例：① 5 大架构责任分组（认知/决策/工具/记忆/治理）② 架构坐标（AI Agent 自身同心圆 + 与 Android 稳定性的 4 层对接：L1 副驾 → L2 助理 → L3 顾问 → L4 自治）③ 6 段历史演进（2022 LLM 起步 → 2023 Tool Use → 2024 Agent 爆发 → 2024H2 Multi-Agent → 2025 MCP 协议化 → 2026 Agent as a Service）④ 12 项能力总表（含 LLM / Prompt / Reasoning / Planning / Reflection / Function Calling / MCP / Sandbox / Short-term Memory / RAG / Safety / Eval）⑤ 8×12 消费矩阵 ⑥ 5 个「为什么这么设计」决策树（Function Calling 协议 / RAG vs context / Multi-Agent 分工 / Reflection 自我纠错 / MCP 工具生态）⑦ 6 项治理速查（Token 爆炸 / 幻觉 / context 溢出 / tool 超时 / 多代理死锁 / eval 不充分）⑧ 7 大 Android 稳定性场景不可替代性（ANR 智能分析 / BugReport 解读 / Perfetto 标注 / dumpsys 智能解析 / Memory dump 解读 / Patch 验证自动化 / Runbook 智能化）
 - **摘要**：把通用 AI Agent 知识，落到 Android 稳定性架构师"oncall 副驾"视角；架构师落地的 4 层路径（L1 立刻可用 → L4 谨慎试）
 - **关联**：卷7 · 跨域专题 · 与 12-AMS / 18-WMS / 19-Input 三姐妹篇形成"控制/显示/输入 + 智能"四联
