@@ -51,12 +51,15 @@
 
 ## 面试宏观 HTML 地图
 
-浏览器直接打开（不依赖 mkdocs）：
+浏览器直接打开（不依赖 mkdocs），或走站内 Markdown 壳页（iframe）：
 
 | 文件 | 面试用途 |
 |------|---------|
 | [binder-architecture-map.html](binder-architecture-map.html) | 静态全屏 HTML；站内嵌入见 [08-Binder分层架构图](08-Binder分层架构图.md) |
 | [cgroup-oomadj-cpu-io-map.html](cgroup-oomadj-cpu-io-map.html) | 静态全屏 HTML；站内嵌入见 [09-cgroup-oomadj-CPU-IO调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
+| [io-architecture-map.html](io-architecture-map.html) | 静态全屏 HTML；站内嵌入见 [10-IO分层架构图](10-IO分层架构图.md) |
+
+> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08/09）则不再重复。
 
 > Binder 机制正文仍在卷 2 第 12 章；本图只做「开口第一张图」，避免面试时从细节堆里找入口。
 

@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · site · 同目录任意 HTML 自动生成站内壳页
+- **路径**：`00-Meta/scripts/prepare_web_docs.py`（`ensure_html_map_shells`）；`07-…/README.md`
+- **动作**：公开卷内 `*.html` 若无手写嵌入页，则自动写 `map-<stem>.md`（iframe + 全屏链）；已有 08/09 等手写壳则跳过且不双挂
+- **摘要**：以后同目录再丢 HTML 即可上站显示，不必每张手写壳页
+- **关联**：卷7 面试专项
+
 ### 2026-08-12 · web · 卷7 Binder/cgroup 架构图进站（iframe + docs）
 - **路径**：`07-卷7-架构师串讲（面试专项）/08-Binder分层架构图.md` · `09-cgroup-oomadj-CPU-IO调度组串联图.md`；`binder-architecture-map.html` / `cgroup-oomadj-cpu-io-map.html`；`00-Meta/web/stylesheets/extra.css`（`.jk-html-map`）；`prepare_web_docs.py`
 - **动作**：Markdown 壳页 iframe 嵌入（`use_directory_urls` 下 src 用 `../`）；有壳页时落地列表不再重复挂裸 HTML；站内可进图亦可全屏 HTML

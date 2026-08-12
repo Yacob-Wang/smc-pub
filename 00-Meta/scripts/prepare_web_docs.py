@@ -323,36 +323,136 @@ def _series_list_items(
                 repo_root=REPO_ROOT,
             )
         )
-    # 同目录配套 HTML：若已有 08/09 等 Markdown 壳页则不再重复挂「图」条目
-    # （壳页进 nav + iframe；.html 仍作静态资源供全屏 / iframe src）
-    has_map_shell = any(
-        p.is_file()
-        and p.suffix.lower() == ".md"
-        and ("架构图" in p.stem or "串联图" in p.stem)
-        for p in target_dir.iterdir()
-    )
-    if not has_map_shell:
-        for html_path in sorted(target_dir.glob("*.html"), key=lambda p: p.name.lower()):
-            title = _companion_html_title(html_path)
-            items.append(
-                ArticleListItem(
-                    href=to_site_href(f"{link_prefix}{html_path.name}"),
-                    title=title,
-                    index="图",
-                    summary="交互图示 · 独立 HTML",
-                )
-            )
+    # *.html 的站内入口由 ensure_html_map_shells() 生成 Markdown 壳页，
+    # 再经上面 _article_files 收录；此处不再挂裸 .html 链接。
     return items
 
 
 _COMPANION_HTML_TITLES: dict[str, str] = {
     "cgroup-oomadj-cpu-io-map.html": "cgroup × oom_adj × CPU × IO 调度组串联图",
     "binder-architecture-map.html": "Binder 分层架构图（类名/结构体）",
+    "io-architecture-map.html": "IO 分层架构图（类名/结构体）",
 }
+
+_HTML_SHELL_MARKER = "generator: prepare_web_docs.html_shell"
 
 
 def _companion_html_title(path: Path) -> str:
-    return _COMPANION_HTML_TITLES.get(path.name, path.stem)
+    if path.name in _COMPANION_HTML_TITLES:
+        return _COMPANION_HTML_TITLES[path.name]
+    # 尝试读 <title>
+    try:
+        head = path.read_text(encoding="utf-8", errors="ignore")[:4000]
+    except OSError:
+        head = ""
+    m = re.search(r"<title[^>]*>([^<]+)</title>", head, flags=re.I)
+    if m:
+        return re.sub(r"\s+", " ", m.group(1)).strip()
+    return path.stem.replace("-", " ").replace("_", " ")
+
+
+def _html_has_embedding_shell(html_path: Path) -> bool:
+    """同目录是否已有 Markdown 引用/嵌入该 HTML（手写 08/09 或自动壳页）。"""
+    html_name = html_path.name
+    for md in html_path.parent.glob("*.md"):
+        if md.name.lower() in {"index.md"} or md.name.lower().startswith("readme"):
+            continue
+        try:
+            text = md.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if html_name in text:
+            return True
+    return False
+
+
+def _auto_html_shell_path(html_path: Path) -> Path:
+    return html_path.parent / f"map-{html_path.stem}.md"
+
+
+def _render_html_map_shell(html_path: Path, title: str) -> str:
+    """生成可进 MkDocs 导航的 iframe 壳页（use_directory_urls 下 src 用 ../）。"""
+    name = html_path.name
+    safe_title = title.replace("\n", " ").strip()
+    return (
+        "---\n"
+        f"title: {safe_title}\n"
+        f"{_HTML_SHELL_MARKER}\n"
+        "hide:\n"
+        "  - toc\n"
+        "---\n\n"
+        f"# {safe_title}\n\n"
+        "同目录交互 HTML 的站内嵌入页（由 `prepare_web_docs` 自动生成）。\n\n"
+        f"[全屏打开交互图]({name}){{ target=_blank }}\n\n"
+        '<div class="jk-html-map" markdown="0">\n'
+        f'<iframe src="../{name}" title="{safe_title}" loading="lazy"></iframe>\n'
+        "</div>\n\n"
+        f"静态资源：同目录 [`{name}`]({name})。\n"
+    )
+
+
+def ensure_html_map_shells(docs_root: Path) -> int:
+    """为 docs 内各公开卷同目录 *.html 补齐 Markdown iframe 壳页。
+
+    - 已有手写壳页（正文含该 .html 文件名）→ 跳过
+    - 已有自动壳页（含 generator 标记）→ 刷新内容
+    - 否则新建 map-<stem>.md
+    """
+    created_or_updated = 0
+    for mod in MODULE_DIRS:
+        mod_dir = docs_root / mod
+        if not mod_dir.is_dir():
+            continue
+        for html_path in sorted(mod_dir.rglob("*.html")):
+            if not html_path.is_file():
+                continue
+            shell = _auto_html_shell_path(html_path)
+            title = _companion_html_title(html_path)
+            if _html_has_embedding_shell(html_path):
+                # 若自动壳页存在且仍是唯一引用源之外的手写页已覆盖，则不动；
+                # 若仅自动壳页引用，下面仍可刷新自动壳页。
+                others = [
+                    p
+                    for p in html_path.parent.glob("*.md")
+                    if p.resolve() != shell.resolve()
+                    and p.name.lower() not in {"index.md"}
+                    and not p.name.lower().startswith("readme")
+                ]
+                hand = False
+                for md in others:
+                    try:
+                        t = md.read_text(encoding="utf-8")
+                    except OSError:
+                        continue
+                    if html_path.name in t and _HTML_SHELL_MARKER not in t:
+                        hand = True
+                        break
+                if hand:
+                    # 手写壳存在时，删掉可能残留的自动壳，避免 nav 双入口
+                    if shell.is_file():
+                        try:
+                            old = shell.read_text(encoding="utf-8")
+                        except OSError:
+                            old = ""
+                        if _HTML_SHELL_MARKER in old:
+                            shell.unlink(missing_ok=True)
+                            created_or_updated += 1
+                    continue
+
+            body = _render_html_map_shell(html_path, title)
+            if shell.is_file():
+                try:
+                    prev = shell.read_text(encoding="utf-8")
+                except OSError:
+                    prev = ""
+                if _HTML_SHELL_MARKER not in prev and html_path.name in prev:
+                    # 非自动、已嵌入 → 视为手写，跳过
+                    continue
+                if prev == body:
+                    continue
+            shell.write_text(body, encoding="utf-8", newline="\n")
+            created_or_updated += 1
+    return created_or_updated
 
 
 def _article_list_items(dir_path: Path) -> list[ArticleListItem]:
@@ -685,10 +785,14 @@ def generate_pages_tree(docs_root: Path) -> None:
     """导航策略：
 
     1. 顶层 .pages：首页 / 总目录 / 查问题 / 学机制 / 性能与治理（意图分组）
-    2. module 层强制生成 index.md（有序系列列表落地页）
-    3. module 层 .pages：「本模块总览」指向 index.md + 子分类列表
-    4. 叶子系列 .pages：系列总览 + 各篇章；Feed 总览页保留
+    2. 同目录 *.html → 自动补 Markdown iframe 壳页（ensure_html_map_shells）
+    3. module 层强制生成 index.md（有序系列列表落地页）
+    4. module 层 .pages：「本模块总览」指向 index.md + 子分类列表
+    5. 叶子系列 .pages：系列总览 + 各篇章；Feed 总览页保留
     """
+    n_shells = ensure_html_map_shells(docs_root)
+    if n_shells:
+        print(f"  html map shells created/updated: {n_shells}")
     for mod in MODULE_DIRS:
         mod_dir = docs_root / mod
         if not mod_dir.is_dir():
