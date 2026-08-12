@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Broadcast 能力地图 v2 · 架构师视角（AOSP 17）</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
+:root{
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#0a6b6b; --hi2:#a13d12; --row:#f3f6f8; --hit:#cfe8e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#2c3846; background:#e7f1f1; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .65rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.78rem; margin:0 0 .28rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#e8f3f2}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
+.badge{display:inline-block; font-size:.58rem; padding:0 .35rem; border-radius:999px;
+  background:#e7f1f1; color:var(--hi); margin-left:.25rem; vertical-align:1px}
+.badge.warn{background:#fef3e6; color:var(--hi2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Broadcast 能力地图 v2<span class="badge">架构师视角</span><span class="badge warn">AOSP 17</span></h1>
+    <nav class="nav">
+      <a href="ams-components-map.html">AMS</a>
+      <a href="activity-capability-map.html">Activity</a>
+      <a href="service-capability-map.html">Service</a>
+      <a href="broadcast-capability-map.html">v1</a>
+      <a href="broadcast-capability-map-v2.html" class="on">v2</a>
+      <a href="provider-capability-map.html">Provider</a>
+    </nav>
+  </div>
+  <div class="verdict">
+    <strong>v2 升级要点：</strong>从 8 项能力扩展到 6 篇深挖 / 12+ 实战案例 / AOSP 17 新特性（RECEIVER_EXPORTED 强制 / MessageQueue 无锁 / 分代 GC）/ 4 工具 + 3 目标治理框架。
+  </div>
+  <div class="meta">卷2·22.C · AOSP <code>android-17.0.0_r1</code> (CinnamonBun) · <span id="count"></span></div>
+
+  <section class="sec">
+    <h2>① 6 篇能力总表（v2 紧凑重组）</h2>
+    <div class="filter"><input id="q" type="text" placeholder="过滤: send / receive / ANR / ordered / variant / governance / 17"/></div>
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>篇</th><th>主题</th><th>一句话</th><th>关键符号</th>
+            <th>谁在用</th><th>跨模块意味着</th><th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2>② 跨篇消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>③ AOSP 17 新特性速查</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>特性</th><th>机制</th><th>影响</th><th>基线</th></tr>
+          <tbody id="aosp17-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="sec">
+      <h2>④ 12+ 实战案例索引</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>等级</th><th>案例</th><th>主路径</th><th>在哪</th></tr>
+          <tbody id="cases-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>⑤ 稳定性速查（4 工具 + 3 目标）</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>维度</th><th>机制 / 症状</th><th>首查</th></tr>
+          <tbody id="stab-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">v2 升级（2026-08-12） · 6 篇重写 + 12 案例库 + AOSP 17 速查 · 详细 4 工具 + 3 目标见 <a href="../02-卷2-核心机制/22-Android四大组件/22.C-Broadcast/B06_Broadcast_ANR_Governance.html">B06 治理</a></p>
+</div>
+<script>
+const CAPS = [
+  {id:"send",n:"B02",t:"发送路径",one:"ContextImpl → AIDL Stub → AMS.broadcastIntentWithFeature → broadcastIntentLocked → Enqueue (5 跳)",provide:["ContextImpl.sendBroadcast","IActivityManager","AMS.broadcastIntentLocked","FG/BG 决定","PMS 解析","scheduleBroadcastsLocked"],consume:["1:N 系统级通知","解耦发送/接收"],toOthers:"对 AMS 锁:1-3ms 持有;对 PMS 隐式 Intent 5-50ms 解析;对 Binder IPC:1-3ms P50",flow:"sendBroadcast → 序列化 Parcel(300-1000B)→ IPC → 收集 receivers → enqueueParallel/Ordered",risk:"隐式 Intent 慢 10-50x;Intent extras >100KB 慢 10-100x;后台发广播走 BG 队列 ANR 阈值变 60s"},
+  {id:"receive",n:"B04",t:"接收路径",one:"AMS 派发 → ActivityThread.scheduleReceiver → LoadedApk.ReceiverDispatcher → Args.run → onReceive → finishReceiver (5 跳)",provide:["ActivityThread.scheduleReceiver","LoadedApk.ReceiverDispatcher","Args (PendingResult+Runnable)","goAsync","finishReceiver"],consume:["onReceive 业务处理","主线程同步回调"],toOthers:"对 ANR:onReceive >10s/60s 触发;对 goAsync:必 finally finish;对 finishReceiver:1-3ms IPC 回写",flow:"AMS → IPC → 主 Looper → onReceive (主线程,0-10s) → finishReceiver",risk:"onReceive 必跑主线程;onReceive 内 IO/网络/数据库 → ANR;升级 14 后 registerReceiver 未带 flag → SecurityException"},
+  {id:"sched",n:"B03",t:"调度与队列",one:"FG 10s / BG 60s / Offload 120s+ 三队列 + mParallelBroadcasts vs mOrderedBroadcasts 双内部队列",provide:["BroadcastQueue","mParallelBroadcasts","mOrderedBroadcasts","processNextBroadcastLocked","AOSP 13+ 锁粒度优化","AOSP 14+ FlagSet 优化"],consume:["AMS 锁持有","ANR 检测"],toOthers:"对 AOSP 13+:锁粒度细化(队列内部 mutex 替代 AMS 全局锁);对 AOSP 14+:FlagSet 预计算(匹配 10-50x 提升);对启动进程:AMS 锁 200-2000ms 阻塞",flow:"processNextBroadcast → 步骤 1 并行 → 步骤 2 mPendingBroadcast → 步骤 3 有序串行 → 步骤 4 timeout → 步骤 5 派发",risk:"FG/BG 判定错走 BG 队列(阈值 60s);静态 receiver 启动进程 200-2000ms 持锁;循环发广播累积持锁"},
+  {id:"variant",n:"B05",t:"进阶变体",one:"Sticky (废弃仅系统级) / Ordered (业务流 abort) / LocalBroadcast (deprecated 改 LiveData) / System (BOOT_COMPLETED 三态)",provide:["Sticky (mStickyBroadcasts)","sendOrderedBroadcast","LocalBroadcastManager (androidx)","FLAG_RECEIVER_FOREGROUND","PendingIntent + Broadcast"],consume:["系统级通知","进程内通信","定时提醒"],toOthers:"对 Sticky:AOSP 14+ 应用发 SecurityException;对 Ordered:整体 timeout 2*timeout*numReceivers;对 PendingIntent:AOSP 12+ 强制 IMMUTABLE/MUTABLE",flow:"Sticky 写 mStickyBroadcasts 缓存 → 新注册立即收到;Ordered 按 priority 串行 → abort 中断;LocalBroadcast 进程内 Handler post",risk:"误用 Sticky / LocalBroadcast;Ordered 链过长累积;PendingIntent 升级 12+ 必带 IMMUTABLE"},
+  {id:"govern",n:"B06",t:"ANR 治理",one:"阈值 10s/60s + 检测链 processNextBroadcast → setBroadcastTimeout → BroadcastHandler → AppNotResponding + 5 案例 + 4 工具 + 3 目标",provide:["AMS.BROADCAST_FG_TIMEOUT","AMS.BROADCAST_BG_TIMEOUT","BroadcastHandler","AppNotResponding","traces.txt","dumpsys activity broadcasts","StrictMode","ANR-Watchdog","Perfetto"],consume:["ANR 检测","主线程栈收集","应用监控"],toOthers:"对排查 3 步:Logcat + traces.txt + dumpsys;对治理 4 工具:StrictMode/dumpsys/Perfetto/ANR-Watchdog;对治理 3 目标:缩短耗时/减少条数/避免后台;对 5 案例:BOOT_COMPLETED/网络/链过长/WebView/升级 14",flow:"processNextBroadcast → setBroadcastTimeout → BROADCAST_TIMEOUT_MSG → broadcastTimeoutLocked → AppNotResponding → traces.txt + 弹窗",risk:"ANR 占 ANR 总量的 15-25%;一次 ANR 引发 5-10 次级联 ANR;Receiver 链过长 → 整体 timeout"}
+];
+
+const CONSUMERS = ["app","ams","pms","binder","anr","pms-vis","fg-bg","flagset"];
+const CONSUMER_LABEL = {app:"应用",ams:"AMS",pms:"PMS",binder:"Binder IPC",anr:"ANR","pms-vis":"包可见性","fg-bg":"FG/BG","flagset":"AOSP 14+"};
+const MX = {
+  send:{"app":"ContextImpl.sendBroadcast","ams":"broadcastIntentLocked","pms":"隐式解析 5-50ms","binder":"15 参数 1-3ms","pms-vis":"package visibility"},
+  receive:{"app":"onReceive 主线程","ams":"派发 IPC","binder":"scheduleReceiver","anr":"10s/60s 阈值","app":"ReceiverDispatcher"},
+  sched:{"ams":"AMS 锁 1-3ms","fg-bg":"FG/BG/Offload","flagset":"AOSP 14+ FlagSet","anr":"ANR 检测链"},
+  variant:{"app":"变体选型","pms-vis":"受 AOSP 收紧影响","anr":"整体 timeout"},
+  govern:{"anr":"ANR 治理","app":"应用监控","flagset":"AOSP 14+ 强制"}
+};
+
+const AOSP17 = [
+  {t:"RECEIVER_EXPORTED 强制",p:"动态 registerReceiver 必须带 flag(0x2/0x4);targetSdk≥34 抛 SecurityException",i:"升级 14 必崩",b:"AOSP 14 (2023-10)"},
+  {t:"MessageQueue 无锁 MPSC",p:"主线程 Looper 取消息不再抢锁;广播 onReceive 调度更快",i:"丢帧率降低",b:"AOSP 17 (2026)"},
+  {t:"分代 GC",p:"ART ConcurrentCopying 引入分代;优先 young gen 回收",i:"GC 抖动 -50%",b:"AOSP 17"},
+  {t:"ProfilingManager 新增 3 类触发器",p:"COLD_START / OOM / KILL_EXCESSIVE_CPU_USAGE",i:"自观测基础设施升级",b:"AOSP 17"},
+  {t:"大屏强制自适应",p:"sw≥600dp 设备不能 opt-out 屏幕旋转/resize",i:"横切 Broadcast",b:"AOSP 17"},
+  {t:"AOSP 13+ 锁粒度优化",p:"BroadcastQueue 内部 mutex 替代 AMS 全局锁",i:"锁持有 2-10x 减少",b:"AOSP 13+"},
+  {t:"AOSP 14+ FlagSet 预计算",p:"动态 receiver 按 flag 集合预分类,发送时快速过滤",i:"匹配 10-50x 提升",b:"AOSP 14+"}
+];
+
+const CASES = [
+  {lvl:"强制",t:"升级 AOSP 14 必崩 (RECEIVER_EXPORTED)",f:"registerReceiver 未带 flag",w:"B02 §5.2 / B04 §5.1"},
+  {lvl:"强制",t:"onReceive 内网络 → FG ANR 10s 闪退",f:"主线程 SocketInputStream 阻塞",w:"B04 §5.2 / B06 §3.6.2"},
+  {lvl:"强制",t:"PendingIntent 升级 12+ 闪退",f:"未带 IMMUTABLE/MUTABLE flag",w:"B05 §5.1"},
+  {lvl:"高",t:"BootReceiver 静态注册 → 锁竞争",f:"30+ 应用 BOOT_COMPLETED 叠加",w:"B03 §5.1 / B06 §3.6.1"},
+  {lvl:"高",t:"WebView 进程发广播 → SecurityException",f:"isolatedProcess 无独立 UID",w:"B06 §3.6.4"},
+  {lvl:"高",t:"Receiver 链过长 → 整体 timeout",f:"5+ receiver 串行累积",w:"B06 §3.6.3"},
+  {lvl:"中",t:"BOOT_COMPLETED 冷启动慢 800ms",f:"静态 receiver 启动进程",w:"B01 §5"},
+  {lvl:"入门",t:"am broadcast 100% 收不到",f:"应用未启动 + 动态未注册",w:"B02 §5.1"}
+];
+
+const STAB = [
+  {t:"Broadcast ANR",p:"onReceive 超 FG/BG 阈值。必 goAsync 异步。",cmd:"dumpsys activity broadcasts --active"},
+  {t:"收不到广播",p:"包可见性 / 后台限制 / 未导出 / 升级 14 后未带 flag / 用户未解锁。",cmd:"dumpsys package + Logcat SecurityException"},
+  {t:"开机广播拖慢",p:"BOOT_COMPLETED 接收者同步初始化过多。",cmd:"bootchart / Perfetto boot / dumpsys"},
+  {t:"注册泄漏",p:"动态 register 未配对 unregister,Activity/Context 泄漏。",cmd:"LeakCanary + dumpsys receivers"},
+  {t:"升级 14 必崩",p:"registerReceiver 未带 RECEIVER_EXPORTED/NOT_EXPORTED。",cmd:"全局 grep registerReceiver + 升级 audit 脚本"},
+  {t:"AOSP 17 升级",p:"MessageQueue 无锁 / 分代 GC 自动获益,无需适配。",cmd:"升级后看主线程 Looper + GC 抖动"}
+];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>`<tr>
+    <td class="n">${esc(c.n)}</td>
+    <td class="t">${esc(c.t)}</td>
+    <td class="one">${esc(c.one)}</td>
+    <td class="sym">${join(c.provide)}</td>
+    <td class="cons">${join(c.consume)}</td>
+    <td class="cross">${esc(c.toOthers)}</td>
+    <td class="flow">${flowOneLine(c.flow)}</td>
+    <td class="risk">${esc(c.risk)}</td>
+  </tr>`).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="8">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
+}
+
+function renderMx(){
+  const head=CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=`<th class="stub">能力 \\ 消费者</th>${head}`;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function renderAosp17(){
+  document.getElementById('aosp17-body').innerHTML=AOSP17.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="risk">${esc(s.i)}</td>
+    <td class="cons">${esc(s.b)}</td>
+  </tr>`).join('');
+}
+
+function renderCases(){
+  const lvlBadge=l=>{
+    if(l==='强制') return '<span class="badge warn">'+l+'</span>';
+    if(l==='高') return '<span class="badge">'+l+'</span>';
+    return '<span class="badge" style="background:#f0f0f0;color:#666">'+l+'</span>';
+  };
+  document.getElementById('cases-body').innerHTML=CASES.map(s=>`<tr>
+    <td>${lvlBadge(s.lvl)}</td>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.f)}</td>
+    <td class="cons">${esc(s.w)}</td>
+  </tr>`).join('');
+}
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+document.getElementById('q').addEventListener('input',e=>renderMain(e.target.value));
+renderMain();
+renderMx();
+renderAosp17();
+renderCases();
+renderStab();
+</script>
+</body>
+</html>
