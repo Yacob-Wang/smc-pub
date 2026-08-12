@@ -17,6 +17,12 @@
 - **摘要**：新增 HTML 在站内可进 iframe 壳页且互跳无 404
 - **关联**：卷7 · Pages
 
+### 2026-08-12 · series · 新增 AI Agent 能力地图 · 架构师视角（卷7 20 篇）
+- **路径**：`ai-agent-architecture-map.html` · `20-AI Agent能力地图.md`；同卷 `index.md`
+- **动作**：卷 7 第一次"跨域"专题——跳出 Android 框架本身，讨论"上层智能化"在稳定性架构中的落地。同款 8 节架构师体例：① 5 大架构责任分组（认知/决策/工具/记忆/治理）② 架构坐标（AI Agent 自身同心圆 + 与 Android 稳定性的 4 层对接：L1 副驾 → L2 助理 → L3 顾问 → L4 自治）③ 6 段历史演进（2022 LLM 起步 → 2023 Tool Use → 2024 Agent 爆发 → 2024H2 Multi-Agent → 2025 MCP 协议化 → 2026 Agent as a Service）④ 12 项能力总表（含 LLM / Prompt / Reasoning / Planning / Reflection / Function Calling / MCP / Sandbox / Short-term Memory / RAG / Safety / Eval）⑤ 8×12 消费矩阵 ⑥ 5 个「为什么这么设计」决策树（Function Calling 协议 / RAG vs context / Multi-Agent 分工 / Reflection 自我纠错 / MCP 工具生态）⑦ 6 项治理速查（Token 爆炸 / 幻觉 / context 溢出 / tool 超时 / 多代理死锁 / eval 不充分）⑧ 7 大 Android 稳定性场景不可替代性（ANR 智能分析 / BugReport 解读 / Perfetto 标注 / dumpsys 智能解析 / Memory dump 解读 / Patch 验证自动化 / Runbook 智能化）
+- **摘要**：把通用 AI Agent 知识，落到 Android 稳定性架构师"oncall 副驾"视角；架构师落地的 4 层路径（L1 立刻可用 → L4 谨慎试）
+- **关联**：卷7 · 跨域专题 · 与 12-AMS / 18-WMS / 19-Input 三姐妹篇形成"控制/显示/输入 + 智能"四联
+
 ### 2026-08-12 · series · 新增 Input 能力地图 · 架构师视角
 - **路径**：`input-components-map.html` · `19-Input能力地图.md`；同卷 `index.md`
 - **动作**：卷 7 三姐妹篇收官（控制平面 12-AMS / 显示平面 18-WMS / 输入平面 19-Input）。同款 8 节架构师体例：① 5 大架构责任分组（源头/读取/派发/接收/治理）② 架构坐标（system_server 同心圆 + 责任-能力-运行时对照）③ 6 代历史演进（Froyo → Q-R 关键分水岭 → AOSP 17 延迟观测）④ 12 项能力总表（含 InputDevice / EventHub / InputReader / InputClassifier / InputDispatcher / 焦点路由 / 队列 / 策略 / InputChannel / InputEventReceiver / ANR 5s / Latency 监控）⑤ 8×12 消费矩阵 ⑥ 5 个「为什么这么设计」决策树（含 InputDispatcher 在 system_server / InputChannel 共享内存绕 Binder / ANR 5s 工程经验 / Reader 与 Dispatcher 解耦 / 触摸与按键走不同路径）⑦ 6 项稳定性速查（输入卡死 / 5s ANR / 触摸防抖 / fd 泄漏 / 多指乱序 / Latency 抖动）⑧ 7 大不可替代性论证（App/WMS/AMS/Kernel/SurfaceFlinger/Power/Launcher）

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AI Agent 能力地图 · 架构师视角（高密度）</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
+:root{
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#7d3c98; --hi2:#1f4e79; --row:#f3f6f8; --hit:#e6d8f0;
+  --cg:#0a6b6b; --dc:#a13d12; --tl:#1f4e79; --mm:#7d3c98; --gv:#1e6b3a;
+  --arch-bg:#f0e8f5; --arch-line:#c8b6d2;
+}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#2c2334; background:#eee2f0; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .85rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.85rem; margin:0 0 .3rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.sec h2 .n{color:var(--hi); margin-right:.25rem}
+.sec h2 .sub{font-family:"IBM Plex Sans",sans-serif; font-size:.7rem; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:500; margin-left:.4rem}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#e6d8f0}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
+
+/* 架构责任分组视觉 */
+.arch-bar{display:grid; gap:.4rem; margin-bottom:.6rem}
+.arch-card{background:var(--arch-bg); border:1px solid var(--arch-line); border-radius:8px; padding:.45rem .6rem; position:relative}
+.arch-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:8px 0 0 8px}
+.arch-card[data-g="cg"]::before{background:var(--cg)}
+.arch-card[data-g="dc"]::before{background:var(--dc)}
+.arch-card[data-g="tl"]::before{background:var(--tl)}
+.arch-card[data-g="mm"]::before{background:var(--mm)}
+.arch-card[data-g="gv"]::before{background:var(--gv)}
+.arch-tag{font-size:.66rem; font-weight:700; padding:.06rem .4rem; border-radius:5px; border:1px solid; letter-spacing:.05em; display:inline-block; margin-right:.4rem}
+.arch-card[data-g="cg"] .arch-tag{color:var(--cg); border-color:var(--cg); background:#fff}
+.arch-card[data-g="dc"] .arch-tag{color:var(--dc); border-color:var(--dc); background:#fff}
+.arch-card[data-g="tl"] .arch-tag{color:var(--tl); border-color:var(--tl); background:#fff}
+.arch-card[data-g="mm"] .arch-tag{color:var(--mm); border-color:var(--mm); background:#fff}
+.arch-card[data-g="gv"] .arch-tag{color:var(--gv); border-color:var(--gv); background:#fff}
+.arch-name{font-weight:700; font-size:.78rem; color:#222}
+.arch-one{font-size:.7rem; color:#445; margin-top:.15rem}
+
+.arch-td{font-size:.62rem; padding:.04rem .35rem; border-radius:4px; font-weight:700; display:inline-block; font-family:"IBM Plex Mono",monospace; white-space:nowrap}
+.arch-td[data-g="cg"]{color:var(--cg); background:#d6e8e8}
+.arch-td[data-g="dc"]{color:var(--dc); background:#f0d8c8}
+.arch-td[data-g="tl"]{color:var(--tl); background:#d8e2f0}
+.arch-td[data-g="mm"]{color:var(--mm); background:#e6d8f0}
+.arch-td[data-g="gv"]{color:var(--gv); background:#d4e6d4}
+
+.coord{display:grid; gap:.45rem; grid-template-columns:1fr 1fr}
+@media(max-width:880px){.coord{grid-template-columns:1fr}}
+.coord-box{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .65rem}
+.coord-box h3{margin:0 0 .3rem; font-size:.78rem; color:var(--ink)}
+.coord-box .layer-r{display:flex; flex-wrap:wrap; gap:.2rem; font-size:.7rem; margin-top:.15rem}
+.coord-box .layer-r .pill{padding:.08rem .4rem; border-radius:999px; background:#eef2f5; color:#234}
+.coord-box .ai-core{background:#e6d8f0; color:var(--mm); font-weight:700; border:1px solid var(--mm)}
+.coord-box .ai-near{background:#eee2f0; color:var(--mm)}
+
+.hist td.ea{font-weight:700; min-width:7.5rem; color:var(--ink)}
+.hist td.ea small{display:block; color:var(--muted); font-weight:400; font-size:.62rem; font-family:"IBM Plex Mono",monospace}
+
+.dec{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .7rem; margin:0 0 .5rem}
+.dec-q{font-weight:700; color:var(--hi2); font-size:.82rem; margin:0 0 .25rem}
+.dec-a{font-size:.74rem; color:#222; line-height:1.55; margin:0 0 .2rem}
+.dec-t{font-size:.68rem; color:var(--muted); font-style:italic; margin:0}
+
+.spof-list{display:grid; gap:.35rem; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr))}
+.spof-item{background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:.4rem .55rem}
+.spof-k{font-weight:700; color:var(--ink); font-size:.74rem; margin:0 0 .12rem}
+.spof-p{font-size:.7rem; color:#334; margin:0; line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>AI Agent · 系统能力地图（架构师视角）</h1>
+    <nav class="nav"><a href="ai-agent-architecture-map.html" class="on">AI Agent</a><a href="ams-components-map.html">AMS</a><a href="wms-components-map.html">WMS</a><a href="input-components-map.html">Input</a><a href="ams-wms-input-architecture-map.html">AMS×WMS×Input</a><a href="activity-capability-map.html">Activity</a></nav>
+  </div>
+  <div class="verdict">
+    <strong>AI Agent = LLM 驱动的"目标导向"系统 —— 12 项核心能力 / 5 大架构责任 / 6 段演进 / 5 个决策 / 7 大稳定性场景不可替代性。</strong>
+    它把"目标拆解、调用工具、长期记忆、自我反思、安全治理"这 6 件事统一在一个系统里给答案。
+    对 Android 稳定性架构师：AI Agent 已成为 oncall / 性能分析 / 案例解读的<strong>智能副驾</strong>，不是替代工程师，而是把"识别模式 + 文本理解"这种工作放大 10-100x。
+  </div>
+  <div class="meta">基线 2026 · 主流框架 LangChain / AutoGen / CrewAI · 协议 Anthropic MCP · <span id="count"></span></div>
+
+  
+  <section class="sec">
+    <h2><span class="n">0</span>架构意义 — AI Agent 的 5 大架构责任 <span class="sub">把它从「12 项能力」压成「5 块责任」</span></h2>
+    <div class="arch-bar"><div class="arch-card" data-g="cg"><span class="arch-tag">A 认知</span><span class="arch-name">LLM / Prompt / Identity</span><div class="arch-one">Agent 是谁、用什么模型、角色怎么定义 —— 基础认知层</div></div><div class="arch-card" data-g="dc"><span class="arch-tag">B 决策</span><span class="arch-name">Reasoning / Planning / Reflection</span><div class="arch-one">怎么想、怎么拆任务、怎么自我纠错 —— 决策层</div></div><div class="arch-card" data-g="tl"><span class="arch-tag">C 工具</span><span class="arch-name">Function Calling / MCP / Sandbox</span><div class="arch-one">怎么干 —— 标准 API 协议 + 安全代码执行</div></div><div class="arch-card" data-g="mm"><span class="arch-tag">D 记忆</span><span class="arch-name">Short-term / RAG / Vector DB</span><div class="arch-one">记得什么 —— 跨会话知识 + 长期记忆</div></div><div class="arch-card" data-g="gv"><span class="arch-tag">E 治理</span><span class="arch-name">Safety / Observability / Eval / Cost</span><div class="arch-one">怎么管 —— 安全 + 可观测 + 评估 + 成本</div></div></div>
+  </section>
+
+  
+  <section class="sec">
+    <h2><span class="n">1</span>架构坐标 — AI Agent 在稳定性架构中的位置 <span class="sub">它不是替代工程师，而是"oncall 副驾"层</span></h2>
+    <div class="coord">
+      <div class="coord-box">
+        <h3>① AI Agent 自身的同心圆模型</h3>
+        <p style="font-size:.72rem;color:#334;margin:.1rem 0 .25rem">LLM 是「认知核心」—— 围绕它的 Reasoning / Planning / Tool / Memory 是 4 大支柱，最外圈是 Safety / Observability 治理层。</p>
+        <div class="layer-r">
+          <span class="pill ai-core">LLM 核心</span>
+          <span class="pill ai-near">Reasoning</span>
+          <span class="pill ai-near">Planning</span>
+          <span class="pill ai-near">Tool Use</span>
+          <span class="pill ai-near">Memory</span>
+          <span class="pill">Reflection</span>
+          <span class="pill">MCP</span>
+          <span class="pill">Sandbox</span>
+          <span class="pill">Safety</span>
+          <span class="pill">Observability</span>
+        </div>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">AI Agent 是"目标驱动的循环"—— 认知 → 决策 → 执行 → 反思 → 治理 5 步循环，每一步都对应 1-3 项能力。</p>
+      </div>
+      <div class="coord-box">
+        <h3>② AI Agent 在 Android 稳定性架构中的位置</h3>
+        <table style="font-size:.66rem">
+          <thead><tr><th>层</th><th>角色</th><th>典型场景</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:700;color:var(--mm)">L1 智能副驾</td><td>解读 / 标注 / 总结</td><td>BugReport 解读 / Perfetto 标注 / ANR trace 分析</td></tr>
+            <tr><td style="font-weight:700;color:var(--mm)">L2 自动化助理</td><td>执行 / 验证 / 闭环</td><td>Patch 自动生成 test / sandbox 跑回归 / oncall runbook 引导</td></tr>
+            <tr><td style="font-weight:700;color:var(--mm)">L3 决策顾问</td><td>方案对比 / 风险评估</td><td>多 patch 方案选优 / 性能优化路径规划 / 容量评估</td></tr>
+            <tr><td style="font-weight:700;color:var(--mm)">L4 系统自治</td><td>自治修复 / 自愈</td><td>自动检测 + 自动回滚 / 灰度发布 + 自动定位</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">L1-L2 已经在企业落地；L3-L4 是 2026 的探索方向。架构师视角：先做 L1，再做 L2，不急 L3-L4。</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="sec">
+    <h2><span class="n">2</span>历史演进 — 从 ChatGPT 到 Agent as a Service <span class="sub">6 段演进 = 6 次"AI 从聊天变办事"的范式跃迁</span></h2>
+    <div class="box">
+      <table class="hist">
+        <thead><tr><th>代际</th><th>AI Agent 形态</th><th>关键痛点</th></tr></thead>
+        <tbody><tr><td class="ea">2022<small>2022 早期 LLM 时代</small></td><td>GPT-3 / ChatGPT 爆火；零样本 prompt；无 tool use</td><td class="risk">只会聊天，不能干实事；幻觉严重；无 memory</td></tr><tr><td class="ea">2023<small>2023 Tool Use 起步</small></td><td>ReAct / Toolformer 论文；ChatGPT Plugins；OpenAI Function Calling 推出</td><td class="risk">tool 协议碎片化；tool 调用错误率高；单 agent 能力有限</td></tr><tr><td class="ea">2024<small>2024 上半年 Agent 爆发</small></td><td>AutoGPT / BabyAGI / LangChain / LlamaIndex；RAG 范式成熟</td><td class="risk">agent 跑起来成本高、容易死循环；RAG 检索质量不稳；eval 困难</td></tr><tr><td class="ea">2024<small>2024 下半年 Multi-Agent</small></td><td>CrewAI / AutoGen / MetaGPT；多 agent 协同范式</td><td class="risk">多 agent 通信协议混乱；token 成本爆炸；agent 角色边界不清</td></tr><tr><td class="ea">2025<small>2025 MCP 协议化</small></td><td>Anthropic MCP 标准化工具协议；Agent Protocol 互操作；Cursor/Cline 接入</td><td class="risk">MCP 生态早期良莠不齐；tool 鉴权与安全挑战大；eval 缺基准</td></tr><tr><td class="ea">2026<small>2026 现状 · Agent as Service</small></td><td>企业级 Agent 落地；vertical Agent（Code/Oncall/Customer Support）；安全治理成刚需</td><td class="risk">成本控制 vs 质量；eval 体系标准化；vertical 模板沉淀</td></tr></tbody>
+      </table>
+    </div>
+    <p class="hint">架构师视角：每一代都在"让 AI 从单轮对话变多步办事"——从 LLM 单独能力，到 Tool/RAG，到 Multi-Agent，到 MCP 标准化，到 vertical 模板沉淀。</p>
+  </section>
+
+
+  <section class="sec">
+    <h2><span class="n">3</span>能力总表（全量 · 含架构责任列）<span class="sub">12 项能力 = 5 大责任的具体执行</span></h2>
+    <div class="filter"><input id="q" type="search" placeholder="过滤能力 / 符号 / 风险 / 责任…" /></div>
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>能力</th><th>责任</th><th>一句话 · 架构师为什么保留</th>
+            <th>关键符号</th><th>谁在用</th><th>跨模块意味着</th>
+            <th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body">
+          <!-- JS 接管 -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2><span class="n">4</span>消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body">
+            <!-- JS 接管 -->
+            <tr><td class="stub">能力</td><td colspan="8">（JS 渲染中）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2><span class="n">5</span>治理速查（AI Agent 自身稳定性）</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
+          <tbody id="stab-body">
+            <!-- JS 接管 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h2><span class="n">6</span>架构师决策树 — 5 个「为什么这么设计」</h2>
+    <div class="dec"><p class="dec-q">Q1  为什么 Agent 不直接调 API 而要 Function Calling 协议？</p><p class="dec-a">Function Calling 把『调 API』这件事从『自然语言描述』变成『结构化 JSON 输出』——LLM 训练时学会了『看到工具描述 + 用户 query，输出标准 JSON』。框架解析 JSON 后真正执行，避免 LLM 自由发挥把 API 名字写错。</p><p class="dec-t">代价：代价：必须为每个 tool 写 JSON schema + 描述；schema 写得差 LLM 不会用。</p></div><div class="dec"><p class="dec-q">Q2  为什么需要 RAG 而不是直接 LLM 全部塞进 context？</p><p class="dec-a">三原因：① context window 有限（4K-200K），装不下企业全部知识；② 知识更新比 LLM 训练快（RAG 实时索引）；③ 成本（context 越长 token 越贵）。RAG 用 embedding 检索 top-K 注入，平衡知识量 + 成本。</p><p class="dec-t">代价：代价：检索不准 = 注入错误信息；embedding 本身有成本；chunk 切错导致关键信息被切碎。</p></div><div class="dec"><p class="dec-q">Q3  为什么 Multi-Agent 比单 Agent 强？</p><p class="dec-a">复杂任务专业化分工——一个 agent 负责 plan、一个负责 code、一个负责 review，模拟真实团队的「角色分工」。Multi-Agent 通过消息传递协同，每个 agent 的 context 不会爆炸（只关心自己的一部分）。</p><p class="dec-t">代价：代价：token 成本 × N（每个 agent 都跑 LLM）；agent 间通信协议复杂；可能出现循环调用 / 死锁。</p></div><div class="dec"><p class="dec-q">Q4  为什么需要 Reflection（自我反思）？</p><p class="dec-a">LLM 第一次输出经常错（幻觉 / 推理漏步骤 / tool 参数错）。Reflection 让 agent 看到自己输出后「自我 critique」——发现错误就 refine，验证逻辑就继续。这是减少幻觉的核心机制。</p><p class="dec-t">代价：代价：reflection 循环多了 token 成本 ×2-5；reflection 评估标准不明确会越反思越错；要在 N 次迭代和成本间找平衡。</p></div><div class="dec"><p class="dec-q">Q5  为什么 MCP 协议出现？</p><p class="dec-a">Agent 工具生态碎片化——LangChain 有自己的 tool 定义，AutoGen 有另一套，Cursor 又是另一套。开发者写一个 tool 要为每个框架写适配器。MCP (2024 末) 是「一次写、到处用」的 USB-C 标准——MCP server 写一次，所有 MCP client 都能用。</p><p class="dec-t">代价：代价：MCP 协议本身的 overhead（每次调用要校验 + 鉴权）；MCP server 鉴权错 = 数据泄漏；MCP 工具描述质量决定 LLM 使用效果。</p></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="n">7</span>不可替代性 — AI Agent 在 Android 稳定性场景的 7 大落地</h2>
+    <p class="hint">下面的每一行都是 AI Agent 在稳定性架构中的<strong>真实落地场景</strong>——它不是"未来"，而是已经在做的工作。</p>
+    <div class="spof-list">
+      <div class="spof-item"><p class="spof-k">ANR 智能分析</p><p class="spof-p">智能 Agent 解读 /data/anr/anr_* 文件：从 traces 抓主线程、识别持锁等待、定位根因；过去要经验工程师半小时，Agent 1-2 分钟出初稿。</p></div><div class="spof-item"><p class="spof-k">BugReport 解读</p><p class="spof-p">千行 dumpsys + logcat + traces 文本提取：Agent 自动生成『事件时间线』+『根因候选』+『修复建议』；oncall 工程师的智能副驾。</p></div><div class="spof-item"><p class="spof-k">Perfetto 标注</p><p class="spof-p">Perfetto trace 是几 MB-GB 级 binary；Agent 自动标注 Binder 调用 / 长 slice / VSync miss，工程师不再肉眼扫 trace。</p></div><div class="spof-item"><p class="spof-k">dumpsys 智能解析</p><p class="spof-p">dumpsys activity/window/input/cpuinfo 等几十种命令输出各异；Agent 把输出转成结构化 + 异常告警；oncall 不用记命令细节。</p></div><div class="spof-item"><p class="spof-k">Memory dump 解读</p><p class="spof-p">hprof / ATRACE / native heap 复杂难读；Agent 自动识别泄漏点 / 大对象 / Activity 引用链；过去要资深工程师 1 小时，Agent 5 分钟。</p></div><div class="spof-item"><p class="spof-k">Patch 验证自动化</p><p class="spof-p">Agent 写完 patch 后自动生成 unit test / regression case + 在 sandbox 跑测试 + 对比 metrics；闭环修复。</p></div><div class="spof-item"><p class="spof-k">Runbook 智能化</p><p class="spof-p">oncall 流程中『先看 X、再看 Y、决策 Z』；Agent 把 runbook 转成可执行流程，新人不用背，Agent 一步步引导。</p></div>
+    </div>
+  </section>
+
+  <p class="foot">卷 7 第 20 篇 · AI Agent 能力地图 · 架构师视角 · 与 12-AMS / 18-WMS / 19-Input 同款体例 · 基线 2026</p>
+</div>
+
+<script>
+const CAPS = [{"id": "llm", "n": "01", "t": "LLM / Foundation Model", "arch": "cg", "one": "基础大模型选择 / context window / 推理能力 —— Agent 的「大脑」", "archWhy": "LLM 是 Agent 的「认知底座」—— 模型选型（GPT-4/Claude/Llama/Qwen）、context window（4K-1M）、推理能力（数学/代码/逻辑）决定了 Agent 能力上限。", "provide": ["GPT-4 / Claude / Llama / Qwen", "context window (4K-1M)", "inference API / self-host", "tool use 训练"], "consume": ["所有 Agent 框架（LangChain/AutoGen/CrewAI）", "Token 计量", "推理延迟 / 成本"], "toOthers": "对 Prompt：模型能力决定 prompt 写法；对 Tool：tool use 训练让模型能识别调用意图；对 Eval：模型版本影响 baseline。", "flow": "用户 query\n→ Prompt 构造\n→ LLM inference\n→ 输出 (text / tool_call / reasoning)\n→ 后处理", "risk": "模型幻觉 → 错误工具调用 / 错误结论；context 溢出 → 截断丢失关键信息。"}, {"id": "prompt", "n": "02", "t": "Prompt / System Prompt", "arch": "cg", "one": "系统提示词 / 角色定义 / 上下文注入 —— Agent 的「人设」", "archWhy": "Prompt 是 Agent 的「人设 + 任务说明书」—— system prompt 决定 Agent 是稳定性工程师还是代码审查员；few-shot examples 决定输出风格。", "provide": ["system prompt", "few-shot examples", "role definition", "task description"], "consume": ["LLM 推理", "Agent 框架（PromptTemplate）", "context 构造"], "toOthers": "对 LLM：注入位置 + 优先级；对 Tool：prompt 中说明可用工具；对 Memory：prompt 拼接历史对话。", "flow": "构造 prompt\n= system + role + few-shot + history + user query\n→ LLM 推理\n→ 输出", "risk": "prompt injection → 越权调用；role 定义不清 → 输出风格漂移。"}, {"id": "reason", "n": "03", "t": "Reasoning (CoT / ReAct / ToT)", "arch": "dc", "one": "Chain-of-Thought / ReAct / Tree of Thought —— 显式推理链", "archWhy": "Reasoning 是 Agent 的「显式思考」—— CoT 让模型「一步步想」，ReAct 把推理 + 行动交织，ToT 探索多条路径。复杂任务必须显式 reasoning。", "provide": ["CoT (Chain of Thought)", "ReAct (Reason + Act)", "ToT (Tree of Thought)", "Self-Ask", "IRCoT"], "consume": ["LLM 推理", "Agent 框架", "复杂任务 (数学 / 多步推理)"], "toOthers": "对 Tool：ReAct 显式触发工具调用；对 Plan：reasoning 是 plan 的子步骤；对 Reflection：reasoning 的输出是 reflection 的输入。", "flow": "query\n→ Thought 1 (为什么这么做)\n→ Action 1 (调用工具 / 思考)\n→ Observation 1 (结果)\n→ Thought 2 (下一步)\n→ ...\n→ Final Answer", "risk": "reasoning 链过长 → token 爆炸 / 偏离目标；reasoning 错误 → 后续全错。"}, {"id": "plan", "n": "04", "t": "Planning (任务分解)", "arch": "dc", "one": "任务分解 / 子任务图 / 依赖关系 —— Agent 的「项目计划」", "archWhy": "Planning 是 Agent 的「项目计划」—— 复杂任务必须先拆解成子任务 + 排依赖。AutoGPT / BabyAGI 的核心就是 plan → execute → reflect 循环。", "provide": ["task decomposition", "DAG / dependency graph", "subtask scheduling", "iterative planning"], "consume": ["Reasoning (plan 是 reasoning 的输出)", "Multi-Agent (plan 分发给不同 agent)", "Tool (执行子任务)"], "toOthers": "对 Multi-Agent：plan 是任务分配的基础；对 Tool：每个子任务对应工具调用；对 Reflection：plan 失败时重新规划。", "flow": "complex task\n→ LLM 拆解成 N 个子任务\n→ 排序依赖\n→ 顺序 / 并行执行\n→ 失败重试 / 重新规划", "risk": "plan 粒度太粗 → 任务做不完；plan 粒度太细 → token 浪费；plan 错误 → 全局失败。"}, {"id": "reflect", "n": "05", "t": "Reflection (自我反思)", "arch": "dc", "one": "Self-critique / Iterative refinement / 错误检测 —— Agent 的「事后复盘」", "archWhy": "Reflection 是 Agent 的「复盘机制」—— 第一次输出可能错，让 Agent 自己 critique 自己的输出，再 refine。这是减少幻觉的核心机制。", "provide": ["self-critique", "iterative refinement", "error detection", "verifier agent"], "consume": ["Reasoning 输出", "Plan 执行结果", "Human feedback"], "toOthers": "对 Reasoning：reflection 触发重新 reasoning；对 Plan：plan 失败时重规划；对 Eval：reflection 是 eval 的一种。", "flow": "Agent 输出\n→ Self-critique (哪里错 / 哪里可以更好)\n→ 如果需要修正\n→ Refine 输出\n→ 迭代到满意或 max iterations", "risk": "reflection 循环过多 → 成本爆炸 + 反而引入错误；reflection 评估标准不明确 → 乱反思。"}, {"id": "tool", "n": "06", "t": "Function Calling / Tool Use", "arch": "tl", "one": "Function Calling 协议 / JSON schema / 工具描述 —— Agent 调 API 的标准", "archWhy": "Function Calling 是 Agent 的「手脚」—— 通过 JSON schema 定义工具，LLM 输出结构化调用（不是自然语言），框架解析后真正执行 API。", "provide": ["OpenAI function calling", "Anthropic tool use", "JSON schema 工具定义", "tool dispatcher"], "consume": ["LLM 推理", "API 实际执行", "tool result 回填 LLM"], "toOthers": "对 LLM：tool use 是 LLM 的训练能力；对 MCP：MCP 是 tool 协议标准化；对 Plan：tool 是 plan 的执行单位。", "flow": "用户 query\n→ LLM 推理 (decide: 需要调用 tool X)\n→ 输出 JSON (tool name + args)\n→ 框架解析 + 真正调用 API\n→ result 回填 LLM\n→ 继续推理或返回答案", "risk": "tool 参数错（LLM 幻觉）→ API 失败 / 越权；tool 描述不清 → LLM 选错工具。"}, {"id": "mcp", "n": "07", "t": "MCP (Model Context Protocol)", "arch": "tl", "one": "MCP 协议 / 标准工具生态 / 跨框架互通 —— Anthropic 推的开放标准", "archWhy": "MCP (2024 末) 是 Agent 工具生态的「USB-C 时刻」—— 统一协议让工具一次开发，所有 Agent 框架（Claude/Cursor/Cline）都能用，告别工具碎片化。", "provide": ["MCP server", "MCP client", "stdio / HTTP transport", "tool 描述（resources / prompts / tools）"], "consume": ["Agent 框架 (Claude Desktop / Cline / Cursor)", "自定义 MCP server (文件 / DB / API)"], "toOthers": "对 Tool：MCP 是 tool 的标准化协议；对 Multi-Agent：不同 agent 可共享 MCP server；对 LLM：MCP 让 LLM 透明访问外部资源。", "flow": "MCP server 启动 (暴露 tools/resources/prompts)\n→ Agent 框架 (MCP client) 连接\n→ LLM 推理时发现可用 MCP tools\n→ 通过 MCP 协议调用\n→ result 回填", "risk": "MCP server 鉴权错 → 数据泄漏；MCP 协议 overhead → 延迟增加；MCP 工具过多 → LLM 选错。"}, {"id": "sandbox", "n": "08", "t": "Code Interpreter / Sandbox", "arch": "tl", "one": "安全代码执行 / 沙箱隔离 / 资源限制 —— Agent 跑代码的安全边界", "archWhy": "Sandbox 是 Agent 跑代码的「安全围栏」—— Agent 生成代码后，必须在隔离环境执行，防止恶意代码 / 误操作破坏系统 / 泄漏数据。", "provide": ["Docker / gVisor / Firecracker", "restricted Python (no network)", "资源限制 (CPU/内存/时间)", "filesystem isolation"], "consume": ["Code generation agent (Code Interpreter / Devin / SWE-Agent)", "Untrusted code execution"], "toOthers": "对 Tool：sandbox 是「危险工具」的安全执行环境；对 Safety：sandbox 是 defense-in-depth 的一层；对 Eval：sandbox 跑测试用例。", "flow": "LLM 生成代码\n→ Sandbox 启动 (受限环境)\n→ 执行代码\n→ 捕获 stdout / stderr / artifacts\n→ result 回填 LLM\n→ Sandbox 销毁 (或复用)", "risk": "sandbox 逃逸 → 主机被攻击；sandbox 资源限制过严 → 任务执行失败。"}, {"id": "shortmm", "n": "09", "t": "Short-term Memory (Context)", "arch": "mm", "one": "context window / 多轮对话历史 / 工作记忆 —— Agent 当前会话的「工作记忆」", "archWhy": "Short-term memory 是 Agent 的「工作记忆」—— 全部塞在 LLM context window 里，多轮对话 + 工具结果 + 推理链都在此。", "provide": ["context window", "message history", "tool result cache", "sliding window / summarization"], "consume": ["LLM 推理 (直接作为 prompt)", "Agent 框架 (memory 管理)", "Token 计量"], "toOthers": "对 LLM：直接喂给 LLM；对 Long-term：溢出时落 long-term；对 Plan：plan 历史在 short-term。", "flow": "用户 query + tool results + history\n→ 拼接成 prompt\n→ LLM 推理\n→ 新消息加入 history\n→ 超出 window → 截断 / 摘要", "risk": "context 溢出 → 关键信息丢失；context 过长 → 推理成本 + 延迟飙升。"}, {"id": "rag", "n": "10", "t": "Long-term Memory / RAG / Vector DB", "arch": "mm", "one": "向量数据库 / 跨会话记忆 / 知识检索增强 —— Agent 的「长期知识」", "archWhy": "RAG 是 Agent 的「外置大脑」—— context 装不下所有知识，用 vector DB 检索相关片段注入 prompt。这是企业知识库 / oncall runbook 接入 Agent 的标准做法。", "provide": ["Vector DB (Pinecone / Milvus / Qdrant / Chroma)", "embedding 模型", "chunking / re-ranking", "cross-session memory"], "consume": ["Agent 框架 (RAG pipeline)", "企业知识库 / 文档", "oncall runbook / 历史 case"], "toOthers": "对 Short-term：检索结果注入 short-term context；对 Tool：RAG 本身可视为「知识查询」工具；对 Plan：plan 时检索相关知识辅助决策。", "flow": "用户 query\n→ embedding\n→ Vector DB 检索 top-K\n→ Re-rank\n→ 注入 prompt\n→ LLM 推理", "risk": "检索不准 → 注入无关信息干扰推理；embedding 成本 → RAG 自身成本高；chunk 切错 → 关键信息跨 chunk。"}, {"id": "safety", "n": "11", "t": "Safety / Alignment", "arch": "gv", "one": "越狱防护 / PII 过滤 / 权限校验 / 红队测试 —— Agent 的「安全边界」", "archWhy": "Safety 是 Agent 的「免疫系统」—— 防 prompt injection、防越权调用、防 PII 泄漏、防误操作。是企业级 Agent 上线前必做。", "provide": ["prompt injection 检测", "PII 过滤", "tool 权限校验 (scope / allowlist)", "red team 测试", "RLHF / constitutional AI"], "consume": ["所有 LLM 输入 / 输出", "Tool 调用", "Memory 检索结果"], "toOthers": "对 Tool：tool 权限 = 安全边界；对 Memory：RAG 检索内容过 PII 过滤；对 Eval：safety 是 eval 的一等公民。", "flow": "输入 (prompt + tool result)\n→ 注入检测 + 权限校验\n→ LLM 推理 (受 alignment 约束)\n→ 输出 (PII 过滤 + 内容审核)\n→ Tool 调用 (再次权限校验)", "risk": "越狱 → Agent 执行危险动作；PII 泄漏 → 合规事故；tool 权限过宽 → 越权访问。"}, {"id": "eval", "n": "12", "t": "Observability / Eval / Cost", "arch": "gv", "one": "trace / token 监控 / 评估基准 / 成本控制 —— Agent 的「运行仪表盘」", "archWhy": "Eval 是 Agent 的「生产仪表盘」—— LLM 调用成本、tool 调用成功率、端到端 latency、reasoning 质量、用户满意度，全要可观测。", "provide": ["LangSmith / Langfuse / Helicone", "token 计量 / 成本分析", "离线评估 (benchmark / human eval)", "在线 A/B / 灰度"], "consume": ["LLM 推理 / Tool 调用 / 全部 Agent trace", "业务指标 (转化 / 满意度)"], "toOthers": "对 LLM：token 成本 / latency；对 Tool：调用成功率 / P99；对 Memory：检索质量；对 Safety：违规率。", "flow": "Agent 运行\n→ 全部 span 上报 (trace)\n→ 离线 eval (benchmark / human)\n→ 在线 A/B (业务指标)\n→ 决策: 继续 / 限流 / 回滚 / 改 prompt", "risk": "eval 指标不全面 → 生产事故才被发现；token 失控 → 成本爆炸；trace 不全 → 排障困难。"}];
+const MX = {"llm": {"platform": "推理 / context", "framework": "所有 Agent 框架", "governance": "版本 / 成本"}, "prompt": {"platform": "注入位置", "framework": "PromptTemplate", "app_domain": "角色 / 任务定义"}, "reason": {"platform": "CoT/ReAct/ToT 训练", "framework": "reasoning 框架", "app_domain": "复杂任务依赖"}, "plan": {"framework": "plan 调度", "tooling": "执行子任务", "app_domain": "复杂业务拆分"}, "reflect": {"framework": "reflection 循环", "human": "human feedback", "app_domain": "质量提升"}, "tool": {"framework": "tool dispatcher", "tooling": "实际 API 执行", "governance": "权限校验"}, "mcp": {"framework": "MCP client", "tooling": "MCP server", "governance": "鉴权 / 协议"}, "sandbox": {"tooling": "安全执行", "governance": "defense-in-depth", "app_domain": "code generation"}, "shortmm": {"framework": "context 拼接", "platform": "context 限制", "governance": "Token 成本"}, "rag": {"vector_db": "检索 / embedding", "memory_store": "长期知识", "app_domain": "企业知识 / runbook"}, "safety": {"platform": "RLHF / alignment", "tooling": "tool 权限", "governance": "注入检测 / PII 过滤"}, "eval": {"platform": "token / latency", "tooling": "tool 成功率", "human": "human eval / A/B", "governance": "审计 / 决策"}};
+const STAB = [{"t": "Token 成本爆炸", "p": "Agent 多轮 reasoning + 反复 tool 调用 → token 线性增长；一个复杂任务 token 花费可达 $1-10；线上要限速 + budget。", "cmd": "LangSmith / Langfuse / Helicone 看 token / cost 看板"}, {"t": "幻觉 / 错误工具调用", "p": "LLM 幻觉导致调用错的 tool / 错的参数 → 任务失败甚至越权；必须 schema 严格 + reflection 验证。", "cmd": "离线 eval benchmark  ·  在线 tool 调用成功率监控"}, {"t": "Context 窗口溢出", "p": "长对话 + 多 tool 结果 → context 超 limit → 关键信息被截断；需要 summarization / sliding window 策略。", "cmd": "context utilization 监控  ·  summary 质量评估"}, {"t": "Tool 调用超时", "p": "外部 API 慢响应 / MCP server 阻塞 → Agent 整个会话卡住；必须有 timeout + retry + circuit breaker。", "cmd": "tool 调用 P99 latency  ·  timeout 配置 review"}, {"t": "多代理死锁 / 循环", "p": "Multi-Agent 互相等待 / 循环调用 → 资源耗尽；plan + dependency graph 必须有 cycle detection。", "cmd": "agent trace cycle detection  ·  max iteration 限制"}, {"t": "Eval 不充分", "p": "benchmark 不覆盖真实场景 / human eval 不足 → 上线后才发现质量问题；必须 online A/B + 离线 + 人工三套评估。", "cmd": "eval coverage 报表  ·  online metric 监控"}];
+const CONSUMERS = ["framework", "tooling", "vector_db", "human", "app_domain", "platform", "governance", "memory_store"];
+const CONSUMER_LABEL = {"framework": "Agent 框架 (LangChain/AutoGen/CrewAI)", "tooling": "外部 API / MCP server", "vector_db": "Vector DB / Embedding", "human": "用户 / 人在回路", "app_domain": "业务领域 (稳定性 / 性能 / 业务)", "platform": "LLM 平台 (OpenAI / Anthropic / 自建)", "governance": "安全 / 合规 / 审计", "memory_store": "Memory store (short / long term)"};
+const ARCH_OF = {"llm": "cg", "prompt": "cg", "reason": "dc", "plan": "dc", "reflect": "dc", "tool": "tl", "mcp": "tl", "sandbox": "tl", "shortmm": "mm", "rag": "mm", "safety": "gv", "eval": "gv"};
+const ARCH_TAG = {cg:'A 认知', dc:'B 决策', tl:'C 工具', mm:'D 记忆', gv:'E 治理'};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,c.archWhy||'',(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>{
+    const a=ARCH_OF[c.id]||'cg';
+    return `<tr>
+      <td class="n">${esc(c.n)}</td>
+      <td class="t">${esc(c.t)}</td>
+      <td><span class="arch-td" data-g="${a}">${ARCH_TAG[a]}</span></td>
+      <td class="one">${esc(c.one)}<br><span style="font-size:.65rem;color:var(--muted)">${esc(c.archWhy||'')}</span></td>
+      <td class="sym">${join(c.provide)}</td>
+      <td class="cons">${join(c.consume)}</td>
+      <td class="cross">${esc(c.toOthers)}</td>
+      <td class="flow">${flowOneLine(c.flow)}</td>
+      <td class="risk">${esc(c.risk)}</td>
+    </tr>`}).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="9">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
+}
+
+function renderMx(){
+  const head='<th class="stub">能力 \\ 消费者</th>'+CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=head;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+renderMain('');
+renderMx();
+renderStab();
+const fi=document.getElementById('q');
+if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
+</script>
+
+</body>
+</html>
