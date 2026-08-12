@@ -202,7 +202,11 @@ def test_homepage_uses_list_for_latest() -> None:
     _assert("Author · JacobKing" not in html, "no author chip")
     _assert("jk-feed-card--module" in html, "module nav cards")
     panorama_start = html.find("jk-panorama")
+    hero_start = html.find("jk-page-hero")
+    if hero_start < 0:
+        hero_start = html.find("稳知库 · Android 稳定性架构师系列")
     modules_start = html.find("模块导览")
+    catalog_start = html.find("全站文章目录")
     problem_start = html.find("按问题进入")
     latest_start = html.find("jk-article-list--latest")
     _assert(panorama_start != -1, "book panorama present")
@@ -212,9 +216,11 @@ def test_homepage_uses_list_for_latest() -> None:
         modules_start != -1 and problem_start != -1 and latest_start != -1,
         "sections present",
     )
+    _assert(catalog_start != -1, "catalog section present")
     _assert(
-        panorama_start < modules_start < problem_start < latest_start,
-        "section order: panorama, modules, problem, latest",
+        hero_start != -1
+        and hero_start < modules_start < panorama_start < catalog_start < problem_start < latest_start,
+        "section order: hero, modules, panorama, catalog, problem, latest",
     )
     modules_slice = html[modules_start:problem_start]
     _assert("jk-feed-grid" in modules_slice, "modules section uses feed grid")

@@ -1552,9 +1552,9 @@ article > h1:first-child,
   float: none;
 }
 
-/* 有全景时：首屏只留给全景，正文从下一屏开始 */
+/* 有全景时：与 Hero 同区正常流式排版（全景不再占满首屏） */
 .jk-landing:has(.jk-panorama) .md-content {
-  padding-top: 0.55rem;
+  padding-top: 2rem;
 }
 
 .jk-landing .md-content__inner > h1:first-child {
@@ -1562,30 +1562,24 @@ article > h1:first-child,
 }
 
 /* ==========================================================================
-   首页 · 全书分层全景（首屏满视口；下滑才见 Hero）
+   首页 · 全书分层全景（位于模块导览之后、全站文章目录之前）
    ========================================================================== */
-
-:root {
-  /* 全景顶边到视口顶的近似距离（顶栏+内容区上内边距） */
-  --jk-chrome-h: 5rem;
-}
 
 .jk-panorama {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--jk-feed-max-width);
-  /* 顶边已在顶栏之下；高度直接吃到视口底，Hero 必须下滑才见 */
-  height: calc(100dvh - var(--jk-chrome-h));
-  max-height: calc(100dvh - var(--jk-chrome-h));
-  margin: 0;
-  padding: 0.55rem 0.75rem 0.35rem;
+  height: auto;
+  max-height: none;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.85rem 0.9rem 0.75rem;
   border: 1px solid var(--jk-line);
   border-radius: var(--jk-radius-lg);
   background: var(--jk-bg-soft);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  overflow: hidden;
+  gap: 0.45rem;
+  overflow: visible;
 }
 
 .jk-panorama__head {
@@ -1626,12 +1620,12 @@ article > h1:first-child,
 }
 
 .jk-panorama__stack {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.18rem;
+  justify-content: flex-start;
+  gap: 0.28rem;
 }
 
 .jk-panorama__row {
@@ -1747,18 +1741,11 @@ article > h1:first-child,
 }
 
 .jk-panorama__scroll {
-  flex: 0 0 auto;
-  margin: 0;
-  padding-top: 0.1rem;
-  text-align: center;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--jk-text-faint);
+  display: none;
 }
 
 .jk-panorama__scroll::after {
-  content: " ↓";
+  content: none;
 }
 
 [data-md-color-scheme="slate"] .jk-panorama {
@@ -1774,13 +1761,10 @@ article > h1:first-child,
 }
 
 @media screen and (max-width: 959px) {
-  :root {
-    --jk-chrome-h: 4.25rem;
-  }
   .jk-panorama {
     height: auto;
     max-height: none;
-    min-height: calc(100dvh - var(--jk-chrome-h));
+    min-height: 0;
     overflow: visible;
   }
   .jk-panorama__stack {

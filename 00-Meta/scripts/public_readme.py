@@ -279,7 +279,6 @@ def render_book_panorama() -> str:
         '  <div class="jk-panorama__stack">\n'
         + "\n".join(rows)
         + "\n  </div>\n"
-        '  <p class="jk-panorama__scroll" aria-hidden="true">下滑查看站点导览</p>\n'
         "</section>\n\n"
     )
 
@@ -386,9 +385,9 @@ def build_reader_homepage(repo_root: Path | None = None, docs_dir: Path | None =
     promo = render_promo()
     foot = '<p class="jk-foot">© JacobKing · Stability Matrix Course</p>\n'
 
-    # 全景置顶；其后保持原有 Hero / 模块 / 目录 / 问题索引 / 最新更新
+    # 首屏：Hero + 模块导览；全书分层全景紧挨全站文章目录之上
     panorama = render_book_panorama()
-    body = panorama + hero + modules + catalog + problem_index + latest + promo + foot
+    body = hero + modules + panorama + catalog + problem_index + latest + promo + foot
     return landing_frontmatter("Home") + body
 
 
