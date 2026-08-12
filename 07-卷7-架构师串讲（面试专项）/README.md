@@ -59,11 +59,15 @@
 | [cgroup-oomadj-cpu-io-map.html](cgroup-oomadj-cpu-io-map.html) | 静态全屏 HTML；站内嵌入见 [09-cgroup-oomadj-CPU-IO调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
 | [io-architecture-map.html](io-architecture-map.html) | 静态全屏 HTML；站内嵌入见 [10-IO分层架构图](10-IO分层架构图.md) |
 | [memory-architecture-map.html](memory-architecture-map.html) | **蓝图检视**；站内嵌入见 [11-内存分层架构图](11-内存分层架构图.md) |
-| [ams-components-map.html](ams-components-map.html) | **蓝图检视**；站内嵌入见 [12-AMS四大组件架构图](12-AMS四大组件架构图.md) |
+| [ams-components-map.html](ams-components-map.html) | **AMS 能力地图**；站内见 [12](12-AMS四大组件架构图.md) |
+| [activity-capability-map.html](activity-capability-map.html) | **Activity**；站内见 [13](13-Activity能力地图.md) |
+| [service-capability-map.html](service-capability-map.html) | **Service**；站内见 [14](14-Service能力地图.md) |
+| [broadcast-capability-map.html](broadcast-capability-map.html) | **Broadcast**；站内见 [15](15-Broadcast能力地图.md) |
+| [provider-capability-map.html](provider-capability-map.html) | **ContentProvider**；站内见 [16](16-ContentProvider能力地图.md) |
 
-> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08/09/10/11/12）则不再重复。
+> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08–16）则不再重复。
 
-> **视觉分代**：08–10 为旧式叠层卡片；**11 内存 / 12 AMS** 为新式「蓝图检视」（SVG 会合图 + 右侧检视 + 模式高亮路径）。旧图待后续按同语言重做。
+> **视觉分代**：08–10 旧式叠层；11 内存蓝图；**12–16 能力地图族 = 高密度单页表**（总表+矩阵+稳定性，五页互通）。
 
 > Binder 机制正文仍在卷 2 第 12 章；本图只做「开口第一张图」，避免面试时从细节堆里找入口。
 

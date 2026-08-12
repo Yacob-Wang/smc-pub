@@ -3,308 +3,396 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>AMS 蓝图 · 四大组件会合</title>
+<title>AMS 能力地图 · 高密度</title>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
 :root{
-  --ink:#15202b; --muted:#5a6a7a; --line:#c9d2dc; --paper:#f3f1eb;
-  --panel:#fffdf8; --grid:#e6e2d8; --hi:#0b6e6e; --hi2:#b44a1a;
-  --a:#1f4e79; --s:#2d6a4f; --b:#7a4e1e; --p:#5c3d7a;
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#0a6b6b; --hi2:#a13d12; --row:#f3f6f8; --hit:#cfe8e6;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{
-  font-family:"IBM Plex Sans",system-ui,sans-serif;
-  color:var(--ink); background:var(--paper);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size:28px 28px;
-}
-.app{display:grid; grid-template-rows:auto 1fr; height:100vh; max-height:100dvh}
-.top{
-  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
-  gap:.75rem 1.25rem; padding:1rem 1.25rem .85rem;
-  border-bottom:1px solid var(--line);
-  background:color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter:blur(6px);
-}
-.brand h1{
-  font-family:Syne,sans-serif; font-weight:800; letter-spacing:-.03em;
-  font-size:clamp(1.25rem, 2.4vw, 1.85rem); margin:0 0 .2rem; line-height:1.15;
-}
-.brand p{margin:0; color:var(--muted); font-size:.86rem; max-width:44rem}
-.meta{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
-.meta span{
-  font-family:"IBM Plex Mono",monospace; font-size:.68rem;
-  border:1px solid var(--line); padding:.15rem .4rem; border-radius:4px; color:var(--muted);
-}
-.modes{display:flex; flex-wrap:wrap; gap:.35rem}
-.mode{
-  border:1px solid var(--line); background:transparent; color:var(--muted);
-  padding:.35rem .7rem; border-radius:999px; cursor:pointer;
-  font:inherit; font-size:.78rem; font-weight:500;
-}
-.mode.on{background:var(--ink); color:#f7f5ef; border-color:var(--ink)}
-.stage{display:grid; grid-template-columns:1.55fr .95fr; min-height:0}
-@media (max-width:980px){
-  .stage{grid-template-columns:1fr; grid-template-rows:minmax(52vh,1fr) minmax(38vh,auto)}
-  .app{height:auto; min-height:100vh}
-}
-.canvas-wrap{position:relative; min-height:0; overflow:hidden; border-right:1px solid var(--line)}
-@media (max-width:980px){.canvas-wrap{border-right:0; border-bottom:1px solid var(--line)}}
-svg.map{width:100%; height:100%; display:block; min-height:440px}
-.hint{
-  position:absolute; left:1rem; bottom:1rem; font-size:.72rem; color:var(--muted);
-  background:color-mix(in srgb, var(--panel) 88%, transparent);
-  border:1px solid var(--line); padding:.3rem .55rem; border-radius:6px;
-}
-.dock{min-height:0; overflow:auto; background:var(--panel); padding:1rem 1.1rem 1.4rem}
-.dock .kicker{
-  font-family:"IBM Plex Mono",monospace; font-size:.68rem;
-  letter-spacing:.08em; text-transform:uppercase; color:var(--hi); margin:0 0 .35rem;
-}
-.dock h2{font-family:Syne,sans-serif; font-weight:700; font-size:1.2rem; margin:0 0 .45rem; letter-spacing:-.02em}
-.dock .lead{margin:0 0 .9rem; color:var(--muted); font-size:.88rem; line-height:1.45}
-.block{margin-top:.85rem}
-.block h3{margin:0 0 .35rem; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600}
-.chips{display:flex; flex-wrap:wrap; gap:.28rem}
-.chip{
-  font-family:"IBM Plex Mono",monospace; font-size:.7rem;
-  border:1px solid var(--line); background:#f7fafc; padding:.18rem .4rem; border-radius:5px;
-}
-.chip.hot{border-color:color-mix(in srgb, var(--hi) 45%, var(--line)); color:var(--hi)}
-.flow{
-  font-family:"IBM Plex Mono",monospace; font-size:.7rem; line-height:1.45;
-  background:#f0f4f7; border:1px solid var(--line); border-radius:8px;
-  padding:.7rem .75rem; white-space:pre-wrap; color:#243240;
-}
-.risk{border-left:3px solid var(--hi2); padding:.45rem .65rem; background:#fbf4ef; font-size:.84rem; color:#3a2a22}
-.node{cursor:pointer}
-.node:hover .face, .node.on .face{stroke-width:2.4; filter:drop-shadow(0 0 .35rem rgba(11,110,110,.35))}
-.node .face{fill:#fffdf8; stroke:var(--ink); stroke-width:1.4}
-.node .label{font-family:Syne,sans-serif; font-weight:700; fill:var(--ink); font-size:13px}
-.node .sub{font-family:"IBM Plex Sans",sans-serif; fill:var(--muted); font-size:10px}
-.edge{fill:none; stroke:#8a97a6; stroke-width:1.4; stroke-dasharray:4 4; opacity:.85}
-.edge.on{stroke:var(--hi); stroke-width:2.2; stroke-dasharray:none; opacity:1}
-.hub .face{fill:#15202b}
-.hub .label,.hub .sub{fill:#f3f1eb}
-.node.act .face{stroke:var(--a)}
-.node.svc .face{stroke:var(--s)}
-.node.brd .face{stroke:var(--b)}
-.node.cp .face{stroke:var(--p)}
-.node.cli .face{stroke:#445566; stroke-dasharray:4 3}
-.node.peer .face{stroke:#6b7c8a}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#2c3846; background:#e7f1f1; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .65rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.78rem; margin:0 0 .28rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#e8f3f2}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <div class="brand">
-      <h1>AMS 蓝图 · 四大组件会合点</h1>
-      <p>中心是 AMS 子系统扇区；四角是组件；下方是进程端 ActivityThread。点组件看生命周期、超时与稳定性切面。</p>
-      <div class="meta">
-        <span>AOSP 17.0.0_r1</span>
-        <span>对齐卷2·22 A/B/C/D</span>
-      </div>
-    </div>
-    <div class="modes">
-      <button class="mode on" data-mode="overview" type="button">总览</button>
-      <button class="mode" data-mode="start" type="button">启动链</button>
-      <button class="mode" data-mode="anr" type="button">ANR 超时</button>
-      <button class="mode" data-mode="ipc" type="button">跨进程</button>
-    </div>
-  </header>
-  <div class="stage">
-    <div class="canvas-wrap">
-      <svg class="map" viewBox="0 0 960 680" role="img" aria-label="AMS 四大组件蓝图">
-        <g class="node peer" data-id="wms" transform="translate(140,90)">
-          <rect class="face" x="-58" y="-24" width="116" height="48" rx="8"/>
-          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">WMS</text>
-          <text class="sub" text-anchor="middle" y="16">窗口 / Surface</text>
-        </g>
-        <g class="node peer" data-id="ims" transform="translate(300,90)">
-          <rect class="face" x="-58" y="-24" width="116" height="48" rx="8"/>
-          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">IMS</text>
-          <text class="sub" text-anchor="middle" y="16">输入路由</text>
-        </g>
-        <g class="node peer" data-id="pms" transform="translate(660,90)">
-          <rect class="face" x="-58" y="-24" width="116" height="48" rx="8"/>
-          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">PMS</text>
-          <text class="sub" text-anchor="middle" y="16">解析 / 可见性</text>
-        </g>
-        <g class="node peer" data-id="nm" transform="translate(820,90)">
-          <rect class="face" x="-58" y="-24" width="116" height="48" rx="8"/>
-          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">NMS</text>
-          <text class="sub" text-anchor="middle" y="16">FGS 通知</text>
-        </g>
-        <path id="e-wms" class="edge" d="M180,114 L360,250"/>
-        <path id="e-ims" class="edge" d="M300,114 L400,250"/>
-        <path id="e-pms" class="edge" d="M660,114 L560,250"/>
-        <path id="e-nm" class="edge" d="M780,114 L600,280"/>
-        <g class="node hub" data-id="ams" transform="translate(480,300)">
-          <rect class="face" x="-150" y="-78" width="300" height="156" rx="16"/>
-          <text class="label" text-anchor="middle" y="-48" style="font-size:16px">ActivityManagerService</text>
-          <text class="sub" text-anchor="middle" y="-28">系统服务层会合点</text>
-          <text class="sub" text-anchor="middle" x="-70" y="0" style="fill:#c9d6e2">ATMS / Starter</text>
-          <text class="sub" text-anchor="middle" x="70" y="0" style="fill:#c9d6e2">ActiveServices</text>
-          <text class="sub" text-anchor="middle" x="-70" y="28" style="fill:#c9d6e2">BroadcastQueue</text>
-          <text class="sub" text-anchor="middle" x="70" y="28" style="fill:#c9d6e2">ProviderMap</text>
-          <text class="sub" text-anchor="middle" y="58" style="fill:#9fb0c0">ProcessList · OomAdjuster</text>
-        </g>
-        <path id="e-act" class="edge" d="M330,300 L220,220"/>
-        <path id="e-svc" class="edge" d="M630,300 L740,220"/>
-        <path id="e-brd" class="edge" d="M330,340 L220,430"/>
-        <path id="e-cp" class="edge" d="M630,340 L740,430"/>
-        <g class="node act" data-id="activity" transform="translate(150,200)">
-          <rect class="face" x="-86" y="-40" width="172" height="80" rx="12"/>
-          <text class="label" text-anchor="middle" y="-8">Activity</text>
-          <text class="sub" text-anchor="middle" y="12">UI · Task · 焦点</text>
-          <text class="sub" text-anchor="middle" y="28" style="font-size:9px">启动态超时 ~5s</text>
-        </g>
-        <g class="node svc" data-id="service" transform="translate(810,200)">
-          <rect class="face" x="-86" y="-40" width="172" height="80" rx="12"/>
-          <text class="label" text-anchor="middle" y="-8">Service</text>
-          <text class="sub" text-anchor="middle" y="12">后台执行 · Binder</text>
-          <text class="sub" text-anchor="middle" y="28" style="font-size:9px">SERVICE_TIMEOUT 20s</text>
-        </g>
-        <g class="node brd" data-id="broadcast" transform="translate(150,450)">
-          <rect class="face" x="-86" y="-40" width="172" height="80" rx="12"/>
-          <text class="label" text-anchor="middle" y="-8">Broadcast</text>
-          <text class="sub" text-anchor="middle" y="12">一对多事件</text>
-          <text class="sub" text-anchor="middle" y="28" style="font-size:9px">FG timeout 10s</text>
-        </g>
-        <g class="node cp" data-id="provider" transform="translate(810,450)">
-          <rect class="face" x="-86" y="-40" width="172" height="80" rx="12"/>
-          <text class="label" text-anchor="middle" y="-8">ContentProvider</text>
-          <text class="sub" text-anchor="middle" y="12">URI 数据面</text>
-          <text class="sub" text-anchor="middle" y="28" style="font-size:9px">publish 10s</text>
-        </g>
-        <path id="e-at" class="edge" d="M480,378 L480,500"/>
-        <g class="node cli" data-id="athread" transform="translate(480,560)">
-          <rect class="face" x="-160" y="-36" width="320" height="72" rx="12"/>
-          <text class="label" text-anchor="middle" y="-6">ActivityThread · 应用进程</text>
-          <text class="sub" text-anchor="middle" y="14">H / TransactionExecutor / Instrumentation</text>
-        </g>
-        <path id="e-binder" class="edge" d="M480,596 L480,650"/>
-        <g class="node peer" data-id="binder" transform="translate(480,655)">
-          <rect class="face" x="-90" y="-18" width="180" height="36" rx="8"/>
-          <text class="label" text-anchor="middle" y="5" style="font-size:12px">Binder driver</text>
-        </g>
-      </svg>
-      <div class="hint">点击组件 / 协作服务 · 模式切换高亮边</div>
-    </div>
-    <aside class="dock" id="dock" aria-live="polite"></aside>
+<div class="wrap">
+  <div class="head">
+    <h1>AMS · 应用控制平面（高密度）</h1>
+    <nav class="nav"><a href="ams-components-map.html" class="on">AMS</a><a href="activity-capability-map.html" class="">Activity</a><a href="service-capability-map.html" class="">Service</a><a href="broadcast-capability-map.html" class="">Broadcast</a><a href="provider-capability-map.html" class="">Provider</a></nav>
   </div>
+  <div class="verdict"><strong>AMS = system_server 应用控制平面。</strong>下表一次看清：提供什么 / 谁用 / 跨模块含义 / 路径 / 咬人点；右侧为消费矩阵。</div>
+  <div class="meta">AOSP 17 · 对齐 9.3 / 13.A / 15.B-B03 / 22 / 27-D02 · 点矩阵格看 title 说明 · <span id="count"></span></div>
+
+  <section class="sec">
+    <h2>① 能力总表（全量）</h2>
+    <div class="filter"><input id="q" type="search" placeholder="过滤能力 / 符号 / 风险…" /></div>
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>能力</th><th>一句话</th><th>关键符号</th>
+            <th>谁在用</th><th>跨模块意味着</th><th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2>② 消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>③ 稳定性速查</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
+          <tbody id="stab-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot">同族五页互通 · 信息一次铺开，不再点选左侧一条条翻。</p>
 </div>
 <script>
-const DB = {
-  ams:{
-    kicker:"会合点 · SystemServer", title:"ActivityManagerService",
-    lead:"四大组件的服务端真相源。内部分支：ATMS（Activity/Task）、ActiveServices、BroadcastQueue、ProviderMap；横切 ProcessList / OomAdjuster。",
-    chips:["ActivityManagerService","ActivityTaskManagerService","ActiveServices","BroadcastQueue","ProviderMap","ProcessList"],
-    flow:"App API → Binder → AMS 子系统\n→ 更新 Record 状态\n→ 调度 ClientTransaction / 生命周期\n→ 联动 WMS/IMS/PMS（按组件）",
-    risk:"把 AMS 当成「一个类」会漏子系统边界；ANR/杀进程决策都在这里汇合。"
+const CAPS = [
+  {
+    id:"proc", n:"01", t:"进程生命周期",
+    one:"fork / attach / 进程表 / 死亡回收 —— App 进程的户口本",
+    provide:["startProcessLocked","attachApplication","ProcessRecord","HostingRecord","handleAppDied"],
+    consume:["Zygote 执行 fork","App 拿到 ApplicationThread","LMKD/杀进程后清理状态","dumpsys activity processes"],
+    toOthers:"对 Zygote：下发启动参数与 uid；对 LMKD：死后回收 ProcessRecord；对组件：无进程则先起进程再交付组件。",
+    flow:"API/组件请求 → AMS 查 mProcessNames\n→ 冷启动：ProcessList → ZygoteProcess\n→ attachApplication → 可调度组件\n→ 死亡：pidfd/SIGKILL → handleAppDied",
+    risk:"冷启动判定错 / uid 串号 / attach 超时 → 整次启动失败。"
   },
-  activity:{
-    kicker:"22.A Activity", title:"前台门面 · UI 生命周期",
-    lead:"唯一完整 UI 生命周期。横跨 AMS + WMS + IMS（+PMS 解析）。进程优先级的最强代表。",
-    chips:["Activity","ActivityRecord","Task","ActivityStarter","ClientTransaction","LaunchActivityItem"],
-    flow:"startActivity\n→ ATMS / ActivityStarter\n→ 必要时 fork 进程\n→ scheduleTransaction → ActivityThread\n→ onCreate…onResume + WMS 窗口",
-    risk:"启动 ANR / 黑白屏 / 焦点错乱——失败路径三维，须 AMS+WMS+IMS 同查。"
+  {
+    id:"activity", n:"02", t:"Activity / Task（ATMS）",
+    one:"UI 任务栈与生命周期调度（AOSP 10+ 主体在 ATMS，AMS 仍管进程侧）",
+    provide:["ActivityTaskManagerService","ActivityStarter","ActivityRecord","Task","ClientTransaction"],
+    consume:["Launcher/App startActivity","WMS 建窗与焦点","IMS 输入目标","PMS Intent 解析结果"],
+    toOthers:"对 WMS：何时 resume/pause 决定窗口可见；对 IMS：焦点 Activity 决定输入路由；对 PMS：隐式 Intent 解析后再启动。",
+    flow:"startActivity → ATMS/Starter\n→（必要时）AMS 起进程\n→ scheduleTransaction → ActivityThread\n→ onCreate…onResume + WMS",
+    risk:"启动 ANR、黑白屏、Task 错乱——须 AMS/ATMS+WMS+IMS 同查。"
   },
-  service:{
-    kicker:"22.B Service", title:"后台执行单元",
-    lead:"无 UI。start / bind 两路径；FGS 类型化；多客户端 Death。",
-    chips:["Service","ServiceRecord","ActiveServices","startService","bindService","AIDL"],
-    flow:"startService → onCreate/onStartCommand\nbindService → onBind + Binder\nFGS → 通知(NMS) + 类型限制",
-    risk:"Service ANR（20s）、FGS 崩溃、Binder 数量顶满、保活与 trim 对抗。"
+  {
+    id:"service", n:"03", t:"Service 管理",
+    one:"后台执行容器：start / bind / FGS / 多客户端 Death",
+    provide:["ActiveServices","ServiceRecord","startService","bindService","startForeground"],
+    consume:["业务长任务","跨进程 AIDL","FGS→NMS 通知","OomAdjuster 抬升优先级"],
+    toOthers:"对 NMS：FGS 强制通知；对 OomAdjuster：前台服务抬 adj；对 Binder：暴露 BBinder 给多客户端。",
+    flow:"start/bind → ActiveServices\n→ 必要时起进程\n→ onCreate/onBind\n→ FGS：startForeground + 类型校验",
+    risk:"SERVICE_TIMEOUT 20s、FGS 类型失败、Binder 连接数顶满。"
   },
-  broadcast:{
-    kicker:"22.C Broadcast", title:"跨进程事件分发",
-    lead:"一对多 Intent 路由。静态/动态注册；有序/粘性演进；后台限制。",
-    chips:["BroadcastReceiver","BroadcastQueue","BroadcastRecord","registerReceiver","sendBroadcast"],
-    flow:"sendBroadcast → AMS 匹配 Receiver\n→ 排队 BroadcastQueue\n→ 调度 onReceive（主线程）",
+  {
+    id:"broadcast", n:"04", t:"Broadcast 管理",
+    one:"一对多系统/应用事件分发与排队",
+    provide:["BroadcastQueue","BroadcastRecord","registerReceiver","sendBroadcast"],
+    consume:["系统 BOOT_COMPLETED 等","App 动态/静态 Receiver","后台启动限制策略"],
+    toOthers:"对 PMS：静态 Receiver 与包可见性；对进程策略：后台广播可触发临时拉起；对 ANR：FG 超时 10s。",
+    flow:"sendBroadcast → 匹配 Receiver\n→ 入队 BroadcastQueue\n→ 调度 onReceive（主线程）",
     risk:"广播 ANR、收不到（可见性/后台限制）、开机广播丢失。"
   },
+  {
+    id:"provider", n:"05", t:"ContentProvider 管理",
+    one:"跨进程数据面：install / publish / 权限门禁",
+    provide:["ContentProviderHelper","ProviderMap","installProvider","publishContentProviders"],
+    consume:["ContentResolver CRUD","启动期预加载","跨 App 数据共享","Observer 通知"],
+    toOthers:"对 PMS：authority/权限/包可见性；对 Binder：IContentProvider 调用；对启动：publish 阻塞可拖慢冷启动。",
+    flow:"首次访问 → 拉起进程\n→ installProvider → publish（超时监控）\n→ query/insert…",
+    risk:"publish 10s 超时、Binder ANR、启动同步初始化过重。"
+  },
+  {
+    id:"oom", n:"06", t:"OomAdj / ProcState",
+    one:"算进程「有多重要」——调度组、oom_score_adj、LRU 的输入",
+    provide:["OomAdjuster","updateOomAdjLocked","applyOomAdjLocked","ProcessState","oom_score_adj"],
+    consume:["LMKD 选杀顺序","cgroup/cpu/io 权重扇出","trimMemory 决策分支","保活与后台治理"],
+    toOthers:"对 LMKD：写入 /proc/pid/oom_score_adj；对 libprocessgroup：sched group；对组件：绑定关系改变 adj。",
+    flow:"组件/状态变化\n→ OomAdjuster 重算\n→ 写 adj + 迁移 cgroup\n→ 可能 scheduleTrimMemory",
+    risk:"adj 漂移 → 误杀；只看 RSS 不看 adj 会误判。"
+  },
+  {
+    id:"trim", n:"07", t:"内存压力 / trimMemory",
+    one:"在杀之前先「劝」App 放缓存（7 级回调）",
+    provide:["scheduleTrimMemory","ComponentCallbacks2","updateOomAdj 决策树"],
+    consume:["App onTrimMemory","与 PSI/memcg 压力联动","避免过早 LMKD"],
+    toOthers:"对 App：释放 Bitmap/缓存的官方通道；对内存章：四释放阀之「劝」；对 LMKD：劝不动再杀。",
+    flow:"低压 / 状态变化 → updateOomAdj\n→ 决策是否 trim\n→ 派发到 Application/Activity",
+    risk:"漏派发（非 cached / 跳过 / 未注册）→ 看起来从不 trim。"
+  },
+  {
+    id:"kill", n:"08", t:"杀进程决策与执行",
+    one:"主动杀（策略）与死后收尸（状态机）",
+    provide:["removeProcessLocked","killPackageProcessesLSP","pidfd_send_signal","handleAppDied"],
+    consume:["一键清理","权限撤销","MemoryLimiter/LMKD 协同","组件死后解绑"],
+    toOthers:"对 Kernel：发信号；对 LMKD：并行存在的外部杀手；对组件：死亡通知 DeathRecipient。",
+    flow:"策略触发 → AMS 选进程\n→ SIGKILL / pidfd\n→ do_exit → handleAppDied\n→ 清 Record / 通知客户端",
+    risk:"杀得慢、zombie、清后台卡死——看 13.C 全链路。"
+  },
+  {
+    id:"anr", n:"09", t:"ANR 检测与取证",
+    one:"定义「系统认为你卡住了」并抓 traces",
+    provide:["AnrHelper","inputDispatchingTimedOut","service/broadcast/provider timeout"],
+    consume:["Input ANR","Broadcast/Service/Provider ANR","SignalCatcher dumpsys"],
+    toOthers:"对 IMS：输入超时上报；对 ART：SIGQUIT→traces；对稳定性：四类超时阈值不同。",
+    flow:"超时 → AMS 记录 ANR\n→ kill -3 / dump stack\n→ 写 /data/anr · 可能杀进程",
+    risk:"AMS 自身持锁过久会放大全系统 ANR（见 E12）。"
+  },
+  {
+    id:"perm", n:"10", t:"权限 / 用户 / 可见性门禁",
+    one:"组件调用前的策略闸门（常与 PMS 联判）",
+    provide:["checkComponentPermission","IntentFirewall","多用户 UserHandle","后台启动限制"],
+    consume:["隐式启动","跨用户","OEM 后台治理拦截点"],
+    toOthers:"对 PMS：签名/权限/可见性数据源；对 OEM：startActivity/bindService 主拦截面。",
+    flow:"调用入口 → 权限/可见性/后台策略\n→ 拒绝则 START_* 错误码\n→ 通过才进入组件路径",
+    risk:"Android 11+ 包可见性导致「找不到组件」。"
+  },
+  {
+    id:"boot", n:"11", t:"Boot / systemReady",
+    one:"第三方可启动阶段的发令枪：Launcher 与 BOOT_COMPLETED",
+    provide:["systemReady","enableScreen","启动 Home","BOOT_COMPLETED 调度"],
+    consume:["开机动画结束","Launcher","系统广播接收者","bootstat 分段"],
+    toOthers:"对 WMS：enableScreen；对 PMS：依赖其全功能后才能解析第三方；对启动性能：systemReady 监听者阻塞=无桌面。",
+    flow:"PMS 全功能 → AMS.systemReady\n→ 起 Home / 发 boot 广播\n→ 进入用户可交互",
+    risk:"systemReady 监听阻塞 → 无 Launcher / 无 boot_completed。"
+  },
+  {
+    id:"bridge", n:"12", t:"Binder 控制桥",
+    one:"IActivityManager ↔ ApplicationThread：指令下发与回调上行",
+    provide:["IActivityManager.Stub","IApplicationThread","ClientTransaction","TransactionExecutor"],
+    consume:["所有组件跨进程生命周期","同步调用嵌套风险","Watchdog 监控 AMS"],
+    toOthers:"对 Binder 驱动：AMS 是最热 stub 之一；对 App：主线程执行生命周期；对 Watchdog：Monitor 卡住会重启 system_server。",
+    flow:"App → Binder → AMS\nAMS → ApplicationThread → ActivityThread.H\n→ 组件回调",
+    risk:"Binder 线程池打满、嵌套同步调用、AMS 锁竞争。"
+  }
+];
+
+const CONSUMERS = ["app","comp","ui","pms","zygote","lmkd","binder","power"];
+const CONSUMER_LABEL = {
+  app:"App 运行时", comp:"四大组件", ui:"ATMS/WMS/IMS", pms:"PMS",
+  zygote:"Zygote", lmkd:"LMKD/mm", binder:"Binder", power:"Power/WD"
+};
+
+/* matrix hits: capId -> { consumerId: note } */
+const MX = {
+  proc:{
+    app:"attach 后 App 才真正「活着」",
+    comp:"组件调度前必须有 ProcessRecord",
+    zygote:"AMS 请求 Zygote fork",
+    lmkd:"死后 handleAppDied 收尸",
+    binder:"attachApplication 走 Binder"
+  },
+  activity:{
+    app:"startActivity API 入口",
+    comp:"Activity 生命周期真相源在 ATMS/AMS",
+    ui:"WMS 窗口 / IMS 焦点强依赖 resume 状态",
+    pms:"隐式 Intent 先经 PMS",
+    binder:"ClientTransaction 下发"
+  },
+  service:{
+    app:"start/bindService",
+    comp:"ServiceRecord 生命周期",
+    ui:"FGS 与通知展示协作（NMS）",
+    lmkd:"FGS 抬 adj，降低被杀概率",
+    binder:"AIDL 多客户端"
+  },
+  broadcast:{
+    app:"send/registerReceiver",
+    comp:"onReceive 调度",
+    pms:"静态 Receiver / 可见性",
+    binder:"跨进程投递"
+  },
   provider:{
-    kicker:"22.D ContentProvider", title:"跨进程数据面",
-    lead:"URI 标准化数据访问。冷启动 publish；CRUD；Observer；包可见性。",
-    chips:["ContentProvider","ContentResolver","ProviderMap","IContentProvider","ContentObserver"],
-    flow:"首次访问 → 拉起进程 / installProvider\n→ publish → query/insert…\n→ notifyChange → Observer",
-    risk:"publish 超时、Binder ANR、跨应用权限/可见性失败、启动期同步初始化拖慢。"
+    app:"ContentResolver",
+    comp:"Provider publish/CRUD",
+    pms:"authority 与权限",
+    binder:"IContentProvider",
+    zygote:"首次访问可触发起进程"
   },
-  athread:{
-    kicker:"进程端", title:"ActivityThread",
-    lead:"应用主线程枢纽。服务端指令经 TransactionExecutor 落地到 Instrumentation 回调。",
-    chips:["ActivityThread","H","TransactionExecutor","Instrumentation","ApplicationThread"],
-    flow:"Binder 回调 ApplicationThread\n→ H 消息 / ClientTransaction\n→ 组件生命周期方法",
-    risk:"主线程慢 = 所有组件 ANR 的共同放大器。"
+  oom:{
+    app:"决定你是否保得住",
+    comp:"绑定关系改 adj",
+    ui:"top-app / 焦点影响权重",
+    lmkd:"oom_score_adj 直接喂给 LMKD",
+    power:"与后台限制、待机策略交叉"
   },
-  wms:{
-    kicker:"协作服务", title:"WindowManagerService",
-    lead:"Activity 窗口树、Surface、焦点窗口。Service 几乎不碰（除 FGS 通知展示链路）。",
-    chips:["WindowManagerService","RootWindowContainer","DisplayContent"],
-    flow:"Activity resume ↔ 窗口可见 / 焦点",
-    risk:"黑白屏、焦点错乱常在 WMS 侧，不只 AMS。"
+  trim:{
+    app:"onTrimMemory 回调",
+    comp:"Activity/Application 释放点",
+    lmkd:"劝放失败才更多依赖杀"
   },
-  ims:{
-    kicker:"协作服务", title:"InputManagerService",
-    lead:"输入路由跟随焦点窗口。Activity 独有的高风险协作面。",
-    chips:["InputDispatcher","焦点窗口"],
-    flow:"焦点 Window → 派发 Motion/Key",
-    risk:"点击无响应 / Input ANR。"
+  kill:{
+    app:"被杀 / 清后台",
+    comp:"DeathRecipient 回调",
+    lmkd:"与外部杀手并行",
+    binder:"打断跨进程调用"
   },
-  pms:{
-    kicker:"协作服务", title:"PackageManagerService",
-    lead:"Intent 解析、组件可见性、权限。Broadcast/Provider/隐式 Activity 强依赖。",
-    chips:["resolveIntent","PackageVisibility","pathPermission"],
-    flow:"隐式 Intent / 静态 Receiver / Provider 权限校验",
-    risk:"Android 11+ 可见性导致「找不到组件」。"
+  anr:{
+    app:"主线程被认定卡住",
+    comp:"四类组件超时",
+    ui:"Input ANR 来自 IMS→AMS",
+    binder:"dump/SIGQUIT 路径"
   },
-  nm:{
-    kicker:"协作服务", title:"NotificationManagerService",
-    lead:"前台服务强制通知（API 34+ 类型化更严）。",
-    chips:["ForegroundService","通知渠道","FGS type"],
-    flow:"startForeground → 合法通知，否则崩溃/超时",
-    risk:"FGS 类型不匹配直接失败。"
+  perm:{
+    app:"启动被拒 / SecurityException",
+    comp:"组件导出与调用门禁",
+    pms:"权限与可见性数据源",
+    power:"后台启动限制"
   },
-  binder:{
-    kicker:"IPC", title:"Binder driver",
-    lead:"所有组件跨进程调用的管道。细节见卷2·12。",
-    chips:["binder_proc","binder_node","binder_ref","Transaction"],
-    flow:"Client proxy → driver → Server stub",
-    risk:"Binder 线程池打满、同步调用嵌套 → ANR。"
+  boot:{
+    app:"第三方可启动窗口打开",
+    comp:"BOOT_COMPLETED 等",
+    ui:"enableScreen / Home",
+    pms:"必须 PMS 全功能之后",
+    power:"开机阶段收尾"
+  },
+  bridge:{
+    app:"所有 AMS API",
+    comp:"生命周期指令通道",
+    ui:"与 WMS 事务交织",
+    binder:"最热系统服务之一",
+    power:"Watchdog.Monitor"
   }
 };
-const MODES = {
-  overview: {select:"ams", edges:["e-act","e-svc","e-brd","e-cp","e-at"]},
-  start: {select:"activity", edges:["e-act","e-at","e-wms","e-ims","e-pms","e-binder"]},
-  anr: {select:"athread", edges:["e-act","e-svc","e-brd","e-cp","e-at"]},
-  ipc: {select:"binder", edges:["e-cp","e-svc","e-brd","e-at","e-binder","e-pms"]}
-};
-const dock = document.getElementById("dock");
-function render(id){
-  const d = DB[id]; if(!d) return;
-  document.querySelectorAll(".node").forEach(function(n){ n.classList.toggle("on", n.dataset.id===id); });
-  dock.innerHTML =
-    '<div class="kicker">'+d.kicker+'</div>'+
-    '<h2>'+d.title+'</h2>'+
-    '<p class="lead">'+d.lead+'</p>'+
-    '<div class="block"><h3>关键类</h3><div class="chips">'+d.chips.map(function(c){return '<span class="chip hot">'+c+'</span>';}).join('')+'</div></div>'+
-    '<div class="block"><h3>主路径</h3><div class="flow">'+d.flow+'</div></div>'+
-    '<div class="block"><h3>稳定性切面</h3><div class="risk">'+d.risk+'</div></div>';
+
+const STAB = [
+  {
+    t:"ANR 四类超时",
+    p:"Input ~5s · Broadcast FG 10s · Service 20s · Provider publish 10s。超时定义在 AMS（及 IMS 上报），不是 App 自己喊的。",
+    cmd:"dumpsys activity broadcasts|services · dumpsys input"
+  },
+  {
+    t:"AMS 大锁 / 繁忙",
+    p:"全量 dumpsys activity、密集 registerReceiver、冷开机高峰持锁，会阻塞几乎所有组件路径——表现为「系统卡」而非单 App bug。",
+    cmd:"ANR trace 看 monitor contention · 避免高峰无参 dump"
+  },
+  {
+    t:"adj 与误杀",
+    p:"LMKD 吃的是 AMS 写入的 oom_score_adj。组件绑定变化、FGS、可见 Activity 都会改 adj；只盯 RSS 会误判。",
+    cmd:"dumpsys activity oom · dumpsys activity processes"
+  },
+  {
+    t:"trim 漏派发",
+    p:"updateOomAdj 决策树多分支：adj 变了不等于 trim 发了；未注册 ComponentCallbacks2 等于白派。",
+    cmd:"对照 mLastTrimMemoryLevel · 见 15.B-B03"
+  },
+  {
+    t:"Boot 卡在 AMS",
+    p:"systemReady 监听者阻塞 / ATMS 起 Home 失败 → 无桌面。依赖链：PMS 全功能 → AMS.systemReady → WMS/IMS。",
+    cmd:"logcat -s ActivityManager,SystemServer"
+  },
+  {
+    t:"Binder 嵌套打满",
+    p:"主线程同步调 AMS，同时 AMS 回调又堵在别的锁/IO，线程池耗尽 → Service/CP ANR。",
+    cmd:"dumpsys binder · systrace binder_lock"
+  }
+];
+
+/* ----- render rail + detail ----- */
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>`<tr>
+    <td class="n">${esc(c.n)}</td>
+    <td class="t">${esc(c.t)}</td>
+    <td class="one">${esc(c.one)}</td>
+    <td class="sym">${join(c.provide)}</td>
+    <td class="cons">${join(c.consume)}</td>
+    <td class="cross">${esc(c.toOthers)}</td>
+    <td class="flow">${flowOneLine(c.flow)}</td>
+    <td class="risk">${esc(c.risk)}</td>
+  </tr>`).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="8">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
 }
-function setMode(mode){
-  document.querySelectorAll(".mode").forEach(function(b){ b.classList.toggle("on", b.dataset.mode===mode); });
-  document.querySelectorAll(".edge").forEach(function(e){ e.classList.remove("on"); });
-  var m = MODES[mode];
-  (m.edges||[]).forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.add("on"); });
-  render(m.select);
+
+function renderMx(){
+  const head=CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=`<th class="stub">能力 \\ 消费者</th>${head}`;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
 }
-document.querySelectorAll(".node").forEach(function(n){ n.addEventListener("click", function(){ render(n.dataset.id); }); });
-document.querySelectorAll(".mode").forEach(function(b){ b.addEventListener("click", function(){ setMode(b.dataset.mode); }); });
-setMode("overview");
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+renderMain('');
+renderMx();
+renderStab();
+const fi=document.getElementById('q');
+if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
+
 </script>
 </body>
 </html>

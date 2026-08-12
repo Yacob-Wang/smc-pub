@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Service 能力地图 · 高密度</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
+:root{
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#0a6b6b; --hi2:#a13d12; --row:#f3f6f8; --hit:#cfe8e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#2c3846; background:#e7f1f1; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .65rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.78rem; margin:0 0 .28rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#e8f3f2}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Service · 后台执行面（高密度）</h1>
+    <nav class="nav"><a href="ams-components-map.html" class="">AMS</a><a href="activity-capability-map.html" class="">Activity</a><a href="service-capability-map.html" class="on">Service</a><a href="broadcast-capability-map.html" class="">Broadcast</a><a href="provider-capability-map.html" class="">Provider</a></nav>
+  </div>
+  <div class="verdict"><strong>Service = 无 UI 执行与 IPC 容器。</strong>start/bind/FGS 合法路径；保活是风险不是能力。</div>
+  <div class="meta">卷2·22.B · AOSP 17 · <span id="count"></span></div>
+
+  <section class="sec">
+    <h2>① 能力总表（全量）</h2>
+    <input id="q" type="hidden" />
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>能力</th><th>一句话</th><th>关键符号</th>
+            <th>谁在用</th><th>跨模块意味着</th><th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2>② 消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>③ 稳定性速查</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
+          <tbody id="stab-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot">同族五页互通 · 信息一次铺开，不再点选左侧一条条翻。</p>
+</div>
+<script>
+const CAPS = [{"id": "start", "n": "01", "t": "startService 路径", "one": "启动型后台执行：onCreate → onStartCommand → stop", "provide": ["startService", "onStartCommand", "ServiceRecord", "start sticky/redelivery"], "consume": ["下载/同步/短任务", "兼容旧后台模型"], "toOthers": "对 AMS：计入服务状态与超时；对 adj：后台服务保护弱于 FGS。", "flow": "startService → ActiveServices\n→ 起进程(可选) → onCreate/onStartCommand", "risk": "后台启动限制导致失败；超时 20s ANR。"}, {"id": "bind", "n": "02", "t": "bindService 路径", "one": "连接型：暴露 Binder，支持多客户端", "provide": ["bindService", "onBind", "AppBindRecord", "DeathRecipient"], "consume": ["跨进程 API", "插件/助手进程", "系统绑定"], "toOthers": "对 Binder：BBinder 生命周期；对客户端：断连回调。", "flow": "bind → onBind 返回 IBinder\n→ 客户端 Proxy 调用\n→ unbind/死亡清理", "risk": "泄漏绑定、Death 未处理、连接风暴。"}, {"id": "fgs", "n": "03", "t": "前台服务 FGS", "one": "类型化前台服务：通知强制 + 类型限制（API 34+ 更严）", "provide": ["startForeground", "foregroundServiceType", "超时/类型校验"], "consume": ["音乐/导航/同步", "需要更高进程优先级的任务"], "toOthers": "对 NMS：必须合法通知；对 OomAdj：抬升保护；对策略：类型不匹配直接失败。", "flow": "startForegroundService → startForeground\n→ 通知校验 + type 校验", "risk": "未及时 startForeground 崩溃；类型错误。"}, {"id": "wm", "n": "04", "t": "WorkManager 演进", "one": "可延迟/约束任务的现代替代路径（非 Service 本身，但是演进出口）", "provide": ["约束调度语义", "与 JobScheduler 后端"], "consume": ["周期性同步", "网络/充电约束任务"], "toOthers": "对 JobScheduler/AppStandby；对后台治理：少用常驻 Service。", "flow": "Enqueue Work → JobScheduler/执行器\n→ Worker.doWork", "risk": "仍用常驻 Service 绕过后台限制 → 被系统打压。"}, {"id": "multi", "n": "05", "t": "多客户端与 Death", "one": "多 bind 共享同一 Service 实例的生命周期与死亡通知", "provide": ["连接计数", "DeathRecipient", "onUnbind/onRebind"], "consume": ["一对多 IPC 服务"], "toOthers": "对进程：最后客户端离开才可销毁；对稳定性：对端死亡必须清状态。", "flow": "多 bind 计数 +1\n→ 全 unbind 后 stop\n→ binderDied 清理", "risk": "计数泄漏导致 Service 永不销毁。"}, {"id": "anr", "n": "06", "t": "Service ANR", "one": "SERVICE_TIMEOUT（前台约 20s）内未执行完关键回调", "provide": ["超时监控", "主线程回调约束"], "consume": ["onCreate/onStartCommand/onBind 重活"], "toOthers": "对 AMS AnrHelper；对 Binder：同步调用放大超时。", "flow": "回调超时 → AMS ANR\n→ dump + 可能杀进程", "risk": "在 onStartCommand 做网络/持锁。"}, {"id": "keep", "n": "07", "t": "保活与 trim", "one": "进程优先级博弈：FGS/绑定 vs LMKD/trim", "provide": ["抬升 adj 的合法手段", "onTrimMemory 协作"], "consume": ["长驻业务", "推送通道（受限）"], "toOthers": "对 OomAdj/LMKD：保护边界；对治理：黑产保活对抗点。", "flow": "FGS/绑定 → adj 上调\n→ 低压仍可能 trim/杀", "risk": "非法保活被厂商策略与 Play 限制。"}, {"id": "limit", "n": "08", "t": "数量与 Binder 上限", "one": "Service 数量、Binder 节点/线程池的容量风险", "provide": ["服务记录上限语义", "与 binder 限制交叉"], "consume": ["动态注册大量服务", "高频 bind"], "toOthers": "对 Binder：节点耗尽；对 AMS：ActiveServices 管理成本。", "flow": "大量 Service/连接\n→ 内存与 binder 压力上升", "risk": "Binder 打满导致系统不稳定。"}];
+const CONSUMERS = ["app", "ams", "nms", "oom", "binder", "wm", "job", "proc"];
+const CONSUMER_LABEL = {"app": "业务代码", "ams": "AMS/ActiveServices", "nms": "NMS", "oom": "OomAdj/LMKD", "binder": "Binder/AIDL", "wm": "WorkManager", "job": "JobScheduler", "proc": "进程保活"};
+const MX = {"start": {"app": "启动后台任务", "ams": "ActiveServices 记账", "oom": "弱保护"}, "bind": {"app": "拿 IBinder", "ams": "连接记录", "binder": "跨进程调用"}, "fgs": {"app": "长任务合法化", "ams": "FGS 状态", "nms": "强制通知", "oom": "抬升 adj"}, "wm": {"app": "约束任务", "wm": "WorkManager", "job": "JobScheduler 后端"}, "multi": {"app": "多客户端", "binder": "Death", "ams": "连接计数"}, "anr": {"app": "回调过重", "ams": "20s 超时"}, "keep": {"app": "想保活", "oom": "与 LMKD 对抗", "proc": "进程优先级"}, "limit": {"app": "滥创建", "binder": "节点/线程池", "ams": "记录膨胀"}};
+const STAB = [{"t": "Service ANR 20s", "p": "主线程回调超时。把重活甩到后台线程，回调只做投递。", "cmd": "dumpsys activity services · ANR traces"}, {"t": "FGS 崩溃/超时", "p": "未在时限内 startForeground，或 foregroundServiceType 不匹配。", "cmd": "logcat ForegroundService · 通知渠道检查"}, {"t": "绑定泄漏", "p": "Context 泄漏导致 Service 无法销毁，进程驻留。", "cmd": "dumpsys activity services · LeakCanary"}, {"t": "被 LMKD 杀掉", "p": "非 FGS 后台服务保护弱；低压时优先牺牲。", "cmd": "dumpsys activity oom · lmkd 日志"}];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>`<tr>
+    <td class="n">${esc(c.n)}</td>
+    <td class="t">${esc(c.t)}</td>
+    <td class="one">${esc(c.one)}</td>
+    <td class="sym">${join(c.provide)}</td>
+    <td class="cons">${join(c.consume)}</td>
+    <td class="cross">${esc(c.toOthers)}</td>
+    <td class="flow">${flowOneLine(c.flow)}</td>
+    <td class="risk">${esc(c.risk)}</td>
+  </tr>`).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="8">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
+}
+
+function renderMx(){
+  const head=CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=`<th class="stub">能力 \\ 消费者</th>${head}`;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+renderMain('');
+renderMx();
+renderStab();
+const fi=document.getElementById('q');
+if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
+
+</script>
+</body>
+</html>

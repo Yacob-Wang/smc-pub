@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ContentProvider 能力地图 · 高密度</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
+:root{
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#0a6b6b; --hi2:#a13d12; --row:#f3f6f8; --hit:#cfe8e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#2c3846; background:#e7f1f1; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .65rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.78rem; margin:0 0 .28rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#e8f3f2}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>ContentProvider · 跨进程数据面（高密度）</h1>
+    <nav class="nav"><a href="ams-components-map.html" class="">AMS</a><a href="activity-capability-map.html" class="">Activity</a><a href="service-capability-map.html" class="">Service</a><a href="broadcast-capability-map.html" class="">Broadcast</a><a href="provider-capability-map.html" class="on">Provider</a></nav>
+  </div>
+  <div class="verdict"><strong>Provider = URI 标准化数据 API。</strong>publish 与主线程 query 是启动/ANR 双重税点。</div>
+  <div class="meta">卷2·22.D · AOSP 17 · <span id="count"></span></div>
+
+  <section class="sec">
+    <h2>① 能力总表（全量）</h2>
+    <input id="q" type="hidden" />
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>能力</th><th>一句话</th><th>关键符号</th>
+            <th>谁在用</th><th>跨模块意味着</th><th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2>② 消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>③ 稳定性速查</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
+          <tbody id="stab-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot">同族五页互通 · 信息一次铺开，不再点选左侧一条条翻。</p>
+</div>
+<script>
+const CAPS = [{"id": "init", "n": "01", "t": "初始化与 publish", "one": "进程拉起后 installProvider → publish；可阻塞启动路径", "provide": ["onCreate", "publishContentProviders", "ContentProviderHelper"], "consume": ["Manifest providers", "启动预加载"], "toOthers": "对 AMS：publish 超时监控；对冷启动：同步重初始化直接拖 TTID。", "flow": "首次访问/启动扫描\n→ 起进程 → onCreate → publish", "risk": "publish 10s 超时；onCreate 做重 IO。"}, {"id": "crud", "n": "02", "t": "CRUD 数据面", "one": "query/insert/update/delete + URI 语义", "provide": ["ContentResolver", "query/insert/…", "UriMatcher"], "consume": ["跨模块数据读写", "系统 Contacts/Media 等"], "toOthers": "对存储：SQLite/文件/网络封装；对主线程：默认同步调用风险。", "flow": "ContentResolver.query(uri)\n→ Binder → provider.query", "risk": "主线程大查询 → ANR。"}, {"id": "xproc", "n": "03", "t": "跨进程访问", "one": "IContentProvider 标准化跨 App 数据通道", "provide": ["IContentProvider", "稳定 URI 契约"], "consume": ["系统与第三方数据共享"], "toOthers": "对 Binder：每次 CRUD 一次交易；对权限：read/writePermission。", "flow": "客户端 Resolver\n→ AMS 取 Provider 接口\n→ Binder 调用", "risk": "Binder 缓冲/线程池打满。"}, {"id": "obs", "n": "04", "t": "ContentObserver", "one": "数据变更通知驱动 UI/缓存失效", "provide": ["notifyChange", "registerContentObserver"], "consume": ["列表实时刷新", "同步管道"], "toOthers": "对客户端：回调线程需注意；对风暴：高频 notify 打爆主线程。", "flow": "写路径 notifyChange\n→ Observer.onChange", "risk": "通知风暴、未反注册泄漏。"}, {"id": "vis", "n": "05", "t": "包可见性", "one": "Android 11+ 跨包解析/访问受可见性约束", "provide": ["queries 清单协作", "可见性失败错误"], "consume": ["跨 App Provider 客户端"], "toOthers": "对 PMS：可见性真相源；表现为找不到 authority。", "flow": "跨包访问 → PMS 可见性检查\n→ 失败则无法解析 Provider", "risk": "升级 targetSdk 后「突然不可用」。"}, {"id": "perm", "n": "06", "t": "权限粒度", "one": "read/write/pathPermission 与 URI grant", "provide": ["readPermission", "writePermission", "grantUriPermission"], "consume": ["临时授权分享文件/数据"], "toOthers": "对安全模型：最小权限；对客户端：FLAG_GRANT_*。", "flow": "访问前权限校验\n→ 或临时 URI grant", "risk": "过宽导出或 grant 泄漏。"}, {"id": "anr", "n": "07", "t": "Provider Binder ANR", "one": "publish 超时与同步 CRUD 堵主线程/Binder 线程", "provide": ["publish timeout", "调用线程语义"], "consume": ["启动与运行时访问"], "toOthers": "对 AMS ANR；对冷启动：E 类案例常见。", "flow": "主线程 query 大结果 / publish 慢\n→ 超时 ANR", "risk": "在 Provider.onCreate/query 做重活。"}, {"id": "opt", "n": "08", "t": "优化与监控", "one": "延迟初始化、异步查询、分页、禁用启动期非必要 Provider", "provide": ["懒加载策略", "监控点建议"], "consume": ["启动优化", "稳定性治理"], "toOthers": "对启动章/性能章：Provider 是冷启动隐藏税。", "flow": "减少启动 publish 集合\n→ 查询异步化/分页\n→ 监控耗时", "risk": "为方便把所有初始化塞进 Provider。"}];
+const CONSUMERS = ["app", "ams", "pms", "binder", "boot", "obs", "db", "sec"];
+const CONSUMER_LABEL = {"app": "客户端 App", "ams": "AMS/ProviderMap", "pms": "PMS", "binder": "Binder", "boot": "冷启动", "obs": "Observer", "db": "存储引擎", "sec": "权限安全"};
+const MX = {"init": {"app": "首次触发", "ams": "publish 监控", "boot": "冷启动税", "pms": "清单解析"}, "crud": {"app": "读写 API", "db": "SQLite/文件", "binder": "同步调用"}, "xproc": {"app": "跨 App", "ams": "拿接口", "binder": "IContentProvider", "sec": "权限门禁"}, "obs": {"app": "听变更", "obs": "Observer 回调"}, "vis": {"app": "跨包失败", "pms": "可见性"}, "perm": {"app": "授权访问", "sec": "permission/grant", "pms": "权限定义"}, "anr": {"app": "主线程堵", "ams": "超时", "binder": "交易阻塞", "boot": "启动 ANR"}, "opt": {"app": "减负", "boot": "启动优化", "ams": "少同步阻塞"}};
+const STAB = [{"t": "publish 超时", "p": "Provider.onCreate 过重。懒加载，移出启动关键路径。", "cmd": "ANR traces · 启动 Perfetto"}, {"t": "主线程 query ANR", "p": "大查询/未分页。用 AsyncQuery/协程，严格禁止主线程重查。", "cmd": "StrictMode · systrace"}, {"t": "跨 App 不可用", "p": "可见性或 permission 不足。查 queries 与 exported。", "cmd": "dumpsys package · logcat"}, {"t": "Observer 风暴/泄漏", "p": "高频 notify 或未 unregister。", "cmd": "LeakCanary · 节流 notify"}];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>`<tr>
+    <td class="n">${esc(c.n)}</td>
+    <td class="t">${esc(c.t)}</td>
+    <td class="one">${esc(c.one)}</td>
+    <td class="sym">${join(c.provide)}</td>
+    <td class="cons">${join(c.consume)}</td>
+    <td class="cross">${esc(c.toOthers)}</td>
+    <td class="flow">${flowOneLine(c.flow)}</td>
+    <td class="risk">${esc(c.risk)}</td>
+  </tr>`).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="8">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
+}
+
+function renderMx(){
+  const head=CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=`<th class="stub">能力 \\ 消费者</th>${head}`;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+renderMain('');
+renderMx();
+renderStab();
+const fi=document.getElementById('q');
+if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
+
+</script>
+</body>
+</html>

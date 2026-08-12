@@ -5,6 +5,24 @@
 
 ## 最新
 
+### 2026-08-12 · series · 能力地图族改为高密度单页表
+- **路径**：`ams-components-map.html` + `activity/service/broadcast/provider-capability-map.html`；壳页 12–16
+- **动作**：去掉左侧点选/三 Tab；改为「能力总表全量 8 列 + 消费矩阵 + 稳定性速查」同屏；AMS 支持过滤；矩阵悬停 title 看供给说明
+- **摘要**：提升信息密度，一次扫完不翻页
+- **关联**：卷7 · 卷2·22
+
+### 2026-08-12 · series · 卷7 四大组件能力地图族（同款三视图）
+- **路径**：`activity/service/broadcast/provider-capability-map.html` · `13–16-*-能力地图.md`；同卷 `index.md` / `README.md`；`ams-components-map.html` 顶栏互通导航；`prepare_web_docs.py` companion
+- **动作**：按 AMS 能力地图形式拆出 Activity/Service/Broadcast/ContentProvider 各一份（能力目录 · 消费矩阵 · 稳定性）；顶部五页互跳
+- **摘要**：四大组件各自回答「提供什么、谁消费、怎么咬人」
+- **关联**：卷7 · 卷2·22
+
+### 2026-08-12 · series · 卷7 AMS 重做为控制平面能力地图
+- **路径**：`ams-components-map.html` · `12-AMS四大组件架构图.md`；同卷 `index.md` / `README.md`
+- **动作**：废弃空洞「四角组件会合图」；改为三视图——12 项能力目录（提供/谁用/对其他模块意味着什么）· AMS×消费者矩阵 · 稳定性切面；对齐 9.3/13.A/15.B-B03/22/27-D02
+- **摘要**：回答架构师问题「AMS 到底提供什么、谁依赖它」
+- **关联**：卷7 · 卷1·9 · 卷2·13/15/22
+
 ### 2026-08-12 · series · 卷7 蓝图检视式架构图（内存重做 + AMS 四大组件）
 - **路径**：`memory-architecture-map.html` · `ams-components-map.html` · `11-内存分层架构图.md` · `12-AMS四大组件架构图.md`；同卷 `index.md` / `README.md`；`prepare_web_docs.py` companion 标题
 - **动作**：弃用叠层卡片长页；改为纸面网格 + 全屏 SVG 会合图 + 右侧检视面板 + 模式高亮路径。内存：物理页中心·四账本·四释放阀。AMS：中心子系统扇区·四角组件·ActivityThread·WMS/IMS/PMS/NMS

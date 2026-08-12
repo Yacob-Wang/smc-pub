@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Activity 能力地图 · 高密度</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
+:root{
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#0a6b6b; --hi2:#a13d12; --row:#f3f6f8; --hit:#cfe8e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.35 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#2c3846; background:#e7f1f1; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .65rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.78rem; margin:0 0 .28rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#e8f3f2}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Activity · UI 前台门面（高密度）</h1>
+    <nav class="nav"><a href="ams-components-map.html" class="">AMS</a><a href="activity-capability-map.html" class="on">Activity</a><a href="service-capability-map.html" class="">Service</a><a href="broadcast-capability-map.html" class="">Broadcast</a><a href="provider-capability-map.html" class="">Provider</a></nav>
+  </div>
+  <div class="verdict"><strong>Activity = 用户可见性契约。</strong>唯一强绑 AMS+WMS+IMS；下表覆盖生命周期到内存可见性。</div>
+  <div class="meta">卷2·22.A · AOSP 17 · 矩阵悬停看供给说明 · <span id="count"></span></div>
+
+  <section class="sec">
+    <h2>① 能力总表（全量）</h2>
+    <input id="q" type="hidden" />
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>能力</th><th>一句话</th><th>关键符号</th>
+            <th>谁在用</th><th>跨模块意味着</th><th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2>② 消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>③ 稳定性速查</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
+          <tbody id="stab-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot">同族五页互通 · 信息一次铺开，不再点选左侧一条条翻。</p>
+</div>
+<script>
+const CAPS = [{"id": "lifecycle", "n": "01", "t": "生命周期调度", "one": "onCreate→onDestroy 的状态机；用户可见性的官方契约", "provide": ["Activity", "Instrumentation", "ClientTransaction", "ActivityLifecycleItem"], "consume": ["业务页面逻辑", "Fragment 宿主", "View 树挂载/销毁"], "toOthers": "对 AMS/ATMS：Record 状态真相源；对 WMS：resume 才谈窗口可见；对内存：可见性驱动 adj。", "flow": "ATMS 调度 Transaction\n→ ActivityThread 执行\n→ Instrumentation 回调生命周期", "risk": "生命周期乱序/泄漏常因异步回调跨状态持有 Context。"}, {"id": "start", "n": "02", "t": "启动链路", "one": "从 Intent 到首帧：进程决策 + 组件实例化 + 首帧绘制协同", "provide": ["startActivity", "ActivityStarter", "LaunchActivityItem", "HostingRecord"], "consume": ["Launcher", "深链", "显式/隐式跳转"], "toOthers": "对 Zygote：冷启动 fork；对 PMS：解析组件；对 WMS：StartingWindow/首帧。", "flow": "startActivity → ATMS\n→ 起进程(可选) → LaunchActivityItem\n→ onCreate…onResume → 首帧", "risk": "启动 ANR、黑白屏、冷启动过慢。"}, {"id": "task", "n": "03", "t": "Task / LaunchMode", "one": "任务栈与复用策略：singleTop/Task/Instance 等", "provide": ["Task", "launchMode", "taskAffinity", "Intent flags"], "consume": ["多入口 App", "通知回跳", "分屏/多窗"], "toOthers": "对 WMS：Task 与 Window 容器对齐；对用户：返回栈心智。", "flow": "Intent flags + launchMode\n→ ActivityStarter 决策\n→ 复用或新建 ActivityRecord", "risk": "栈错乱、重复实例、返回键行为异常。"}, {"id": "intent", "n": "04", "t": "Intent 解析", "one": "显式/隐式匹配与导出安全边界", "provide": ["Intent", "resolveActivity", "intent-filter"], "consume": ["跨 App 跳转", "分享/打开方式", "OEM 拦截"], "toOthers": "对 PMS：解析与包可见性；对权限：exported/permission。", "flow": "隐式 Intent → PMS resolve\n→ 选组件 → 进入启动链", "risk": "Android 11+ 可见性导致找不到 Activity。"}, {"id": "window", "n": "05", "t": "窗口与焦点", "one": "Activity 是唯一强绑定 WMS+IMS 的组件", "provide": ["PhoneWindow", "DecorView", "焦点窗口"], "consume": ["渲染首帧", "输入落点", "对话框/Popup"], "toOthers": "对 WMS：Surface/层级；对 IMS：焦点决定输入路由。", "flow": "resume → 窗口可见/焦点\n→ InputDispatcher 指向该窗口", "risk": "黑白屏、焦点错乱、点击无响应。"}, {"id": "config", "n": "06", "t": "ConfigChange 重建", "one": "旋转/深色/字号等配置变更是否销毁重建", "provide": ["onConfigurationChanged", "configChanges", "recreate"], "consume": ["折叠屏", "多语言", "深色模式"], "toOthers": "对资源系统：换资源；对状态保存：onSaveInstanceState。", "flow": "配置变更 → 销毁重建或 onConfigurationChanged\n→ 恢复 UI 状态", "risk": "状态丢失、重复初始化、重建期间 ANR。"}, {"id": "anr", "n": "07", "t": "启动/输入 ANR", "one": "启动态超时与输入超时的主战场组件", "provide": ["启动超时监控", "与 Input ANR 关联"], "consume": ["主线程重活", "同步 Binder/IO"], "toOthers": "对 AMS AnrHelper；对 IMS inputDispatchingTimedOut。", "flow": "主线程卡住 → 启动态/输入超时\n→ AMS 抓 trace", "risk": "onCreate 同步读盘/等锁是高频根因。"}, {"id": "mem", "n": "08", "t": "内存与可见性", "one": "前台代言人：可见性直接抬升进程重要性", "provide": ["top-app 语义", "onTrimMemory", "View/Bitmap 释放点"], "consume": ["OomAdjuster", "图片缓存策略"], "toOthers": "对 adj：可见 Activity 是最强保护；对 trim：UI_HIDDEN/BACKGROUND。", "flow": "前后台切换 → adj 变化\n→ 可能 trimMemory\n→ Activity 释放 UI 缓存", "risk": "退到后台不放 Bitmap → PSS 居高被杀。"}];
+const CONSUMERS = ["app", "ams", "wms", "ims", "pms", "mem", "binder", "input"];
+const CONSUMER_LABEL = {"app": "App/UI", "ams": "AMS/ATMS", "wms": "WMS", "ims": "IMS", "pms": "PMS", "mem": "内存/adj", "binder": "Binder", "input": "用户输入"};
+const MX = {"lifecycle": {"app": "业务回调落点", "ams": "Record 状态机", "wms": "可见性联动", "mem": "可见性改 adj"}, "start": {"app": "跳转 API", "ams": "Starter/进程决策", "wms": "StartingWindow", "pms": "组件解析", "binder": "跨进程启动"}, "task": {"app": "返回栈体验", "ams": "Task 管理", "wms": "Task 窗口容器"}, "intent": {"app": "隐式跳转", "pms": "resolve/可见性", "ams": "启动门禁"}, "window": {"app": "DecorView", "wms": "窗口树", "ims": "焦点", "input": "点击落点"}, "config": {"app": "重建/保状态", "ams": "配置分发", "wms": "显示指标"}, "anr": {"app": "主线程卡", "ams": "超时与取证", "ims": "Input ANR", "input": "用户感知卡死"}, "mem": {"app": "释放 UI 资源", "mem": "adj/trim", "ams": "派发 trim"}};
+const STAB = [{"t": "启动 ANR", "p": "启动态超时内主线程未完成关键生命周期。常见：onCreate 同步 IO、等 AMS 锁、ContentProvider 初始化。", "cmd": "ANR traces · dumpsys activity activities"}, {"t": "黑白屏 / 首帧慢", "p": "窗口已到但首帧未出，或 StartingWindow 策略不当。根因常在主线程布局/绑定数据过重。", "cmd": "Perfetto FrameTimeline · adb shell dumpsys gfxinfo"}, {"t": "焦点/点击无响应", "p": "窗口焦点与 IMS 路由不一致，或主线程无空闲处理输入。", "cmd": "dumpsys input · dumpsys window windows"}, {"t": "泄漏与退后台膨胀", "p": "Activity/View/Bitmap 持有跨生命周期；退后台不响应 trim。", "cmd": "LeakCanary · dumpsys meminfo · onTrimMemory 日志"}];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>`<tr>
+    <td class="n">${esc(c.n)}</td>
+    <td class="t">${esc(c.t)}</td>
+    <td class="one">${esc(c.one)}</td>
+    <td class="sym">${join(c.provide)}</td>
+    <td class="cons">${join(c.consume)}</td>
+    <td class="cross">${esc(c.toOthers)}</td>
+    <td class="flow">${flowOneLine(c.flow)}</td>
+    <td class="risk">${esc(c.risk)}</td>
+  </tr>`).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="8">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
+}
+
+function renderMx(){
+  const head=CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=`<th class="stub">能力 \\ 消费者</th>${head}`;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+renderMain('');
+renderMx();
+renderStab();
+const fi=document.getElementById('q');
+if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
+
+</script>
+</body>
+</html>

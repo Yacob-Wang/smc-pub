@@ -17,7 +17,12 @@
 | 09 | [cgroup × oom_adj 调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) | 交互图 · OomAdj 扇出 CPU/IO |
 | 10 | [IO 分层架构图](10-IO分层架构图.md) | 交互图 · App→VFS→PageCache→Block→UFS 类/`struct` |
 | 11 | [内存分层架构图](11-内存分层架构图.md) | 蓝图检视 · 四账本会合 / 释放阀 |
-| 12 | [AMS 四大组件架构图](12-AMS四大组件架构图.md) | 蓝图检视 · AMS 会合四大组件 |
+| 12 | [AMS 能力地图](12-AMS四大组件架构图.md) | 控制平面 · AMS 能力目录 / 消费矩阵 / 稳定性 |
+| 13 | [Activity 能力地图](13-Activity能力地图.md) | 同款 · UI 前台门面 |
+| 14 | [Service 能力地图](14-Service能力地图.md) | 同款 · 后台执行面 |
+| 15 | [Broadcast 能力地图](15-Broadcast能力地图.md) | 同款 · 事件分发面 |
+| 16 | [ContentProvider 能力地图](16-ContentProvider能力地图.md) | 同款 · 跨进程数据面 |
+| 17 | [AMS × WMS × Input 分层架构图](17-AMS×WMS×Input分层架构图.md) | 交互图 · App/Fwk/Native/Kernel 四层 × AMS/WMS/IMS 三线（类/`struct` 串联 + 三场景流） |
 
 ### 面试宏观 HTML 地图
 
@@ -27,6 +32,11 @@
 | [cgroup × oom_adj × CPU × IO](cgroup-oomadj-cpu-io-map.html) | OomAdj 扇出调度组串联——站内页见 [09](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
 | [IO 架构地图](io-architecture-map.html) | IO 全链路分层（类名 / `struct`，对齐卷2·16）——站内页见 [10](10-IO分层架构图.md) |
 | [内存架构地图](memory-architecture-map.html) | **蓝图检视**：四账本会合 + 释放阀（对齐卷2·15）——站内页见 [11](11-内存分层架构图.md) |
-| [AMS 四大组件地图](ams-components-map.html) | **蓝图检视**：AMS 会合四大组件（对齐卷2·22）——站内页见 [12](12-AMS四大组件架构图.md) |
+| [AMS 能力地图](ams-components-map.html) | **能力地图**：控制平面（对齐 9.3/13/15/22）——站内页见 [12](12-AMS四大组件架构图.md) |
+| [Activity 能力地图](activity-capability-map.html) | **能力地图**：UI 前台门面——站内页见 [13](13-Activity能力地图.md) |
+| [Service 能力地图](service-capability-map.html) | **能力地图**：后台执行面——站内页见 [14](14-Service能力地图.md) |
+| [Broadcast 能力地图](broadcast-capability-map.html) | **能力地图**：事件分发面——站内页见 [15](15-Broadcast能力地图.md) |
+| [Provider 能力地图](provider-capability-map.html) | **能力地图**：跨进程数据面——站内页见 [16](16-ContentProvider能力地图.md) |
+| [AMS × WMS × Input 分层架构图](ams-wms-input-architecture-map.html) | **三方串联**：App/Fwk/Native × 三线，含冷启动/触摸/ANR 三场景符号链——站内页见 [17](17-AMS×WMS×Input分层架构图.md) |
 
 更完整的导读见 [README](README.md)。

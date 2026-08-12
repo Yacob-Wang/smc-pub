@@ -333,7 +333,11 @@ _COMPANION_HTML_TITLES: dict[str, str] = {
     "binder-architecture-map.html": "Binder 分层架构图（类名/结构体）",
     "io-architecture-map.html": "IO 分层架构图（类名/结构体）",
     "memory-architecture-map.html": "内存蓝图（四账本会合）",
-    "ams-components-map.html": "AMS 蓝图（四大组件会合）",
+    "ams-components-map.html": "AMS 能力地图（控制平面）",
+    "activity-capability-map.html": "Activity 能力地图",
+    "service-capability-map.html": "Service 能力地图",
+    "broadcast-capability-map.html": "Broadcast 能力地图",
+    "provider-capability-map.html": "ContentProvider 能力地图",
 }
 
 _HTML_SHELL_MARKER = "generator: prepare_web_docs.html_shell"
