@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>WMS 能力地图 · 架构师视角（高密度）</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap");
+:root{
+  --ink:#121820; --muted:#5c6b7a; --line:#d0d7de; --bg:#f6f5f1; --panel:#fff;
+  --hi:#a13d12; --hi2:#0a6b6b; --row:#f3f6f8; --hit:#f7e1d4;
+  --hu:#0a6b6b; --sc:#a13d12; --dp:#1f4e79; --gv:#7d3c98; --br:#1e6b3a;
+  --arch-bg:#f7f3ea; --arch-line:#d6c9a6;
+}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--hi)}
+.wrap{max-width:1280px; margin:0 auto; padding:.55rem .7rem 1.2rem}
+.head{display:flex; flex-wrap:wrap; gap:.35rem .75rem; align-items:baseline;
+  justify-content:space-between; margin-bottom:.45rem}
+h1{font-family:Syne,sans-serif; font-size:1.15rem; font-weight:800; margin:0; letter-spacing:-.02em}
+.nav{display:flex; flex-wrap:wrap; gap:.25rem}
+.nav a{font-size:.68rem; text-decoration:none; border:1px solid var(--line);
+  padding:.1rem .4rem; border-radius:999px; color:var(--muted)}
+.nav a.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.verdict{font-size:.78rem; color:#2c3846; background:#fbe9e0; border-left:3px solid var(--hi);
+  padding:.35rem .55rem; margin:0 0 .55rem}
+.verdict strong{color:var(--hi)}
+.meta{font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--muted); margin:0 0 .55rem}
+.sec{margin:0 0 .85rem}
+.sec h2{font-family:Syne,sans-serif; font-size:.85rem; margin:0 0 .3rem; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--muted); font-weight:700}
+.sec h2 .n{color:var(--hi); margin-right:.25rem}
+.sec h2 .sub{font-family:"IBM Plex Sans",sans-serif; font-size:.7rem; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:500; margin-left:.4rem}
+.box{background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto}
+table{width:100%; border-collapse:collapse; font-size:.72rem}
+th,td{border-bottom:1px solid var(--line); padding:.28rem .32rem; vertical-align:top; text-align:left}
+th{background:#eef2f5; color:var(--muted); font-weight:600; position:sticky; top:0; z-index:1;
+  white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tr:hover td{background:#f3e3d8}
+td.n{font-family:"IBM Plex Mono",monospace; color:var(--muted); width:1.8rem}
+td.t{font-weight:700; white-space:nowrap; min-width:6.5rem}
+td.one{min-width:11rem; max-width:16rem}
+.sym{font-family:"IBM Plex Mono",monospace; font-size:.66rem; color:#1f4e79}
+.cons{color:#334; font-size:.7rem}
+.cross{color:#445; font-size:.7rem}
+.risk{color:var(--hi2); font-size:.7rem}
+.flow{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#3a4654; white-space:pre-wrap}
+.hint{font-size:.68rem; color:var(--muted); margin:.15rem 0 .35rem}
+.mx th.stub,.mx td.stub{position:sticky; left:0; background:#eef2f5; z-index:2; min-width:6.5rem; font-weight:700}
+.mx td.stub{background:var(--panel)}
+.mx tr:nth-child(even) td.stub{background:var(--row)}
+.mx td{text-align:center; padding:.2rem .15rem; min-width:3.6rem}
+.mx td.y{background:var(--hit); color:var(--hi); font-weight:700; cursor:help}
+.mx td.n{background:transparent; color:#ccd3d9; font-weight:400}
+.foot{font-size:.65rem; color:var(--muted); margin-top:.35rem}
+.two{display:grid; gap:.55rem}
+@media(min-width:980px){.two{grid-template-columns:1.45fr .9fr}}
+.filter{margin:0 0 .35rem}
+.filter input{width:min(100%,22rem); font:inherit; font-size:.75rem; padding:.25rem .45rem;
+  border:1px solid var(--line); border-radius:6px; background:#fff}
+
+/* 架构责任分组视觉（与 AMS 同款，色板 WMS 主题） */
+.arch-bar{display:grid; gap:.4rem; margin-bottom:.6rem}
+.arch-card{background:var(--arch-bg); border:1px solid var(--arch-line); border-radius:8px; padding:.45rem .6rem; position:relative}
+.arch-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:8px 0 0 8px}
+.arch-card[data-g="hu"]::before{background:var(--hu)}
+.arch-card[data-g="sc"]::before{background:var(--sc)}
+.arch-card[data-g="dp"]::before{background:var(--dp)}
+.arch-card[data-g="gv"]::before{background:var(--gv)}
+.arch-card[data-g="br"]::before{background:var(--br)}
+.arch-tag{font-size:.66rem; font-weight:700; padding:.06rem .4rem; border-radius:5px; border:1px solid; letter-spacing:.05em; display:inline-block; margin-right:.4rem}
+.arch-card[data-g="hu"] .arch-tag{color:var(--hu); border-color:var(--hu); background:#fff}
+.arch-card[data-g="sc"] .arch-tag{color:var(--sc); border-color:var(--sc); background:#fff}
+.arch-card[data-g="dp"] .arch-tag{color:var(--dp); border-color:var(--dp); background:#fff}
+.arch-card[data-g="gv"] .arch-tag{color:var(--gv); border-color:var(--gv); background:#fff}
+.arch-card[data-g="br"] .arch-tag{color:var(--br); border-color:var(--br); background:#fff}
+.arch-name{font-weight:700; font-size:.78rem; color:#222}
+.arch-one{font-size:.7rem; color:#445; margin-top:.15rem}
+
+/* 表格里的 arch 列小标签 */
+.arch-td{font-size:.62rem; padding:.04rem .35rem; border-radius:4px; font-weight:700; display:inline-block; font-family:"IBM Plex Mono",monospace; white-space:nowrap}
+.arch-td[data-g="hu"]{color:var(--hu); background:#d6e8e8}
+.arch-td[data-g="sc"]{color:var(--sc); background:#f0d8c8}
+.arch-td[data-g="dp"]{color:var(--dp); background:#d8e2f0}
+.arch-td[data-g="gv"]{color:var(--gv); background:#e6d8f0}
+.arch-td[data-g="br"]{color:var(--br); background:#d4e6d4}
+
+/* 坐标图 */
+.coord{display:grid; gap:.45rem; grid-template-columns:1fr 1fr}
+@media(max-width:880px){.coord{grid-template-columns:1fr}}
+.coord-box{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .65rem}
+.coord-box h3{margin:0 0 .3rem; font-size:.78rem; color:var(--ink)}
+.coord-box .layer-r{display:flex; flex-wrap:wrap; gap:.2rem; font-size:.7rem; margin-top:.15rem}
+.coord-box .layer-r .pill{padding:.08rem .4rem; border-radius:999px; background:#eef2f5; color:#234}
+.coord-box .wms-core{background:#f7e1d4; color:var(--sc); font-weight:700; border:1px solid var(--sc)}
+.coord-box .wms-near{background:#fbe9e0; color:var(--sc)}
+
+/* 历史表 */
+.hist td.ea{font-weight:700; min-width:7.5rem; color:var(--ink)}
+.hist td.ea small{display:block; color:var(--muted); font-weight:400; font-size:.62rem; font-family:"IBM Plex Mono",monospace}
+
+/* 决策树 */
+.dec{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.55rem .7rem; margin:0 0 .5rem}
+.dec-q{font-weight:700; color:var(--hi2); font-size:.82rem; margin:0 0 .25rem}
+.dec-a{font-size:.74rem; color:#222; line-height:1.55; margin:0 0 .2rem}
+.dec-t{font-size:.68rem; color:var(--muted); font-style:italic; margin:0}
+
+/* 不可替代性 */
+.spof-list{display:grid; gap:.35rem; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr))}
+.spof-item{background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:.4rem .55rem}
+.spof-k{font-weight:700; color:var(--ink); font-size:.74rem; margin:0 0 .12rem}
+.spof-p{font-size:.7rem; color:#334; margin:0; line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>WMS · Android 的「显示控制平面」</h1>
+    <nav class="nav"><a href="wms-components-map.html" class="on">WMS</a><a href="ams-components-map.html">AMS</a><a href="ams-wms-input-architecture-map.html">AMS×WMS×Input</a><a href="activity-capability-map.html">Activity</a><a href="service-capability-map.html">Service</a><a href="broadcast-capability-map.html">Broadcast</a><a href="provider-capability-map.html">Provider</a></nav>
+  </div>
+  <div class="verdict">
+    <strong>WMS = Android 的「显示控制平面」—— system_server 内 12 项窗口与显示核心服务的总指挥。</strong>它把"window 长什么样、谁在上、谁在用、谁能截屏、谁会卡"这 6 件事统一在一个进程里给答案。
+    没有 WMS，AMS 起 Activity 用户看不到、IMS 不知道派发给谁、SurfaceFlinger 不知道合成什么——Android 就退化成「一堆裸 layer 的拼图」。
+  </div>
+  <div class="meta">AOSP 17 · GKI 6.18 · 对齐 14 (WMS) · 9.3 / 17 (Input) / 22 / 27-D02 · 点矩阵格看 title 说明 · <span id="count"></span></div>
+
+  
+  <section class="sec">
+    <h2><span class="n">0</span>架构意义 — WMS 的 5 大架构责任 <span class="sub">把它从「12 项窗口能力」压成「5 块显示责任」</span></h2>
+    <div class="arch-bar"><div class="arch-card" data-g="hu"><span class="arch-tag">A 户口</span><span class="arch-name">窗口身份</span><div class="arch-one">Window / Token / Session —— 谁是 window、属于谁、绑在哪个进程</div></div><div class="arch-card" data-g="sc"><span class="arch-tag">B 调度</span><span class="arch-name">Z-Order / 焦点 / Task</span><div class="arch-one">window stack 顺序、焦点窗口、Task 启动联调 —— 谁在上、谁在用</div></div><div class="arch-card" data-g="dp"><span class="arch-tag">C 显示</span><span class="arch-name">Surface / 动画 / Display</span><div class="arch-one">Surface 分配、动画、多窗口、Display 配置 —— 屏幕呈现的总指挥</div></div><div class="arch-card" data-g="gv"><span class="arch-tag">D 治理</span><span class="arch-name">截屏 / 安全 / 稳定</span><div class="arch-one">截屏录屏、安全标志位、ANR / 泄漏检测 —— 治理与稳定的真相源</div></div><div class="arch-card" data-g="br"><span class="arch-tag">E 桥</span><span class="arch-name">输入路由 + Binder 桥</span><div class="arch-one">给 IMS 查焦点、给 App 通信通道 —— WMS 对外只暴露两条桥</div></div></div>
+  </section>
+
+  
+  <section class="sec">
+    <h2><span class="n">1</span>架构坐标 — WMS 在 system_server 内的位置 <span class="sub">离它越近的子系统，越要查它的 window stack</span></h2>
+    <div class="coord">
+      <div class="coord-box">
+        <h3>① system_server 的同心圆模型</h3>
+        <p style="font-size:.72rem;color:#334;margin:.1rem 0 .25rem">WMS 是「显示核心」—— ATMS / IMS / SurfaceFlinger 都围在它周围，AMS / PMS / NMS 在中层，Power / Watchdog 在最外圈。</p>
+        <div class="layer-r">
+          <span class="pill wms-core">WMS 核心</span>
+          <span class="pill wms-near">ATMS</span>
+          <span class="pill wms-near">IMS</span>
+          <span class="pill wms-near">SurfaceFlinger</span>
+          <span class="pill">AMS</span>
+          <span class="pill">PMS</span>
+          <span class="pill">NMS</span>
+          <span class="pill">Power</span>
+          <span class="pill">Watchdog</span>
+          <span class="pill">LMKD</span>
+        </div>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">WMS 是「画布」—— 同心圆里所有子系统都查它的 WindowState、Z-Order、焦点窗口。</p>
+      </div>
+      <div class="coord-box">
+        <h3>② 5 大架构责任 ⇄ 12 项能力 ⇄ 3 层运行时</h3>
+        <table style="font-size:.66rem">
+          <thead><tr><th>责任</th><th>能力</th><th>运行时</th></tr></thead>
+          <tbody>
+            <tr><td><span class="arch-td" data-g="hu">A 户口</span></td><td>窗口身份 / Session</td><td>Fwk system_server + App</td></tr>
+            <tr><td><span class="arch-td" data-g="sc">B 调度</span></td><td>Z-Order / 焦点 / Task 启动</td><td>Fwk + ATMS + IMS</td></tr>
+            <tr><td><span class="arch-td" data-g="dp">C 显示</span></td><td>Surface / 动画 / 多窗口 / Display</td><td>Fwk + SurfaceFlinger</td></tr>
+            <tr><td><span class="arch-td" data-g="gv">D 治理</span></td><td>截屏 / 安全 / ANR / 泄漏</td><td>Fwk + Kernel cgroup</td></tr>
+            <tr><td><span class="arch-td" data-g="br">E 桥</span></td><td>输入路由 + Binder 桥</td><td>Fwk + App + IMS</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:.66rem;color:var(--muted);margin:.35rem 0 0">12 项能力是 5 块责任的具体执行；5 块责任是 Android 看待「window 治理」的最高抽象。</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="sec">
+    <h2><span class="n">2</span>历史演进 — 从单 Process 到多窗口生态 <span class="sub">5 代演进 = 5 次「把显示拆细」的工程决策</span></h2>
+    <div class="box">
+      <table class="hist">
+        <thead><tr><th>代际</th><th>WMS 形态</th><th>关键痛点</th></tr></thead>
+        <tbody><tr><td class="ea">Froyo<small>Froyo (2.x) 早期</small></td><td>WindowManager + PhoneWindowManager 简单实现；SurfaceView 显式但不普遍</td><td class="risk">Surface 与 window 强耦合；多窗口/录屏未独立</td></tr><tr><td class="ea">KitKat<small>KitKat - Marshmallow (4-6)</small></td><td>WindowToken / WindowState 引入；Activity 与 Window 一一对应明确</td><td class="risk">Z-Order 决策逻辑分散；SurfaceFlinger 线程模型初成</td></tr><tr><td class="ea">Nougat<small>Nougat - Oreo (7-8)</small></td><td>DragAndDrop 窗口；SurfaceView 标准化；WMS 持锁竞争被首次系统化分析</td><td class="risk">大锁 / 动画卡顿；多窗口原型不成熟</td></tr><tr><td class="ea">Q<small>Q - R (10-11) 关键分水岭</small></td><td>ATMS 拆出；TaskOrganizer 引入；BLASTBufferQueue 上线</td><td class="risk">拆服务带三方同步成本；BLAST 异步合成的兼容性踩坑</td></tr><tr><td class="ea">S<small>S - U (12-14) 后台/多窗口完善</small></td><td>PIP / Bubbles / MultiWindow / Foldable 全部成熟；桌面模式</td><td class="risk">多窗口数据流复杂；WMS 锁粒度被频繁盯上</td></tr><tr><td class="ea">AOSP<small>AOSP 17 / GKI 6.18 现状</small></td><td>Cloud Profile 联动 WMS 预热；WindowScopeToken 精细权限；BLAST 路径覆盖率提升</td><td class="risk">WMS 持锁依然是 E12 案根因；Foldable 状态切换延迟仍是 top bug</td></tr></tbody>
+      </table>
+    </div>
+    <p class="hint">架构师视角：每一代都在「把一个超载的 window 服务拆成多份」或「把显性的显示控制显性化」。AOSP 17 还在演进 —— Cloud Profile 预热、WindowScopeToken 精细权限、BLAST 路径覆盖率提升。</p>
+  </section>
+
+
+  <section class="sec">
+    <h2><span class="n">3</span>能力总表（全量 · 含架构责任列）<span class="sub">12 项能力 = 5 大责任的具体执行</span></h2>
+    <div class="filter"><input id="q" type="search" placeholder="过滤能力 / 符号 / 风险 / 责任…" /></div>
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>能力</th><th>责任</th><th>一句话 · 架构师为什么保留</th>
+            <th>关键符号</th><th>谁在用</th><th>跨模块意味着</th>
+            <th>主路径</th><th>咬人点</th>
+          </tr>
+        </thead>
+        <tbody id="main-body">
+          <!-- JS 接管 -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2><span class="n">4</span>消费矩阵</h2>
+      <p class="hint">● = 直接供给（悬停看说明）· = 弱/无</p>
+      <div class="box">
+        <table class="mx">
+          <thead><tr id="mx-head"></tr></thead>
+          <tbody id="mx-body">
+            <!-- JS 接管 -->
+            <tr><td class="stub">能力</td><td colspan="8">（JS 渲染中）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2><span class="n">5</span>稳定性速查</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>切面</th><th>机制 / 症状</th><th>首查</th></tr></thead>
+          <tbody id="stab-body">
+            <!-- JS 接管 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h2><span class="n">6</span>架构师决策树 — 5 个「为什么这么设计」</h2>
+    <div class="dec"><p class="dec-q">Q1  为什么焦点窗口在 WMS 而不是 IMS 自己查？</p><p class="dec-a">WMS 是「window stack 的真相源」—— 谁在最上、谁是 top-app、谁是 IME target，只有 WMS 在做 Z-Order 决策的时候才知道。IMS 只负责派发输入，焦点计算完全委托给 WMS：findFocusedWindow → 返回 WindowState。单一真相源 = 避免 IMS 和 WMS 算出来不一致。</p><p class="dec-t">代价：代价：IMS 派发每帧都要调一次 WMS findFocusedWindow，路径深度增加；WMS 持锁时输入路由也跟着卡。</p></div><div class="dec"><p class="dec-q">Q2  为什么 SurfaceControl 在 Java 端、Surface 在 C++ 端？</p><p class="dec-a">SurfaceControl = WMS 的「Layer 操控句柄」（Java 端，操作 Layer 的接口）；Surface = App 渲染的「画布」（C++ 端，App 真正写入像素）。两者职责清晰：WMS 不直接拿 buffer，只发 Layer 指令；App 不直接合成，只推 buffer。解耦 = 改 WMS 不影响 App 渲染路径，反之亦然。</p><p class="dec-t">代价：代价：跨语言调用（Java → JNI → C++）在动画路径上有开销，BLAST 路径专门优化这点。</p></div><div class="dec"><p class="dec-q">Q3  为什么用 BLASTBufferQueue 而不是直接 SurfaceFlinger 合成？</p><p class="dec-a">BLAST = 「Buffer 队列的『同步合成器』」。冷启动 / 动画路径上，把合成从 SurfaceFlinger 主线程移到 BLAST 独立线程，避免阻塞 SF。App 渲染 → BLAST 异步合成 → SF 主线程空闲 = 冷启动不卡。代价是同步性弱（动画期间 input 可能与显示错位）。</p><p class="dec-t">代价：代价：BLAST 路径出现 buffer 积压时回退到 SF 主线程合成，反而更卡；需要 WMS 实时判断走哪条路径。</p></div><div class="dec"><p class="dec-q">Q4  为什么 WMS 拆出 TaskOrganizer（Q-R 时代）？</p><p class="dec-a">TaskOrganizer 把「多窗口布局策略」从 WMS 拆出：ATMS / OEM 可以自定义 task 折叠、画中画、桌面模式布局，而 WMS 只负责「按 layout 排 WindowState」。这让多窗口生态可定制，OEM 不必改 WMS 主体；同时 Q-R 时代引入 ATMS，让 WMS / ATMS / TaskOrganizer 三方职责更清晰。</p><p class="dec-t">代价：代价：三方数据同步复杂（Task / WindowState / TaskInfo），调试时不易定位『到底谁说了算』。</p></div><div class="dec"><p class="dec-q">Q5  为什么 WMS 持锁会放大全系统卡顿？</p><p class="dec-a">几乎所有组件路径（AMS 起进程、ATMS 起 Activity、IMS 查焦点、SurfaceFlinger 排 Layer）都要拿 mWindowMap 锁。WMS 持锁期间任一阻塞 = 全系统级停顿。E12 案就是 AMS + WMS + IMS 互锁导致 phone 主线程 ANR。</p><p class="dec-t">代价：代价：WMS 锁粒度变细可降低风险，但会引入「半更新状态」的复杂度（看一半 window 旧、一半新）。</p></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="n">7</span>不可替代性 — WMS 是 single point of failure</h2>
+    <p class="hint">下面的每一行都在说同一件事：<strong>如果没有 WMS，这个子系统就瞎</strong>。这是 WMS 在 Android 中不可被替代的架构原因。</p>
+    <div class="spof-list">
+      <div class="spof-item"><p class="spof-k">AMS 依赖 WMS</p><p class="spof-p">起 Activity 必须 addWindow，否则用户看不到；AMS 给出『能起』的语义，WMS 给出『能看』的真相。</p></div><div class="spof-item"><p class="spof-k">IMS 依赖 WMS</p><p class="spof-p">输入路由 = WMS 算的 findFocusedWindow；没有 WMS，IMS 不知道派发给谁。</p></div><div class="spof-item"><p class="spof-k">SurfaceFlinger 依赖 WMS</p><p class="spof-p">所有 Layer 顺序 / 可见性 / SurfaceControl 指令 = WMS 发；WMS 是「画什么」的真相源。</p></div><div class="spof-item"><p class="spof-k">App 依赖 WMS</p><p class="spof-p">每个 ViewRootImpl 通过 IWindowSession 走 WMS addWindow / relayout；没有 WMS 就没有 View 呈现。</p></div><div class="spof-item"><p class="spof-k">PMS 依赖 WMS</p><p class="spof-p">PIP / Widget / Shortcut 嵌入窗口 = WMS 排；MediaProjection 截屏权限 = WMS 校验。</p></div><div class="spof-item"><p class="spof-k">Power 依赖 WMS</p><p class="spof-p">fold 状态 / 熄屏 / 亮屏 = WMS 推 DisplayContent 状态；没有 WMS，Power 不知道 Display 在哪。</p></div><div class="spof-item"><p class="spof-k">Launcher 依赖 WMS</p><p class="spof-p">Launcher 抢焦点 = WMS 调度；桌面 widget / shortcut 渲染 = WMS 排；第三方启动器想要焦点 = 必经 WMS。</p></div>
+    </div>
+  </section>
+
+  <p class="foot">同族六页互通 · WMS 升级到「架构师视角」——12 项能力 → 5 大架构责任 + 4 个架构师专章 · 基线 AOSP 17 / GKI 6.18</p>
+</div>
+
+<script>
+const CAPS = [{"id": "win_id", "n": "01", "t": "窗口身份", "arch": "hu", "one": "Window / PhoneWindow / WindowToken / WindowState —— window 是什么、属于谁", "archWhy": "WMS 的「户口主键」：WindowToken 是「一组 window 的归属」+ WindowState 是「一个 window 的真实状态」—— Z-Order/焦点/动画全部挂在它上面。", "provide": ["WindowToken", "WindowState", "Window", "PhoneWindow", "IWindow"], "consume": ["App addView → DecorView", "WMS addWindow", "SurfaceFlinger 合成", "IMS 查焦点"], "toOthers": "对 App：每个 Activity 持有一个 PhoneWindow → DecorView → ViewRootImpl；对 WMS 自己：所有 Z-Order / 焦点 / 动画都查 WindowState。", "flow": "App addView\n→ ViewRootImpl setView\n→ IWindowSession.addToDisplayAsUser → WMS\n→ 创建 WindowState / WindowToken\n→ 排进 mWindowMap", "risk": "WindowToken 类型错（Application / InputMethod / StatusBar 混用）→ 焦点错乱 / 触摸路由错 / 跨 App 泄漏。"}, {"id": "session", "n": "02", "t": "Session 管理", "arch": "hu", "one": "Session (一对一 App) —— App 进程与 WMS 的通信通道", "archWhy": "WMS 用 Session 维系「一个 App 进程」的所有 window 集合 —— App 死亡时通过 Session 一次性清理，避免 window 孤儿。", "provide": ["Session", "IWindowSession.Stub", "WindowManagerGlobal", "ViewRootImpl.W"], "consume": ["App 进程 attach → 拿 Session", "App 死亡 → handleAppDied 清 Session", "dumpsys window sessions"], "toOthers": "对 App：每个 App 进程持有一个 IWindowSession 代理；对 WMS：Session 持有 mClient 引用，App 死亡触发 Session 回收。", "flow": "App 进程启动 → WMS.newSession\n→ 每个 App 一个 Session\n→ addWindow 时挂到 mWindowMap\n→ App 死亡 → Session.watcher → 清所有 WindowState", "risk": "Session 泄漏（App 已死但 Session 未清）→ stale window 占位 / 焦点错 / 内存泄漏。"}, {"id": "zorder", "n": "03", "t": "Z-Order / 焦点", "arch": "sc", "one": "mFocusedApp / mInputMethodTarget / window stack —— 谁在上、谁在用", "archWhy": "WMS 是「Z-Order 与焦点的真相源」—— IMS 不算焦点，它读 WMS 算好的 mFocusedApp。WMS 还决定 Activity 切换时的 window 上浮下潜。", "provide": ["mFocusedApp", "mInputMethodTarget", "mWindowMap", "mObscuringWindow", "WindowManagerPolicy (PhoneWindowManager)"], "consume": ["IMS 查焦点 → 给 WMS findFocusedWindow", "ATMS 起 Activity → WMS resume top", "Power 熄屏 → WMS 移焦点"], "toOthers": "对 IMS：焦点窗口 = WMS 给的；对 ATMS：resume 谁 = WMS 栈顶；对 Power：熄屏移焦 = WMS 排。", "flow": "ATMS resume Activity\n→ WMS 栈顶变更\n→ 计算 mFocusedApp / mInputMethodTarget\n→ IMS 查焦点时返回", "risk": "mFocusedApp 异常（SystemUI / Launcher 抢焦点）→ 触摸路由错 / 用户看不到焦点窗口。"}, {"id": "task", "n": "04", "t": "Task 与启动联调", "arch": "sc", "one": "TaskStackContainers / enableScreen / ATMS 协同 —— 冷启动必经", "archWhy": "WMS 是「冷启动的最后一步」—— ATMS 调度 Activity → WMS 准备 DisplayContent / 通知 SurfaceFlinger / 真正显示。enableScreen 是「用户能看到」的发令枪。", "provide": ["TaskStackContainers", "DisplayContent (mInitial)", "enableScreen", "performSurfacePlacement", "WindowManagerPolicy.systemReady"], "consume": ["ATMS startActivityAsUser", "system_server 启动完成", "PMS 第三方解析", "bootstat 分段"], "toOthers": "对 ATMS：起 Activity 必须 addWindow 才能让用户看到；对 SurfaceFlinger：第一次 enableScreen 触发 SF 主线程；对 Power：开机阶段的状态切换。", "flow": "ATMS startActivity\n→ WMS addWindow + performSurfacePlacement\n→ SurfaceControl 准备好\n→ enableScreen → SurfaceFlinger commit", "risk": "enableScreen 阻塞 → 屏幕长时间不亮；ATMS 起 Home 失败 → 无桌面。"}, {"id": "surface", "n": "05", "t": "Surface 控制", "arch": "dp", "one": "SurfaceControl / SurfaceComposerClient (Java 端) —— WMS 与 SurfaceFlinger 的接口", "archWhy": "WMS 通过 SurfaceControl 操控 Layer：每个 Window 持有一个 SurfaceControl，WMS 调整顺序/位置/可见性 → SurfaceFlinger 按 Layer 合成。", "provide": ["SurfaceControl", "SurfaceComposerClient", "Surface (Java 端)", "LayerMetadata"], "consume": ["App 渲染 Surface", "SurfaceFlinger 合成", "BufferQueue 生产/消费", "BLAST 路径"], "toOthers": "对 SurfaceFlinger：所有 Layer 指令 = WMS 发；对 App：通过 Surface.unlockCanvasAndPost 推 buffer；对 BLAST：异步优化路径。", "flow": "WMS 创建 SurfaceControl\n→ 关联到 WindowState\n→ App 渲染 → buffer 入队\n→ SurfaceFlinger 合成", "risk": "SurfaceControl 未 release → Surface 泄漏 → 内存 + Layer 资源占位。"}, {"id": "anim", "n": "06", "t": "窗口动画", "arch": "dp", "one": "WindowAnimator / AppTransition / BLASTBufferQueue —— 启动/切换/退出动画", "archWhy": "动画是「window 切换的视觉语言」—— 不仅是好看，更是「让用户感知操作已生效」。BLAST 路径把动画合成从 SF 主线程移到独立线程，避免冷启动卡死。", "provide": ["WindowAnimator", "AppTransition", "BLASTBufferQueue", "Choreographer 配合"], "consume": ["ATMS 起/切 Activity", "Task 切换", "退出动画", "锁屏/解锁"], "toOthers": "对 SurfaceFlinger：BLAST 路径独立线程合成动画；对 ATMS：动画期间冻结 layout；对 Input：动画期间 input 可能被吞。", "flow": "ATMS 触发转场\n→ WMS 启动 AppTransition\n→ 算动画曲线 + 创建 BLASTBufferQueue\n→ SurfaceFlinger 异步合成\n→ 动画完成 → 通知 WMS", "risk": "WindowAnimator 卡死（持有 mWindowMap 锁）→ 全系统动画停顿；BLAST 路径失效 → 走 SF 主线程 → 卡顿。"}, {"id": "multiwin", "n": "07", "t": "多窗口 / PIP / Foldable", "arch": "dp", "one": "TaskOrganizer / MultiWindow / Bubbles —— 一个屏幕多个 window", "archWhy": "WMS 是「多窗口的真相源」—— TaskOrganizer 让 ATMS / OEM 协同管理 task 折叠；Foldable 的 hinge 状态变更 = WMS 重新排 window。", "provide": ["TaskOrganizer", "MultiWindow", "PictureInPicture", "Bubbles", "TaskInfo"], "consume": ["ATMS 切 Task", "Launcher 拖拽", "OEM 多窗口策略", "用户手势"], "toOthers": "对 ATMS：TaskOrganizer 反馈 task 折叠状态；对 OEM：自定义多窗口规则入口；对 Power：Foldable 折叠 = 触发重排。", "flow": "用户手势 / ATMS 触发\n→ TaskOrganizer 计算布局\n→ WMS 重排 WindowState\n→ SurfaceFlinger 重新合成", "risk": "TaskOrganizer 死锁 → 多窗口卡死；Foldable 状态切换延迟 → 黑边 / 重排闪烁。"}, {"id": "display", "n": "08", "t": "Display 管理", "arch": "dp", "one": "DisplayContent / ConfigurationContainer / Fold / External —— 屏幕配置", "archWhy": "WMS 是「Display 真相源」：每个 Display 一个 DisplayContent，记录分辨率 / DPI / rotation / foldable 状态。所有 window 排到具体 Display。", "provide": ["DisplayContent", "ConfigurationContainer", "DisplayInfo", "DisplayManager 联动"], "consume": ["SurfaceFlinger 主屏 / 副屏", "PMS 资源匹配", "Power 熄屏", "Configuration 变化"], "toOthers": "对 SurfaceFlinger：Display 列表 = WMS 报；对 PMS：DPI / locale / orientation 变更触发资源重载；对 Power：fold 状态联动。", "flow": "DisplayManager 发现新 Display\n→ WMS 创建 DisplayContent\n→ ATMS 准备新 Display 的 Task\n→ SurfaceFlinger 注册新 Layer", "risk": "DisplayContent 状态错（rotation 不一致）→ 黑屏 / 重叠；fold 状态变更未触发重排 → 错位。"}, {"id": "screen", "n": "09", "t": "截屏 / 录屏", "arch": "gv", "one": "WindowContentCapture / ScreenCapture —— 屏幕内容抓取", "archWhy": "WMS 是「截屏 / 录屏的真相源」—— 任何要拿屏幕内容的功能（截屏、录屏、辅助功能、无障碍）都通过 WMS 的 SurfaceControl.captureLayers。", "provide": ["WindowContentCapture", "ScreenCapture", "SurfaceControl.captureLayers", "MediaProjection"], "consume": ["用户截屏手势", "录屏应用", "无障碍服务", "OEM 工具"], "toOthers": "对 SurfaceFlinger：captureLayers 走 GPU；对 FLAG_SECURE：标记的 window 被排除；对 MediaProjection：跨进程转 buffer。", "flow": "截屏请求\n→ WMS check FLAG_SECURE\n→ SurfaceControl.captureLayers\n→ 跨进程返回 buffer", "risk": "截屏阻塞 SF 主线程 → 卡顿；FLAG_SECURE 检查漏洞 → 敏感 window 内容泄漏。"}, {"id": "secure", "n": "10", "t": "安全 / 标志位", "arch": "gv", "one": "FLAG_SECURE / TYPE_APPLICATION / 系统窗口 —— 谁能看、谁能弹", "archWhy": "WMS 是「window 安全的真相源」—— FLAG_SECURE 阻止截屏/录屏、无障碍、其他 App 看到；TYPE 决定 z-order 顺序（系统窗口 vs 应用窗口）。", "provide": ["FLAG_SECURE", "WindowManager.LayoutParams.type", "SYSTEM_ALERT_WINDOW", "TYPE_APPLICATION_OVERLAY"], "consume": ["截屏 / 录屏", "无障碍 / 自动填充", "OEM 后台弹窗", "银行 / 密码 App"], "toOthers": "对 App：FLAG_SECURE 决定自己的可见性；对截屏：被排除的 window；对 OEM：SYSTEM_ALERT_WINDOW 是后台弹窗的合法入口。", "flow": "App 设置 window flag\n→ WMS 校验 / 记录\n→ 截屏 / 录屏查询时按 flag 过滤", "risk": "FLAG_SECURE 检查漏洞 → 密码窗口被截屏；TYPE_APPLICATION_OVERLAY 滥用 → 钓鱼 / 覆盖攻击。"}, {"id": "anr", "n": "11", "t": "ANR / Surface 泄漏", "arch": "gv", "one": "window 卡死检测 / Surface 释放 / BLAST 卡顿 —— WMS 视角的稳定性", "archWhy": "WMS 自己也是 ANR 受害者：持 mWindowMap 锁过久会放大全系统 ANR；同时 WMS 是「Surface 泄漏」的最终回收者（App 死时清 SurfaceControl）。", "provide": ["performSurfacePlacement 超时检测", "SurfaceControl 引用计数", "WindowState 孤儿回收", "BLAST 路径健康检查"], "consume": ["所有 App 进程", "SurfaceFlinger", "OomAdjuster", "dumpsys window leaks"], "toOthers": "对 App：死亡时 WMS 回收 Surface；对 SF：泄漏的 buffer 不被消费；对稳定性：WMS 持锁是 E12 案根因。", "flow": "App 死亡 / SurfaceControl 无人持有\n→ WMS 回收\n→ SurfaceFlinger 释放 layer\n→ dumpsys window 报告", "risk": "Surface 泄漏 → SF 资源耗尽；WMS 持锁过久 → 全系统 ANR。"}, {"id": "bridge", "n": "12", "t": "输入路由 + Binder 桥", "arch": "br", "one": "findFocusedWindow / IWindow / IWindowSession (Stub) —— WMS 对外只暴露两条桥", "archWhy": "WMS 是「跨进程控制 + 输入路由」的双桥：IWindowSession 给 App 用（addWindow / relayout），findFocusedWindow 给 IMS 用（输入路由）。这两条桥决定了 WMS 跟外部的接口边界。", "provide": ["IWindowSession.Stub", "IWindow.Stub", "findFocusedWindow", "isWindowObscured", "getInputMethodTarget"], "consume": ["App ViewRootImpl", "IMS InputDispatcher", "PMS / NMS / ATMS（系统内部调用）"], "toOthers": "对 App：每个 ViewRootImpl 持一个 IWindowSession 代理；对 IMS：每帧查焦点窗口 = WMS 返回；对 system_server 内部：WMS 是众多服务的方法依赖。", "flow": "App → IWindowSession.addWindow → WMS\nIMS → findFocusedWindow → WMS → 返回焦点 WindowState\n→ IMS 把 InputChannel 派发到该 window", "risk": "IWindowSession 跨进程死锁 → App 卡死；findFocusedWindow 慢 → 输入派发延迟 → ANR。"}];
+const MX = {"win_id": {"app": "addView 必走 WMS addWindow", "comp": "ATMS 起 Activity 必经", "sf": "Layer 排序按 WindowState", "ims": "查焦点用 WindowState", "binder": "IWindow Stub"}, "session": {"app": "每 App 一个 IWindowSession", "comp": "App 死亡时清 Session", "binder": "Session 走 Binder 池"}, "zorder": {"app": "焦点 window = 接收输入", "comp": "resume 谁 WMS 排", "ims": "焦点查询 = WMS 真相源", "sf": "栈顶 Layer 决定合成顺序", "launcher": "Launcher 抢焦点"}, "task": {"app": "冷启动必经 enableScreen", "comp": "ATMS 调度 → WMS addWindow", "sf": "第一次合成触发", "power": "开机阶段收尾"}, "surface": {"app": "App 渲染 Surface", "sf": "Layer 指令 = WMS 发", "binder": "SurfaceControl 跨进程"}, "anim": {"comp": "ATMS 触发转场", "sf": "BLAST 异步合成", "power": "熄屏动画"}, "multiwin": {"comp": "ATMS 切 Task", "launcher": "Launcher 拖拽", "power": "Foldable 折叠重排"}, "display": {"app": "App 适配 Display", "pms": "DPI 触发资源重载", "power": "fold / 熄屏状态", "sf": "Display 列表"}, "screen": {"app": "FLAG_SECURE 排除自身", "launcher": "用户截屏手势", "pms": "MediaProjection 权限"}, "secure": {"app": "敏感 App 必设 FLAG_SECURE", "launcher": "SYSTEM_ALERT_WINDOW", "pms": "权限校验"}, "anr": {"app": "App 死时 WMS 回收", "sf": "泄漏 buffer 释放", "comp": "WMS 持锁放大全系统 ANR"}, "bridge": {"app": "IWindowSession 是 App 唯一通道", "ims": "findFocusedWindow 是 IMS 唯一通道", "binder": "两条桥都走 Binder", "comp": "system_server 内部调用"}};
+const STAB = [{"t": "焦点丢失", "p": "mFocusedApp 异常（SystemUI / Launcher 抢焦点）→ 触摸路由错、用户看不到焦点窗口。常见于三方启动器或被劫持 IME。", "cmd": "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"}, {"t": "Window 泄漏", "p": "App 死亡时 Session 未清理 → stale window 占 mWindowMap → 焦点错 / 内存泄漏 / dumpsys window 看到 phantom。", "cmd": "dumpsys window windows | grep -E 'mHasSurface=false'  ·  计数差"}, {"t": "Surface 泄漏", "p": "SurfaceControl 未 release → SF 资源占位 → 多窗口 / 频繁切 Activity 后黑屏 / 内存涨。", "cmd": "dumpsys SurfaceFlinger --layers  ·  关注 ref count 异常"}, {"t": "动画卡死", "p": "WindowAnimator 持 mWindowMap 锁过久 → 全系统动画停顿；BLAST 路径失效走 SF 主线程 → 冷启动卡顿。", "cmd": "systrace -t 8 am wm sf view  ·  看 WindowAnimator 持锁时长"}, {"t": "WMS 持锁放大 ANR", "p": "几乎所有组件路径都要拿 mWindowMap；WMS 持锁 = 全系统停顿。E12 案 AMS+WMS+IMS 互锁主因。", "cmd": "ANR trace 看 monitor contention  ·  dumpsys window policy"}, {"t": "BLAST 卡住", "p": "BLASTBufferQueue 卡顿（生产快 / 消费慢 或 反之）→ 动画掉帧 / 切换黑屏 / 触摸路由与显示错位。", "cmd": "dumpsys SurfaceFlinger --latency  ·  BLAST 队列深度"}];
+const CONSUMERS = ["app", "comp", "ims", "pms", "sf", "binder", "power", "launcher"];
+const CONSUMER_LABEL = {"app": "App 运行时", "comp": "ATMS/AMS", "ims": "IMS/Input", "pms": "PMS", "sf": "SurfaceFlinger", "binder": "Binder", "power": "Power", "launcher": "Launcher/第三方启动器"};
+const ARCH_OF = {"win_id": "hu", "session": "hu", "zorder": "sc", "task": "sc", "surface": "dp", "anim": "dp", "multiwin": "dp", "display": "dp", "screen": "gv", "secure": "gv", "anr": "gv", "bridge": "br"};
+const ARCH_TAG = {hu:'A 户口', sc:'B 调度', dp:'C 显示', gv:'D 治理', br:'E 桥'};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function join(a){return (a||[]).map(esc).join(' · ');}
+function flowOneLine(f){return esc((f||'').replace(/\n/g,'  →  '));}
+
+function renderMain(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const rows=CAPS.filter(c=>{
+    if(!q) return true;
+    const blob=[c.n,c.t,c.one,c.toOthers,c.risk,c.archWhy||'',(c.provide||[]).join(' '),(c.consume||[]).join(' '),c.flow].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  const body=rows.map(c=>{
+    const a=ARCH_OF[c.id]||'hu';
+    return `<tr>
+      <td class="n">${esc(c.n)}</td>
+      <td class="t">${esc(c.t)}</td>
+      <td><span class="arch-td" data-g="${a}">${ARCH_TAG[a]}</span></td>
+      <td class="one">${esc(c.one)}<br><span style="font-size:.65rem;color:var(--muted)">${esc(c.archWhy||'')}</span></td>
+      <td class="sym">${join(c.provide)}</td>
+      <td class="cons">${join(c.consume)}</td>
+      <td class="cross">${esc(c.toOthers)}</td>
+      <td class="flow">${flowOneLine(c.flow)}</td>
+      <td class="risk">${esc(c.risk)}</td>
+    </tr>`}).join('');
+  document.getElementById('main-body').innerHTML=body||'<tr><td colspan="9">无匹配</td></tr>';
+  document.getElementById('count').textContent=rows.length+' / '+CAPS.length;
+}
+
+function renderMx(){
+  const head='<th class="stub">能力 \\ 消费者</th>'+CONSUMERS.map(id=>`<th>${esc(CONSUMER_LABEL[id]||id)}</th>`).join('');
+  document.getElementById('mx-head').innerHTML=head;
+  document.getElementById('mx-body').innerHTML=CAPS.map(c=>{
+    const cells=CONSUMERS.map(id=>{
+      const note=MX[c.id]&&MX[c.id][id];
+      return note?`<td class="y" title="${esc(note)}">●</td>`:`<td class="n">·</td>`;
+    }).join('');
+    return `<tr><td class="stub">${esc(c.t)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function renderStab(){
+  document.getElementById('stab-body').innerHTML=STAB.map(s=>`<tr>
+    <td class="t">${esc(s.t)}</td>
+    <td>${esc(s.p)}</td>
+    <td class="sym">${esc(s.cmd)}</td>
+  </tr>`).join('');
+}
+
+renderMain('');
+renderMx();
+renderStab();
+const fi=document.getElementById('q');
+if(fi) fi.addEventListener('input',()=>renderMain(fi.value));
+</script>
+
+</body>
+</html>

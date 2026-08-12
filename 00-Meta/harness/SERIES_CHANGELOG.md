@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · series · 新增 WMS 能力地图 · 架构师视角
+- **路径**：`wms-components-map.html` · `18-WMS能力地图.md`；同卷 `index.md`
+- **动作**：WMS 第一张架构师视角图（与 12-AMS 同款体例）。8 节：① 5 大架构责任分组（户口/调度/显示/治理/桥）② 架构坐标（system_server 同心圆 + 责任-能力-运行时对照）③ 6 代历史演进（Froyo → Q-R 关键分水岭 → AOSP 17 多窗口生态）④ 12 项能力总表（含架构责任列 + 架构师为什么保留）⑤ 8×12 消费矩阵 ⑥ 5 个「为什么这么设计」决策树（含焦点在 WMS 真相源 / SurfaceControl Java-Surface C++ 职责切分 / BLAST 异步合成 / TaskOrganizer 多窗口解耦 / WMS 持锁放大 ANR）⑦ 6 项稳定性速查（焦点丢失 / Window 泄漏 / Surface 泄漏 / 动画卡死 / WMS 持锁 / BLAST 卡住）⑧ 7 大不可替代性论证（AMS/IMS/SurfaceFlinger/App/PMS/Power/Launcher）
+- **摘要**：与 AMS 形成「控制平面 vs 显示平面」姐妹篇；同款 5 大责任分组体例便于面试快速对照
+- **关联**：卷7 · 卷2·14 (WMS) · 17 (Input) · 22 · E12
+
 ### 2026-08-12 · series · AMS 升级为架构师视角
 - **路径**：`ams-components-map.html` · `12-AMS四大组件架构图.md`
 - **动作**：从「能力目录 + 消费矩阵 + 稳定性速查」3 节 → 8 节，新增 4 个架构师专章：① 5 大架构责任分组（户口/调度/治理/稳定/启动）② 架构坐标（system_server 同心圆 + 责任-能力-运行时对照）③ 5 代历史演进（Froyo → Q/R 关键分水岭 → AOSP 17）⑥ 5 个「为什么这么设计」决策树 ⑦ 7 大不可替代性论证（single point of failure）；能力总表加「架构责任」列 + 「架构师为什么保留」副栏
