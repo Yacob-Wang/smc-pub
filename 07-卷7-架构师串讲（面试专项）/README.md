@@ -58,14 +58,18 @@
 | [binder-architecture-map.html](binder-architecture-map.html) | 静态全屏 HTML；站内嵌入见 [08-Binder分层架构图](08-Binder分层架构图.md) |
 | [cgroup-oomadj-cpu-io-map.html](cgroup-oomadj-cpu-io-map.html) | 静态全屏 HTML；站内嵌入见 [09-cgroup-oomadj-CPU-IO调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
 | [io-architecture-map.html](io-architecture-map.html) | 静态全屏 HTML；站内嵌入见 [10-IO分层架构图](10-IO分层架构图.md) |
+| [memory-architecture-map.html](memory-architecture-map.html) | **蓝图检视**；站内嵌入见 [11-内存分层架构图](11-内存分层架构图.md) |
+| [ams-components-map.html](ams-components-map.html) | **蓝图检视**；站内嵌入见 [12-AMS四大组件架构图](12-AMS四大组件架构图.md) |
 
-> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08/09）则不再重复。
+> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08/09/10/11/12）则不再重复。
+
+> **视觉分代**：08–10 为旧式叠层卡片；**11 内存 / 12 AMS** 为新式「蓝图检视」（SVG 会合图 + 右侧检视 + 模式高亮路径）。旧图待后续按同语言重做。
 
 > Binder 机制正文仍在卷 2 第 12 章；本图只做「开口第一张图」，避免面试时从细节堆里找入口。
 
 ## 阅读路径
 
-- **面试准备**：先刷两张 HTML 地图（Binder / cgroup），再按 04 → 05 → 01 → 02 → 03 读文；04/05 建组件与可观测性，01-03 按症状深挖
+- **面试准备**：先刷 HTML 地图（Binder / cgroup / IO / 内存），再按 04 → 05 → 01 → 02 → 03 读文；04/05 建组件与可观测性，01-03 按症状深挖
 - **现场排查**：直接定位到对应篇，按"症状归因表"对号入座
 - **架构演进**：第 3 篇末尾"心法 3 条"覆盖 3 篇通用思考框架
 - **配套图示**：[cgroup × oom_adj × CPU × IO 调度组串联图](cgroup-oomadj-cpu-io-map.html)（独立 HTML，Pages 可直开）

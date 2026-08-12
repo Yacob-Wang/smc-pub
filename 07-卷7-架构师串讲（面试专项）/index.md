@@ -16,6 +16,8 @@
 | 08 | [Binder 分层架构图](08-Binder分层架构图.md) | 交互图 · Client\|Server 类名/`struct`（站内 iframe） |
 | 09 | [cgroup × oom_adj 调度组串联图](09-cgroup-oomadj-CPU-IO调度组串联图.md) | 交互图 · OomAdj 扇出 CPU/IO |
 | 10 | [IO 分层架构图](10-IO分层架构图.md) | 交互图 · App→VFS→PageCache→Block→UFS 类/`struct` |
+| 11 | [内存分层架构图](11-内存分层架构图.md) | 蓝图检视 · 四账本会合 / 释放阀 |
+| 12 | [AMS 四大组件架构图](12-AMS四大组件架构图.md) | 蓝图检视 · AMS 会合四大组件 |
 
 ### 面试宏观 HTML 地图
 
@@ -24,5 +26,7 @@
 | [Binder 架构地图](binder-architecture-map.html) | 分层 Client\|Server 架构图（类名 / `struct` 对照，对齐卷2·12）——站内页见 [08](08-Binder分层架构图.md) |
 | [cgroup × oom_adj × CPU × IO](cgroup-oomadj-cpu-io-map.html) | OomAdj 扇出调度组串联——站内页见 [09](09-cgroup-oomadj-CPU-IO调度组串联图.md) |
 | [IO 架构地图](io-architecture-map.html) | IO 全链路分层（类名 / `struct`，对齐卷2·16）——站内页见 [10](10-IO分层架构图.md) |
+| [内存架构地图](memory-architecture-map.html) | **蓝图检视**：四账本会合 + 释放阀（对齐卷2·15）——站内页见 [11](11-内存分层架构图.md) |
+| [AMS 四大组件地图](ams-components-map.html) | **蓝图检视**：AMS 会合四大组件（对齐卷2·22）——站内页见 [12](12-AMS四大组件架构图.md) |
 
 更完整的导读见 [README](README.md)。

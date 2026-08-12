@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · series · 卷7 蓝图检视式架构图（内存重做 + AMS 四大组件）
+- **路径**：`memory-architecture-map.html` · `ams-components-map.html` · `11-内存分层架构图.md` · `12-AMS四大组件架构图.md`；同卷 `index.md` / `README.md`；`prepare_web_docs.py` companion 标题
+- **动作**：弃用叠层卡片长页；改为纸面网格 + 全屏 SVG 会合图 + 右侧检视面板 + 模式高亮路径。内存：物理页中心·四账本·四释放阀。AMS：中心子系统扇区·四角组件·ActivityThread·WMS/IMS/PMS/NMS
+- **摘要**：新视觉语言「蓝图检视」；旧 Binder/IO/cgroup 图标注待迁移
+- **关联**：卷7 · 卷2·15 · 卷2·22
+
 ### 2026-08-12 · site · 同目录任意 HTML 自动生成站内壳页
 - **路径**：`00-Meta/scripts/prepare_web_docs.py`（`ensure_html_map_shells`）；`07-…/README.md`
 - **动作**：公开卷内 `*.html` 若无手写嵌入页，则自动写 `map-<stem>.md`（iframe + 全屏链）；已有 08/09 等手写壳则跳过且不双挂

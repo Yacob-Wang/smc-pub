@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>内存蓝图 · 四账本会合点</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap");
+:root{
+  --ink:#15202b; --muted:#5a6a7a; --line:#c9d2dc; --paper:#f3f1eb;
+  --panel:#fffdf8; --grid:#e6e2d8; --hi:#0b6e6e; --hi2:#b44a1a;
+  --a:#1f4e79; --s:#2d6a4f; --b:#7a4e1e; --p:#5c3d7a; --k:#8b2e3b;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  color:var(--ink); background:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:28px 28px;
+}
+.app{display:grid; grid-template-rows:auto 1fr; height:100vh; max-height:100dvh}
+.top{
+  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+  gap:.75rem 1.25rem; padding:1rem 1.25rem .85rem;
+  border-bottom:1px solid var(--line);
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter:blur(6px);
+}
+.brand h1{
+  font-family:Syne,sans-serif; font-weight:800; letter-spacing:-.03em;
+  font-size:clamp(1.25rem, 2.4vw, 1.85rem); margin:0 0 .2rem; line-height:1.15;
+}
+.brand p{margin:0; color:var(--muted); font-size:.86rem; max-width:42rem}
+.meta{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.meta span{
+  font-family:"IBM Plex Mono",monospace; font-size:.68rem;
+  border:1px solid var(--line); padding:.15rem .4rem; border-radius:4px; color:var(--muted);
+}
+.modes{display:flex; flex-wrap:wrap; gap:.35rem}
+.mode{
+  border:1px solid var(--line); background:transparent; color:var(--muted);
+  padding:.35rem .7rem; border-radius:999px; cursor:pointer;
+  font:inherit; font-size:.78rem; font-weight:500;
+}
+.mode.on{background:var(--ink); color:#f7f5ef; border-color:var(--ink)}
+.stage{display:grid; grid-template-columns:1.55fr .95fr; min-height:0}
+@media (max-width:980px){
+  .stage{grid-template-columns:1fr; grid-template-rows:minmax(52vh,1fr) minmax(38vh,auto)}
+  .app{height:auto; min-height:100vh}
+}
+.canvas-wrap{position:relative; min-height:0; overflow:hidden; border-right:1px solid var(--line)}
+@media (max-width:980px){.canvas-wrap{border-right:0; border-bottom:1px solid var(--line)}}
+svg.map{width:100%; height:100%; display:block; min-height:420px}
+.hint{
+  position:absolute; left:1rem; bottom:1rem; font-size:.72rem; color:var(--muted);
+  background:color-mix(in srgb, var(--panel) 88%, transparent);
+  border:1px solid var(--line); padding:.3rem .55rem; border-radius:6px;
+}
+.dock{min-height:0; overflow:auto; background:var(--panel); padding:1rem 1.1rem 1.4rem}
+.dock .kicker{
+  font-family:"IBM Plex Mono",monospace; font-size:.68rem;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--hi); margin:0 0 .35rem;
+}
+.dock h2{font-family:Syne,sans-serif; font-weight:700; font-size:1.2rem; margin:0 0 .45rem; letter-spacing:-.02em}
+.dock .lead{margin:0 0 .9rem; color:var(--muted); font-size:.88rem; line-height:1.45}
+.block{margin-top:.85rem}
+.block h3{margin:0 0 .35rem; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.chips{display:flex; flex-wrap:wrap; gap:.28rem}
+.chip{
+  font-family:"IBM Plex Mono",monospace; font-size:.7rem;
+  border:1px solid var(--line); background:#f7fafc; padding:.18rem .4rem; border-radius:5px;
+}
+.chip.hot{border-color:color-mix(in srgb, var(--hi) 45%, var(--line)); color:var(--hi)}
+.flow{
+  font-family:"IBM Plex Mono",monospace; font-size:.7rem; line-height:1.45;
+  background:#f0f4f7; border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .75rem; white-space:pre-wrap; color:#243240;
+}
+.risk{border-left:3px solid var(--hi2); padding:.45rem .65rem; background:#fbf4ef; font-size:.84rem; color:#3a2a22}
+.node{cursor:pointer}
+.node:hover .face, .node.on .face{stroke-width:2.4; filter:drop-shadow(0 0 .35rem rgba(11,110,110,.35))}
+.node .face{fill:#fffdf8; stroke:var(--ink); stroke-width:1.4}
+.node .label{font-family:Syne,sans-serif; font-weight:700; fill:var(--ink); font-size:13px}
+.node .sub{font-family:"IBM Plex Sans",sans-serif; fill:var(--muted); font-size:10px}
+.edge{fill:none; stroke:#8a97a6; stroke-width:1.4; stroke-dasharray:4 4; opacity:.85}
+.edge.on{stroke:var(--hi); stroke-width:2.2; stroke-dasharray:none; opacity:1}
+.hub .face{fill:#15202b}
+.hub .label,.hub .sub{fill:#f3f1eb}
+.ring{fill:none; stroke:var(--line); stroke-width:1}
+.badge-dot{font-family:"IBM Plex Mono",monospace; font-size:9px; fill:var(--muted)}
+.node.app .face{stroke:var(--a)}
+.node.art .face{stroke:var(--p)}
+.node.fwk .face{stroke:var(--b)}
+.node.ker .face{stroke:var(--k)}
+.node.rel .face{stroke:var(--hi); stroke-dasharray:3 2}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>内存蓝图 · 同一物理页的四份账本</h1>
+      <p>点节点看检视。空间关系优先：中心是物理页，四周是四层记账，外圈是四道释放阀。</p>
+      <div class="meta">
+        <span>AOSP 17.0.0_r1 + GKI 6.18</span>
+        <span>对齐卷2·15 / 卷7·02</span>
+      </div>
+    </div>
+    <div class="modes">
+      <button class="mode on" data-mode="overview" type="button">总览</button>
+      <button class="mode" data-mode="pressure" type="button">压力升级</button>
+      <button class="mode" data-mode="leak" type="button">泄漏对账</button>
+    </div>
+  </header>
+  <div class="stage">
+    <div class="canvas-wrap">
+      <svg class="map" viewBox="0 0 920 640" role="img" aria-label="内存四账本蓝图">
+        <circle class="ring" cx="430" cy="320" r="168"/>
+        <circle class="ring" cx="430" cy="320" r="248" stroke-dasharray="2 6"/>
+        <path id="e-app" class="edge" d="M430,248 L430,175"/>
+        <path id="e-art" class="edge" d="M502,320 L590,320"/>
+        <path id="e-fwk" class="edge" d="M430,392 L430,465"/>
+        <path id="e-ker" class="edge" d="M358,320 L270,320"/>
+        <path id="e-trim" class="edge" d="M560,175 L490,235"/>
+        <path id="e-gc" class="edge" d="M620,420 L520,370"/>
+        <path id="e-ksw" class="edge" d="M240,420 L340,370"/>
+        <path id="e-lmk" class="edge" d="M240,220 L340,270"/>
+        <g class="node hub" data-id="page" transform="translate(430,320)">
+          <circle class="face" r="54"/>
+          <text class="label" text-anchor="middle" y="-6">物理页</text>
+          <text class="sub" text-anchor="middle" y="14">folio / page</text>
+        </g>
+        <g class="node app" data-id="app" transform="translate(430,128)">
+          <rect class="face" x="-78" y="-34" width="156" height="68" rx="10"/>
+          <text class="label" text-anchor="middle" y="-4">App 账本</text>
+          <text class="sub" text-anchor="middle" y="16">分配接口 · 回调落地</text>
+        </g>
+        <g class="node art" data-id="art" transform="translate(668,320)">
+          <rect class="face" x="-78" y="-34" width="156" height="68" rx="10"/>
+          <text class="label" text-anchor="middle" y="-4">ART / Native</text>
+          <text class="sub" text-anchor="middle" y="16">Heap · scudo · JIT</text>
+        </g>
+        <g class="node fwk" data-id="fwk" transform="translate(430,512)">
+          <rect class="face" x="-78" y="-34" width="156" height="68" rx="10"/>
+          <text class="label" text-anchor="middle" y="-4">Framework</text>
+          <text class="sub" text-anchor="middle" y="16">AMS · ProcessProfile</text>
+        </g>
+        <g class="node ker" data-id="ker" transform="translate(192,320)">
+          <rect class="face" x="-78" y="-34" width="156" height="68" rx="10"/>
+          <text class="label" text-anchor="middle" y="-4">Kernel mm</text>
+          <text class="sub" text-anchor="middle" y="16">mm_struct · memcg</text>
+        </g>
+        <g class="node rel" data-id="trim" transform="translate(620,128)">
+          <rect class="face" x="-62" y="-26" width="124" height="52" rx="8"/>
+          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">trimMemory</text>
+          <text class="sub" text-anchor="middle" y="16">劝释放</text>
+        </g>
+        <g class="node rel" data-id="gc" transform="translate(700,460)">
+          <rect class="face" x="-54" y="-26" width="108" height="52" rx="8"/>
+          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">ART GC</text>
+          <text class="sub" text-anchor="middle" y="16">堆内</text>
+        </g>
+        <g class="node rel" data-id="kswapd" transform="translate(160,460)">
+          <rect class="face" x="-62" y="-26" width="124" height="52" rx="8"/>
+          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">kswapd</text>
+          <text class="sub" text-anchor="middle" y="16">MGLRU</text>
+        </g>
+        <g class="node rel" data-id="lmkd" transform="translate(160,180)">
+          <rect class="face" x="-70" y="-26" width="140" height="52" rx="8"/>
+          <text class="label" text-anchor="middle" y="-2" style="font-size:12px">LMKD</text>
+          <text class="sub" text-anchor="middle" y="16">+ MemoryLimiter</text>
+        </g>
+        <text class="badge-dot" x="430" y="618" text-anchor="middle">分 → 算 → 报 → 压 → 收 → 诊 · 点节点展开</text>
+      </svg>
+      <div class="hint">点击节点 · 切换顶部模式高亮路径</div>
+    </div>
+    <aside class="dock" id="dock" aria-live="polite"></aside>
+  </div>
+</div>
+<script>
+const DB = {
+  page:{
+    kicker:"会合点", title:"同一块物理页",
+    lead:"四层各自记账、异步同步。P0 根因常落在「账本不同步」而非单层 bug。",
+    chips:["folio / page","RSS / PSS / USS","memory.current","共享页去重"],
+    flow:"App 看见「我分配了」\nART 看见堆/scudo 占用\nFWK 看见 ~60s 采样 PSS\nKernel 看见实时 RSS + memcg\n\n口令：先对齐计量口径，再谈泄漏",
+    risk:"数字对不上先查采样窗与口径，禁止立刻调 LMKD。"
+  },
+  app:{
+    kicker:"L1 App", title:"应用账本",
+    lead:"只看见分配 API 与 onTrimMemory。不知道三堆占比。",
+    chips:["new Object()","Bitmap","allocateDirect","mmap/ashmem","ComponentCallbacks2"],
+    flow:"分配 → 业务持有\n压力 → onTrimMemory(level)\n落地 → Glide/OkHttp/Bitmap/Handler（C08）",
+    risk:"注册晚 / 未处理 COMPLETE=80 → 看起来「从不 trim」。"
+  },
+  art:{
+    kicker:"L2 ART", title:"运行时账本",
+    lead:"Java 堆 / Native 堆 / mmap 三隔离（A12）。GC 只管 Java 堆。",
+    chips:["art::gc::Heap","Concurrent Copying","scudo","NativeAllocationRegistry","JitCodeCache"],
+    flow:"new → Heap / TLAB\nBitmap/malloc → scudo\nmmap 文件/OAT → VMA，缺页才占页",
+    risk:"GC 正常 ≠ 进程不涨；Native/ashmem 泄漏在堆外。"
+  },
+  fwk:{
+    kicker:"L3 Framework", title:"AMS 账本与决策",
+    lead:"ProcessProfileRecord 采样；OomAdjuster 写 adj；决定 trim / 杀。",
+    chips:["ProcessRecord","ProcessProfileRecord","OomAdjuster","updateOomAdjLocked","Debug.MemoryInfo"],
+    flow:"状态变化 / PSI\n→ updateOomAdjLocked\n→ scheduleTrimMemory / 更新 oom_score_adj\n→ dumpsys meminfo 读账本",
+    risk:"dumpsys 可能是旧快照；决策树可跳过 trim。"
+  },
+  ker:{
+    kicker:"L4 Kernel", title:"mm_struct 枢纽",
+    lead:"五大职责经 mm_struct 会面，不直连：VMA / 伙伴 / 分配 / 回收 / memcg。",
+    chips:["mm_struct","vm_area_struct","mem_cgroup","PSI","handle_mm_fault","kswapd"],
+    flow:"mmap/缺页 → VMA + alloc_pages\n限额 → memory.high/max\n压力 → PSI → lmkd / FWK",
+    risk:"回收打 IO（脏页/swap）→ 与 IO 图耦合卡顿。"
+  },
+  trim:{
+    kicker:"释放阀①", title:"onTrimMemory",
+    lead:"软劝告。7 等级：5/10/15 · 20 · 40/60/80。",
+    chips:["RUNNING_*","UI_HIDDEN","BACKGROUND","MODERATE","COMPLETE"],
+    flow:"AMS → Application.dispatchTrimMemory\n→ ComponentCallbacks2",
+    risk:"非 cached / 决策跳过 / 未注册 → 漏派发。"
+  },
+  gc:{
+    kicker:"释放阀②", title:"ART GC",
+    lead:"软阈值触发 Concurrent Copying；不动 Native/mmap。",
+    chips:["heapgrowthlimit","软阈值~30%","分代"],
+    flow:"堆压 → GC → Java 对象回收\nFinalizer/Cleaner → 间接放 Native",
+    risk:"只盯 GC 会漏 Bitmap/scudo/ashmem。"
+  },
+  kswapd:{
+    kicker:"释放阀③", title:"kswapd / MGLRU",
+    lead:"页回收。匿名可换出，文件页可丢；紧时打盘。",
+    chips:["vmscan","MGLRU","shrink_node","swap/zram"],
+    flow:"水位低 → kswapd\n→ 回收 → 可能 submit_bio",
+    risk:"低压整机卡 = MM×IO，不是单纯「内存不够」。"
+  },
+  lmkd:{
+    kicker:"释放阀④", title:"LMKD + MemoryLimiter",
+    lead:"按 adj+memcg 杀。AOSP 17 MemoryLimiter 事前拦 Anon+Swap。",
+    chips:["lmkd","memorylimiter.cpp","oom_score_adj","pidfd_send_signal"],
+    flow:"trim 80 仍不降 → lmkd\n设备级越界 → MemoryLimiter 先杀",
+    risk:"误杀常是 adj 漂移或 trim 未生效，不是「LMKD 太狠」。"
+  }
+};
+const MODES = {
+  overview: {select:"page", edges:[]},
+  pressure: {select:"lmkd", edges:["e-fwk","e-trim","e-gc","e-ksw","e-lmk"]},
+  leak: {select:"art", edges:["e-app","e-art","e-fwk","e-ker"]}
+};
+const dock = document.getElementById("dock");
+function render(id){
+  const d = DB[id]; if(!d) return;
+  document.querySelectorAll(".node").forEach(n=>n.classList.toggle("on", n.dataset.id===id));
+  dock.innerHTML =
+    '<div class="kicker">'+d.kicker+'</div>'+
+    '<h2>'+d.title+'</h2>'+
+    '<p class="lead">'+d.lead+'</p>'+
+    '<div class="block"><h3>符号</h3><div class="chips">'+d.chips.map(c=>'<span class="chip hot">'+c+'</span>').join('')+'</div></div>'+
+    '<div class="block"><h3>路径</h3><div class="flow">'+d.flow+'</div></div>'+
+    '<div class="block"><h3>咬人点</h3><div class="risk">'+d.risk+'</div></div>';
+}
+function setMode(mode){
+  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on", b.dataset.mode===mode));
+  document.querySelectorAll(".edge").forEach(e=>e.classList.remove("on"));
+  const m = MODES[mode];
+  (m.edges||[]).forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.add("on"); });
+  render(m.select);
+}
+document.querySelectorAll(".node").forEach(function(n){ n.addEventListener("click", function(){ render(n.dataset.id); }); });
+document.querySelectorAll(".mode").forEach(function(b){ b.addEventListener("click", function(){ setMode(b.dataset.mode); }); });
+setMode("overview");
+</script>
+</body>
+</html>
