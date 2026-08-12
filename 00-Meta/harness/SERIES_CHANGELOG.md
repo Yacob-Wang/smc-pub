@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · web · 卷落地页增加交互 HTML 地图专区
+- **路径**：`00-Meta/scripts/prepare_web_docs.py`（`build_module_index` / `_html_map_list_items`）
+- **动作**：模块落地页在篇章列表前专区列出同目录全部 `*.html`（链到 iframe 壳页，按 iframe src 精确匹配）；hero 提示地图张数
+- **摘要**：进入卷 7 即可一眼看到全部交互图入口，不再只靠侧栏翻 08–20
+- **关联**：卷7 · Pages
+
 ### 2026-08-12 · web · AI Agent 能力地图上站对齐
 - **路径**：`ai-agent-architecture-map.html` · `20-AI-Agent能力地图.md`（去空格）；`index.md` / `README.md`；`prepare_web_docs.py` companion + sanitize 空格
 - **动作**：手写 iframe 壳页进导航；文件名去空格避免 Pages clean URL 异常；登记 companion 标题
