@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · site · 首页改回 Hero 置顶，全景挪到目录上方
+- **路径**：`00-Meta/scripts/public_readme.py` · `extra.css` · `test_feed_cards.py`
+- **动作**：首屏改为「稳知库 Hero + 模块导览」；「全书分层全景」紧挨「全站文章目录」之上；去掉全景占满视口与下滑提示
+- **摘要**：打开网址先见站点导览，再扫全书分层再进目录
+- **关联**：首页 UX
+
 ### 2026-08-12 · web · 卷7 HTML 地图死链修复 + companion 补齐
 - **路径**：删 roadcast-capability-map.html；全卷链到 roadcast-capability-map-v2.html；prepare_web_docs.py companion；README.md 补 17–19
 - **动作**：统一 Broadcast 入口为 v2；注册 WMS / Input / AMS×WMS×Input companion 标题，保证 Pages 壳页/导航不漏
