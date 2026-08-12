@@ -60,14 +60,17 @@
 | [io-architecture-map.html](io-architecture-map.html) | 静态全屏 HTML；站内嵌入见 [10-IO分层架构图](10-IO分层架构图.md) |
 | [memory-architecture-map.html](memory-architecture-map.html) | **蓝图检视**；站内嵌入见 [11-内存分层架构图](11-内存分层架构图.md) |
 | [ams-components-map.html](ams-components-map.html) | **AMS 能力地图**；站内见 [12](12-AMS四大组件架构图.md) |
+| [wms-components-map.html](wms-components-map.html) | **WMS 能力地图**；站内见 [18](18-WMS能力地图.md) |
+| [input-components-map.html](input-components-map.html) | **Input 能力地图**；站内见 [19](19-Input能力地图.md) |
+| [ams-wms-input-architecture-map.html](ams-wms-input-architecture-map.html) | **AMS×WMS×Input 分层**；站内见 [17](17-AMS×WMS×Input分层架构图.md) |
 | [activity-capability-map.html](activity-capability-map.html) | **Activity**；站内见 [13](13-Activity能力地图.md) |
 | [service-capability-map.html](service-capability-map.html) | **Service**；站内见 [14](14-Service能力地图.md) |
-| [broadcast-capability-map.html](broadcast-capability-map.html) | **Broadcast**；站内见 [15](15-Broadcast能力地图.md) |
+| [broadcast-capability-map-v2.html](broadcast-capability-map-v2.html) | **Broadcast v2**；站内见 [15](15-Broadcast能力地图.md) |
 | [provider-capability-map.html](provider-capability-map.html) | **ContentProvider**；站内见 [16](16-ContentProvider能力地图.md) |
 
-> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08–16）则不再重复。
+> **约定**：本卷（及任意公开卷）同目录新增 `*.html` 交互图后，`prepare_web_docs` 会自动生成 `map-<stem>.md` 壳页并进导航；若已有手写壳页（如 08–19）则不再重复。
 
-> **视觉分代**：08–10 旧式叠层；11 内存蓝图；**12–16 能力地图族 = 高密度单页表**（总表+矩阵+稳定性，五页互通）。
+> **视觉分代**：08–10 旧式叠层；11 内存蓝图；**12–16 / 18–19 能力地图**；17 为 AMS×WMS×Input 分层串联。
 
 > Binder 机制正文仍在卷 2 第 12 章；本图只做「开口第一张图」，避免面试时从细节堆里找入口。
 

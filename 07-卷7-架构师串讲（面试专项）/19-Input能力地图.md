@@ -21,7 +21,7 @@ hide:
 - AMS 同款（架构师视角）：[AMS 能力地图](12-AMS四大组件架构图.md) · [AMS html](ams-components-map.html)
 - WMS 同款（架构师视角）：[WMS 能力地图](18-WMS能力地图.md) · [WMS html](wms-components-map.html)
 - AMS × WMS × Input 三方串联：[分层架构图](17-AMS×WMS×Input分层架构图.md) · [ams-wms-input html](ams-wms-input-architecture-map.html)
-- 四大组件能力地图：[Activity](activity-capability-map.html) · [Service](service-capability-map.html) · [Broadcast](broadcast-capability-map.html) · [Provider](provider-capability-map.html)
+- 四大组件能力地图：[Activity](activity-capability-map.html) · [Service](service-capability-map.html) · [Broadcast](broadcast-capability-map-v2.html) · [Provider](provider-capability-map.html)
 
 [全屏打开交互图](input-components-map.html){ target=_blank }
 

@@ -14,4 +14,4 @@ hide:
 <iframe src="../service-capability-map.html" title="Service 能力地图" loading="lazy"></iframe>
 </div>
 
-互通：[AMS](ams-components-map.html) · [Activity](activity-capability-map.html) · [Broadcast](broadcast-capability-map.html) · [Provider](provider-capability-map.html)
+互通：[AMS](ams-components-map.html) · [Activity](activity-capability-map.html) · [Broadcast](broadcast-capability-map-v2.html) · [Provider](provider-capability-map.html)

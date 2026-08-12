@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · web · 卷7 HTML 地图死链修复 + companion 补齐
+- **路径**：删 roadcast-capability-map.html；全卷链到 roadcast-capability-map-v2.html；prepare_web_docs.py companion；README.md 补 17–19
+- **动作**：统一 Broadcast 入口为 v2；注册 WMS / Input / AMS×WMS×Input companion 标题，保证 Pages 壳页/导航不漏
+- **摘要**：新增 HTML 在站内可进 iframe 壳页且互跳无 404
+- **关联**：卷7 · Pages
+
 ### 2026-08-12 · series · 新增 Input 能力地图 · 架构师视角
 - **路径**：`input-components-map.html` · `19-Input能力地图.md`；同卷 `index.md`
 - **动作**：卷 7 三姐妹篇收官（控制平面 12-AMS / 显示平面 18-WMS / 输入平面 19-Input）。同款 8 节架构师体例：① 5 大架构责任分组（源头/读取/派发/接收/治理）② 架构坐标（system_server 同心圆 + 责任-能力-运行时对照）③ 6 代历史演进（Froyo → Q-R 关键分水岭 → AOSP 17 延迟观测）④ 12 项能力总表（含 InputDevice / EventHub / InputReader / InputClassifier / InputDispatcher / 焦点路由 / 队列 / 策略 / InputChannel / InputEventReceiver / ANR 5s / Latency 监控）⑤ 8×12 消费矩阵 ⑥ 5 个「为什么这么设计」决策树（含 InputDispatcher 在 system_server / InputChannel 共享内存绕 Binder / ANR 5s 工程经验 / Reader 与 Dispatcher 解耦 / 触摸与按键走不同路径）⑦ 6 项稳定性速查（输入卡死 / 5s ANR / 触摸防抖 / fd 泄漏 / 多指乱序 / Latency 抖动）⑧ 7 大不可替代性论证（App/WMS/AMS/Kernel/SurfaceFlinger/Power/Launcher）

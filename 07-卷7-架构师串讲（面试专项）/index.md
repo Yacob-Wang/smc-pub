@@ -39,7 +39,7 @@
 | [Input 能力地图](input-components-map.html) | **能力地图**：输入控制平面（12 项 / 5 大责任 / 决策树）——站内页见 [19](19-Input能力地图.md) |
 | [Activity 能力地图](activity-capability-map.html) | **能力地图**：UI 前台门面——站内页见 [13](13-Activity能力地图.md) |
 | [Service 能力地图](service-capability-map.html) | **能力地图**：后台执行面——站内页见 [14](14-Service能力地图.md) |
-| [Broadcast 能力地图](broadcast-capability-map.html) | **能力地图**：事件分发面——站内页见 [15](15-Broadcast能力地图.md) |
+| [Broadcast 能力地图](broadcast-capability-map-v2.html) | **能力地图**：事件分发面——站内页见 [15](15-Broadcast能力地图.md) |
 | [Provider 能力地图](provider-capability-map.html) | **能力地图**：跨进程数据面——站内页见 [16](16-ContentProvider能力地图.md) |
 | [AMS × WMS × Input 分层架构图](ams-wms-input-architecture-map.html) | **三方串联**：App/Fwk/Native × 三线，含冷启动/触摸/ANR 三场景符号链——站内页见 [17](17-AMS×WMS×Input分层架构图.md) |
 

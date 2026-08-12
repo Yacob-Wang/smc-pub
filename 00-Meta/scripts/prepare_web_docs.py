@@ -334,9 +334,12 @@ _COMPANION_HTML_TITLES: dict[str, str] = {
     "io-architecture-map.html": "IO 分层架构图（类名/结构体）",
     "memory-architecture-map.html": "内存蓝图（四账本会合）",
     "ams-components-map.html": "AMS 能力地图（控制平面）",
+    "wms-components-map.html": "WMS 能力地图（显示控制平面）",
+    "input-components-map.html": "Input 能力地图（输入控制平面）",
+    "ams-wms-input-architecture-map.html": "AMS × WMS × Input 分层架构图",
     "activity-capability-map.html": "Activity 能力地图",
     "service-capability-map.html": "Service 能力地图",
-    "broadcast-capability-map.html": "Broadcast 能力地图",
+    "broadcast-capability-map-v2.html": "Broadcast 能力地图 v2",
     "provider-capability-map.html": "ContentProvider 能力地图",
 }
 

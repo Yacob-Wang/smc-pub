@@ -13,7 +13,7 @@ hide:
 
 **高密度单页**：6 篇能力总表 + 跨篇消费矩阵 + AOSP 17 速查 + 12 案例分级 + 4 工具稳定性速查。
 
-[全屏打开 v2](broadcast-capability-map-v2.html){ target=_blank } · [v1 旧版](broadcast-capability-map.html){ target=_blank }
+[全屏打开交互图](broadcast-capability-map-v2.html){ target=_blank }
 
 <div class="jk-html-map" markdown="0">
 <iframe src="../broadcast-capability-map-v2.html" title="Broadcast 能力地图 v2" loading="lazy"></iframe>
