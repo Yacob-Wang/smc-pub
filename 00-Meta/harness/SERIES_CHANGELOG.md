@@ -5,6 +5,18 @@
 
 ## 最新
 
+### 2026-08-12 · site · 卷7 独立 HTML 图示纳入 Pages 构建
+- **路径**：`00-Meta/scripts/content_policy.py`（`ASSET_SUFFIXES`+`.html`）；`feed_cards.to_site_href`；`prepare_web_docs._series_list_items`；`01`/`03`/`README` 入口链；`cgroup-oomadj-cpu-io-map.html`
+- **动作**：`.html` 可拷入 `docs/`；卷落地页列出配套图示；正文用 `../` 适配 directory URLs；顺带覆盖已有 `binder-architecture-map.html`
+- **摘要**：面试 HTML 地图可在博客直开并跳转
+- **关联**：卷7 面试专项
+
+### 2026-08-12 · series · 卷7 Binder 面试宏观 HTML 架构图
+- **路径**：`07-卷7-架构师串讲（面试专项）/binder-architecture-map.html`；同卷 `index.md` / `README.md`
+- **动作**：新增面试导航图——四层栈、T0–T6 同步调用旅程、四件套扇出、高频 Tab、ANR 分流、口述题与自证命令；链回卷2·12 与卷6 E12
+- **摘要**：与 `cgroup-oomadj-cpu-io-map.html` 同体例，浏览器打开即可口述
+- **关联**：卷7 面试专项
+
 ### 2026-08-11 · ci · 修复 Pages preamble 自检（Watchdog/S01 v6 夹具）
 - **路径**：`00-Meta/scripts/test_preamble_transform.py`
 - **动作**：Watchdog 断言从「§0 锚点」改为 AUTHOR_ONLY 剥离 + 正文保留；S01 读者元信息改为 **基线/**本篇角色**

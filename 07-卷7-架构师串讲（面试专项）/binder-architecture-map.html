@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Binder 架构地图 — 面试宏观指引</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a222c;
+    --panel2: #232d3a;
+    --line: #3a4a5c;
+    --text: #e8eef4;
+    --muted: #8b9aab;
+    --accent: #3dd6c3;
+    --app: #5b8def;
+    --fwk: #e5c07b;
+    --nat: #c27bea;
+    --ker: #e06c75;
+    --ok: #98c379;
+    --warn: #e5c07b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "IBM Plex Sans", "Noto Sans SC", "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1200px 600px at 8% -12%, #1a3040 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #2a1e3a 0%, transparent 50%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    padding: 2.2rem 1.5rem 1rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header h1 {
+    font-family: "IBM Plex Serif", "Noto Serif SC", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin: 0 0 .5rem;
+    letter-spacing: -0.02em;
+  }
+  header p { color: var(--muted); margin: 0; max-width: 54rem; }
+  .badge {
+    display: inline-block;
+    margin-top: .8rem;
+    margin-right: .4rem;
+    padding: .2rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: .75rem;
+    color: var(--accent);
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+  section {
+    margin-top: 1.75rem;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+  section h2 {
+    margin: 0 0 .85rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  section h2 .n {
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #04201c;
+    font-size: .8rem;
+    display: grid; place-items: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .verdict {
+    border-left: 3px solid var(--accent);
+    padding: .75rem 1rem;
+    background: #142028;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: .3rem;
+    font-size: .95rem;
+  }
+  .verdict strong { color: var(--accent); }
+  code, .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .78rem;
+    background: #0c1117;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    color: #b8d4ff;
+  }
+  /* 四层栈 */
+  .stack { display: grid; gap: .55rem; }
+  .layer {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    padding: .85rem 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .layer::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+  .layer.app { background: color-mix(in srgb, var(--app) 12%, var(--panel2)); }
+  .layer.app::before { background: var(--app); }
+  .layer.fwk { background: color-mix(in srgb, var(--fwk) 12%, var(--panel2)); }
+  .layer.fwk::before { background: var(--fwk); }
+  .layer.nat { background: color-mix(in srgb, var(--nat) 12%, var(--panel2)); }
+  .layer.nat::before { background: var(--nat); }
+  .layer.ker { background: color-mix(in srgb, var(--ker) 12%, var(--panel2)); }
+  .layer.ker::before { background: var(--ker); }
+  .layer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem .9rem;
+    margin-bottom: .35rem;
+  }
+  .layer-tag {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: .15rem .45rem;
+    border-radius: 6px;
+    border: 1px solid;
+  }
+  .layer.app .layer-tag { color: #9bbcff; border-color: color-mix(in srgb, var(--app) 50%, transparent); }
+  .layer.fwk .layer-tag { color: var(--fwk); border-color: color-mix(in srgb, var(--fwk) 50%, transparent); }
+  .layer.nat .layer-tag { color: #ddb0f5; border-color: color-mix(in srgb, var(--nat) 50%, transparent); }
+  .layer.ker .layer-tag { color: #f0a0a6; border-color: color-mix(in srgb, var(--ker) 50%, transparent); }
+  .layer h3 { margin: 0; font-size: .95rem; }
+  .layer p { margin: 0; color: var(--muted); font-size: .84rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+  .chip {
+    font-size: .74rem;
+    padding: .2rem .5rem;
+    border-radius: 999px;
+    background: #0c1117;
+    border: 1px solid var(--line);
+    color: #c5d4e8;
+  }
+  .arrow-down {
+    text-align: center;
+    color: var(--muted);
+    font-size: .75rem;
+    letter-spacing: .12em;
+    padding: .1rem 0;
+  }
+  /* timeline */
+  .timeline { display: grid; gap: 0; }
+  .t-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1.1rem 1fr;
+    gap: .85rem;
+    align-items: start;
+  }
+  .t-time {
+    text-align: right;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .78rem;
+    color: var(--accent);
+    padding-top: .35rem;
+  }
+  .t-rail {
+    position: relative;
+    width: 1.1rem;
+    display: flex;
+    justify-content: center;
+  }
+  .t-rail::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+  .t-row:first-child .t-rail::before { top: .55rem; }
+  .t-row:last-child .t-rail::before { bottom: calc(100% - .55rem); }
+  .dot {
+    width: .7rem; height: .7rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    margin-top: .45rem;
+    z-index: 1;
+    position: relative;
+  }
+  .t-body {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .7rem .9rem;
+    margin-bottom: .7rem;
+  }
+  .t-body h3 { margin: 0 0 .35rem; font-size: .92rem; }
+  .t-body .src { color: var(--muted); font-size: .8rem; margin-top: .35rem; }
+  /* fanout */
+  .fanout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .8rem;
+  }
+  @media (min-width: 820px) {
+    .fanout { grid-template-columns: 160px 1fr; align-items: stretch; }
+  }
+  .hub {
+    background: linear-gradient(160deg, #1e3a36, #1a2830);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+  }
+  .hub small { display: block; font-weight: 400; color: var(--muted); margin-top: .35rem; font-size: .75rem; }
+  .lanes { display: grid; gap: .55rem; }
+  .lane {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: .6rem;
+    align-items: stretch;
+  }
+  .lane-tag {
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-align: center;
+    padding: .3rem;
+  }
+  .lane-tag.copy { background: color-mix(in srgb, var(--accent) 22%, #111); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .lane-tag.sm { background: color-mix(in srgb, var(--fwk) 25%, #111); color: var(--fwk); border: 1px solid color-mix(in srgb, var(--fwk) 40%, transparent); }
+  .lane-tag.ps { background: color-mix(in srgb, var(--app) 25%, #111); color: #9bbcff; border: 1px solid color-mix(in srgb, var(--app) 40%, transparent); }
+  .lane-tag.bc { background: color-mix(in srgb, var(--nat) 25%, #111); color: #ddb0f5; border: 1px solid color-mix(in srgb, var(--nat) 40%, transparent); }
+  .lane-body {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: .55rem .75rem;
+    font-size: .85rem;
+  }
+  .lane-body .path { font-family: "IBM Plex Mono", monospace; font-size: .74rem; color: #c5d4e8; display: block; margin: .2rem 0; }
+  .lane-body .who { color: var(--muted); font-size: .78rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: .55rem .45rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: .75rem; letter-spacing: .04em; }
+  tr:hover td { background: #1c2733; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+  .tab {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-size: .8rem;
+  }
+  .tab.active {
+    color: #04201c;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .flow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    background: #0c1117;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .9rem 1rem;
+    overflow-x: auto;
+    white-space: pre;
+    color: #c8d6e5;
+    line-height: 1.45;
+  }
+  .flow .c-ok { color: var(--ok); }
+  .flow .c-warn { color: var(--warn); }
+  .flow .c-bad { color: #f0a0a6; }
+  .flow .c-mute { color: var(--muted); }
+  .flow .c-app { color: #9bbcff; }
+  .flow .c-ker { color: #f0a0a6; }
+  .grid2 { display: grid; gap: .8rem; }
+  @media (min-width: 800px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .grid3 { display: grid; gap: .8rem; }
+  @media (min-width: 900px) { .grid3 { grid-template-columns: 1fr 1fr 1fr; } }
+  .mini {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .8rem .9rem;
+  }
+  .mini h3 { margin: 0 0 .4rem; font-size: .88rem; }
+  .mini p { margin: 0; color: var(--muted); font-size: .82rem; }
+  .mini .q { color: var(--accent); font-size: .78rem; margin-bottom: .35rem; }
+  .decision {
+    display: grid;
+    gap: .55rem;
+  }
+  .d-node {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .7rem .9rem;
+    font-size: .86rem;
+  }
+  .d-node .ask { color: var(--accent); font-weight: 600; margin-bottom: .3rem; }
+  .d-yes { color: var(--ok); }
+  .d-no { color: #f0a0a6; }
+  footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem 2.5rem;
+    color: var(--muted);
+    font-size: .78rem;
+  }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Binder 架构地图 · 面试宏观指引</h1>
+  <p>把「一次跨进程调用」压成可口述的四层栈 + 调用旅程 + 风险入口。细节机制见卷 2 第 12 章；本页只做<strong>面试导航</strong>：被问到 Binder 时，先画这张图，再按题型下钻。</p>
+  <span class="badge">基线：AOSP android-17.0.0_r1 + Linux android17-6.18 (GKI)</span>
+  <span class="badge">卷 7 · 组件地图型</span>
+</header>
+
+<main>
+  <section>
+    <h2><span class="n">0</span>一句话结论</h2>
+    <div class="verdict">
+      <strong>Binder = 内核驱动上的面向对象 IPC：一次拷贝 + 内核填 UID/PID + Proxy/Stub。</strong>
+      Client 调的是本地代理；真正过进程边界的是 <code>ioctl(/dev/binder)</code> + BC/BR 事务。
+      面试答「为什么不用 socket」：安全身份不可伪造、一次拷贝、死亡通知、引用计数——四条一起说。
+      答「ANR 和 Binder」：先看主线程是否堵在 <code>BinderProxy.transactNative</code>，再分 sync 阻塞 / 线程池耗尽 / oneway 反压 / 跨进程锁。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span>四层栈：口述顺序从上到下</h2>
+    <div class="stack">
+      <div class="layer app">
+        <div class="layer-top">
+          <span class="layer-tag">L1 APP</span>
+          <h3>业务代码 / AIDL 接口调用</h3>
+        </div>
+        <p>像调本地方法：<code>IActivityManager.getContentProvider(...)</code>。持有的是 Proxy，不是远端对象本体。</p>
+        <div class="chips">
+          <span class="chip">AIDL 接口</span>
+          <span class="chip">BinderProxy</span>
+          <span class="chip">getSystemService</span>
+        </div>
+      </div>
+      <div class="arrow-down">↓ Parcel 序列化 · Stub/Proxy 由 AIDL 生成</div>
+      <div class="layer fwk">
+        <div class="layer-top">
+          <span class="layer-tag">L2 JAVA FWK</span>
+          <h3>android.os.Binder / BinderProxy · ServiceManager</h3>
+        </div>
+        <p>Java 事务入口：<code>transact()</code> → JNI；服务发现走 handle 0（ServiceManager / AIDL SM）。</p>
+        <div class="chips">
+          <span class="chip">Binder.java</span>
+          <span class="chip">BinderProxy.java</span>
+          <span class="chip">IBinder.DeathRecipient</span>
+          <span class="chip">Context.getSystemService</span>
+        </div>
+      </div>
+      <div class="arrow-down">↓ libbinder · IPCThreadState</div>
+      <div class="layer nat">
+        <div class="layer-top">
+          <span class="layer-tag">L3 NATIVE</span>
+          <h3>BpBinder / BBinder · ProcessState · IPCThreadState</h3>
+        </div>
+        <p>进程内单例 <code>ProcessState</code> 打开设备；线程局部 <code>IPCThreadState</code> 发 BC_*、收 BR_*；Server 线程池在此唤醒。</p>
+        <div class="chips">
+          <span class="chip">libbinder</span>
+          <span class="chip">BpBinder / BBinder</span>
+          <span class="chip">talkWithDriver()</span>
+          <span class="chip">joinThreadPool</span>
+        </div>
+      </div>
+      <div class="arrow-down">↓ ioctl BINDER_WRITE_READ</div>
+      <div class="layer ker">
+        <div class="layer-top">
+          <span class="layer-tag">L4 KERNEL</span>
+          <h3>/dev/binder · binder_proc / node / ref / transaction</h3>
+        </div>
+        <p>一次 <code>copy_from_user</code> 进 mmap 缓冲；调度目标线程；附加调用方 UID/PID；维护引用计数与死亡通知。</p>
+        <div class="chips">
+          <span class="chip">drivers/android/binder.c</span>
+          <span class="chip">binder_alloc.c</span>
+          <span class="chip">binderfs / Rust Binder（6.18 并存）</span>
+        </div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.82rem;margin:.85rem 0 0">
+      口述口令：<strong>App 调 Proxy → Java transact → Native IPCThreadState → 驱动 ioctl → Server Stub.onTransact</strong>。任意一层卡住，现象都可能是「等 Binder」。
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>一次同步调用的旅程（T0→T6）</h2>
+    <div class="timeline">
+      <div class="t-row">
+        <div class="t-time">T0</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>Client：Proxy.method(args)</h3>
+          AIDL Proxy 把参数写入 <code>Parcel</code>，调用 <code>mRemote.transact(CODE, data, reply, 0)</code>（flags=0 = 同步）。
+          <div class="src">frameworks/base/.../AIDL 生成 Stub.Proxy · BinderProxy.transactNative</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T1</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>Native：IPCThreadState::transact</h3>
+          组装 <code>BC_TRANSACTION</code>，经 <code>talkWithDriver</code> → <code>ioctl(BINDER_WRITE_READ)</code>。同步调用在此<strong>阻塞等待 BR_REPLY</strong>。
+          <div class="src">frameworks/native/libs/binder/IPCThreadState.cpp</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T2</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>驱动：binder_transaction</h3>
+          解析目标 <code>binder_node</code> / <code>binder_ref</code>；数据拷入目标进程 mmap 区（一次拷贝）；把工作挂到目标 <code>binder_proc</code> 的 todo；唤醒 Server 线程。
+          <div class="src">drivers/android/binder.c · binder_alloc.c</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T3</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>Server 线程池：BR_TRANSACTION</h3>
+          空闲 Binder 线程从驱动读到事务 → <code>BBinder::transact</code> → Java <code>Binder.execTransact</code> → <code>Stub.onTransact</code>。
+          <div class="src">默认池大小有限；耗尽则 Client 一直等 → ANR 经典根因</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T4</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>业务执行 onTransact / 服务实现</h3>
+          真正干活的地方。若持 AMS/WMS 大锁、做磁盘 IO、再发嵌套 sync Binder——墙上时钟全算进 Client 等待。
+          <div class="src">面试追问点：卡在「等锁」还是「等 IO」还是「嵌套 Binder」？</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T5</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>回程：BC_REPLY → BR_REPLY</h3>
+          Server 写 reply Parcel；驱动再一次路由回 Client；Client 从 <code>ioctl</code> 返回，反序列化结果。
+          <div class="src">同步路径两端对称；oneway 无 reply，见 §4 Tab</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T6</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>回到业务：方法返回</h3>
+          Client 主线程若卡在 T1–T5 &gt;5s（输入）或 &gt;10s（广播等），就进 ANR 链路。Trace 特征栈：<code>BinderProxy.transactNative</code>。
+          <div class="src">卷 4 ANR / 卷 6 E12：owner vs waiter 拆分</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>四个必背机制（扇出）</h2>
+    <div class="fanout">
+      <div class="hub">
+        Binder
+        内核契约
+        <small>面试四件套</small>
+      </div>
+      <div class="lanes">
+        <div class="lane">
+          <div class="lane-tag copy">1-COPY</div>
+          <div class="lane-body">
+            <strong>一次拷贝（mmap 共享缓冲）</strong>
+            <span class="path">Server mmap(/dev/binder) → 内核物理页 ↔ Server 用户态</span>
+            <span class="who">Client copy_from_user 一次即可；对比 socket 两次拷贝。6.18 sparse memory 默认缓冲更紧，大事务易 TTLE。</span>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-tag sm">SM</div>
+          <div class="lane-body">
+            <strong>ServiceManager = 服务黄页（handle 0）</strong>
+            <span class="path">addService / getService · 现代路径：AIDL ServiceManager</span>
+            <span class="who">先拿到 IBinder 引用，才能谈后续业务事务。SM 挂了 ≈ 系统服务发现全挂。</span>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-tag ps">P/S</div>
+          <div class="lane-body">
+            <strong>Proxy / Stub 对称</strong>
+            <span class="path">Client: BinderProxy / BpBinder　·　Server: Binder / BBinder + Stub.onTransact</span>
+            <span class="who">AIDL 生成样板代码；稳定性问题常在「业务实现」和「调用频率」，不在生成代码本身。</span>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-tag bc">BC/BR</div>
+          <div class="lane-body">
+            <strong>驱动协议：用户态命令 ↔ 驱动回复</strong>
+            <span class="path">BC_TRANSACTION / BC_REPLY / BC_REGISTER_LOOPER …</span>
+            <span class="path">BR_TRANSACTION / BR_REPLY / BR_DEAD_BINDER / BR_ONEWAY_SPAM_SUSPECT …</span>
+            <span class="who">读 debugfs / binder_logs 时按 BC·BR 对照，比瞎猜栈快。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>面试高频题型（Tab）</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="sync" type="button">同步 vs oneway</button>
+      <button class="tab" data-tab="pool" type="button">线程池</button>
+      <button class="tab" data-tab="mem" type="button">内存 / TTLE</button>
+      <button class="tab" data-tab="death" type="button">死亡通知</button>
+      <button class="tab" data-tab="risk" type="button">风险地图</button>
+      <button class="tab" data-tab="chain" type="button">源码链</button>
+    </div>
+
+    <div id="tab-sync" class="panel active">
+      <table>
+        <thead>
+          <tr><th>维度</th><th>同步（flags=0）</th><th>oneway（FLAG_ONEWAY）</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Client 行为</td>
+            <td>阻塞等到 BR_REPLY</td>
+            <td>发完即可返回（异步语义）</td>
+          </tr>
+          <tr>
+            <td>失败可见性</td>
+            <td>异常 / 超时直接打到调用方</td>
+            <td>易「静默堆积」；服务端忙时反压</td>
+          </tr>
+          <tr>
+            <td>ANR 关系</td>
+            <td>主线程 sync → 直接 ANR 候选</td>
+            <td>不堵调用方主线程，但可打满对端线程池，间接拖死别人</td>
+          </tr>
+          <tr>
+            <td>面试金句</td>
+            <td>「主线程禁止长 sync Binder」</td>
+            <td>「oneway 不是免费；看 BR_ONEWAY_SPAM_SUSPECT」</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-pool" class="panel">
+      <table>
+        <thead>
+          <tr><th>点</th><th>事实</th><th>面试怎么说</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>谁在收事务</td>
+            <td>Server 进程 Binder 线程池（<code>Binder:</code> 线程）</td>
+            <td>不是「随便一个线程」；池满则新事务排队</td>
+          </tr>
+          <tr>
+            <td>耗尽症状</td>
+            <td>Client 大面积「等 Binder」；log 可能见线程池相关异常</td>
+            <td>先查对端忙什么：锁 / IO / 嵌套调用</td>
+          </tr>
+          <tr>
+            <td>system_server</td>
+            <td>全局服务汇聚点，池压力最大</td>
+            <td>端侧 AI / 高频 getCP / 广播风暴优先怀疑 SS</td>
+          </tr>
+          <tr>
+            <td>主线程身份</td>
+            <td>App 主线程也可作为 Binder 目标（少见但致命）</td>
+            <td>主线程既发 sync 又被 sync 回调 → 死锁画像</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-mem" class="panel">
+      <table>
+        <thead>
+          <tr><th>概念</th><th>要点</th><th>翻车信号</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>事务缓冲</td>
+            <td>每进程 binder 分配区（mmap）；单事务有上限</td>
+            <td><code>TransactionTooLargeException</code></td>
+          </tr>
+          <tr>
+            <td>一次拷贝区</td>
+            <td>数据进共享页，避免二次 copy_to_user</td>
+            <td>大 Bitmap / 巨型 Bundle 跨进程</td>
+          </tr>
+          <tr>
+            <td>6.18 sparse</td>
+            <td>默认可用缓冲更「省」；历史 4MB 心智不能照搬</td>
+            <td>升级后原先「刚好能过」的大事务开始炸</td>
+          </tr>
+          <tr>
+            <td>泄漏</td>
+            <td>node/ref 不释放；fd 耗尽</td>
+            <td>debugfs nodes 单调涨；<code>Too many open files</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-death" class="panel">
+      <table>
+        <thead>
+          <tr><th>角色</th><th>机制</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>DeathRecipient</td>
+            <td>Client 对 IBinder 注册；Server 死后驱动 <code>BR_DEAD_BINDER</code></td>
+            <td>清理本地缓存、重连、避免僵尸 Proxy</td>
+          </tr>
+          <tr>
+            <td>引用计数</td>
+            <td>驱动跟踪远端 ref；归零可销毁 node</td>
+            <td>解释「为什么服务还能活 / 为什么没释放」</td>
+          </tr>
+          <tr>
+            <td>DeadObjectException</td>
+            <td>对已死 Binder 再 transact</td>
+            <td>业务必须可恢复；不能假设系统服务永生</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-risk" class="panel">
+      <table>
+        <thead>
+          <tr><th>#</th><th>风险</th><th>首查</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>主线程 sync 阻塞 → ANR</td><td>ANR trace / Perfetto binder slice</td></tr>
+          <tr><td>2</td><td>线程池耗尽</td><td>对端 Binder 线程全忙 + debugfs</td></tr>
+          <tr><td>3</td><td>TTLE / 缓冲打满</td><td>logcat TransactionTooLarge</td></tr>
+          <tr><td>4</td><td>跨进程锁（持锁发 Binder / 等 Binder 持锁）</td><td>owner/waiter 拆分（见 E12）</td></tr>
+          <tr><td>5</td><td>oneway 滥发 / 反压</td><td>BR_ONEWAY_SPAM_SUSPECT · 限流</td></tr>
+          <tr><td>6</td><td>AOSP 17 端侧 AI 高频调用</td><td>AppFunctions / SS 池打满</td></tr>
+          <tr><td>7</td><td>6.18 Rust Binder 工具兼容</td><td>Hook/eBPF 附着失败回归</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-chain" class="panel">
+      <div class="flow"><span class="c-mute">// 同步调用源码骨架（面试默写版）</span>
+<span class="c-app">Proxy.method()</span>
+  → Parcel.write* / transact(code, data, reply, 0)
+  → <span class="c-ok">BinderProxy.transactNative</span>          <span class="c-mute">// JNI</span>
+  → <span class="c-ok">IPCThreadState::transact</span>
+  → talkWithDriver() → <span class="c-ker">ioctl(BINDER_WRITE_READ)</span>
+       BC_TRANSACTION ─────────────────────┐
+                                           ▼
+                              <span class="c-ker">binder_transaction()</span>
+                              copy → target mmap
+                              wake binder thread
+                                           │
+       BR_TRANSACTION ◄────────────────────┘
+  → BBinder::transact → <span class="c-ok">Stub.onTransact</span>
+  → 业务实现
+  → BC_REPLY → BR_REPLY → Client 返回
+
+<span class="c-mute">// 关键路径对照</span>
+<span class="c-warn">frameworks/base/core/java/android/os/Binder*.java</span>
+<span class="c-warn">frameworks/native/libs/binder/IPCThreadState.cpp</span>
+<span class="c-warn">drivers/android/binder.c · binder_alloc.c</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>ANR 现场决策树（30 秒分流）</h2>
+    <div class="decision">
+      <div class="d-node">
+        <div class="ask">Q1 · 主线程栈是否含 BinderProxy.transactNative / IPCThreadState？</div>
+        <span class="d-no">否</span> → 先按纯 CPU / 锁 / IO / 消息队列堵（不一定是 Binder）<br/>
+        <span class="d-yes">是</span> → 进入 Q2（跨进程等待）
+      </div>
+      <div class="d-node">
+        <div class="ask">Q2 · 同步还是 oneway？对端是谁（system_server / 厂商进程 / App）？</div>
+        用 Perfetto binder / dumpsys activity · 记下 <code>destination</code> 与 tid
+      </div>
+      <div class="d-node">
+        <div class="ask">Q3 · 对端线程在干什么？</div>
+        <span class="d-yes">持大锁 / 跑业务</span> → 定责 <strong>owner</strong>（锁持有方或慢实现）<br/>
+        <span class="d-yes">也在等另一个 Binder</span> → 嵌套 / 环等待，继续追下一跳<br/>
+        <span class="d-yes">Binder 线程全满</span> → 池耗尽 / 风暴，查调用频率与 oneway
+      </div>
+      <div class="d-node">
+        <div class="ask">Q4 · 修复杠杆落在哪一侧？</div>
+        削调用（客户端）· 缩短临界区（服务端）· 改异步 / 批量 · 限流 oneway · 禁止主线程长 sync
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.82rem;margin:.8rem 0 0">
+      口令：<strong>waiter 不是根因</strong>。主线程「等 Binder」只说明触发面；根因在对端 owner 或调用模式。
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>三道面试口述题（可直接背）</h2>
+    <div class="grid3">
+      <div class="mini">
+        <div class="q">Q · Binder 为什么比 socket 适合 Android？</div>
+        <h3>答骨架</h3>
+        <p>① 一次拷贝；② 内核附加 UID/PID 不可伪；③ 面向对象 Proxy；④ 引用计数 + 死亡通知。移动 OS 多厂商 App，安全边界必须在内核。</p>
+      </div>
+      <div class="mini">
+        <div class="q">Q · 从 App 调到 system_server 经过什么？</div>
+        <h3>答骨架</h3>
+        <p>Proxy → Parcel → BinderProxy.transactNative → IPCThreadState → ioctl → binder 驱动路由 → SS Binder 线程 → Stub.onTransact → 服务实现 → reply 原路返回。</p>
+      </div>
+      <div class="mini">
+        <div class="q">Q · 主线程 ANR 栈在等 Binder，怎么查？</div>
+        <h3>答骨架</h3>
+        <p>确认 sync；找 destination pid/tid；看对端是持锁、IO 还是再等 Binder；定责 owner；最后才谈客户端是否不该在主线程调。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>真机 / 模拟器自证命令</h2>
+    <div class="flow"># 设备节点
+ls -l /dev/binder /dev/hwbinder /dev/vndbinder
+cat /sys/kernel/debug/binder/state | head   # 或 binderfs 路径，视内核配置
+
+# 进程 Binder 线程
+ps -A | grep Binder
+# 某 pid 的 binder 统计（路径因版本而异）
+cat /sys/kernel/debug/binder/proc/&lt;pid&gt; 2&gt;/dev/null | head
+
+# 事务过大 / 死亡
+adb logcat -b all | grep -E "TransactionTooLarge|DeadObject|binder"
+
+# Perfetto：勾选 binder 相关 atrace / ftrace
+# dumpsys：
+dumpsys activity services | head
+dumpsys binder_calls_stats 2&gt;/dev/null | head</div>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>下钻到卷 2（机制正文）</h2>
+    <div class="grid2">
+      <div class="mini">
+        <h3>地图 → 章节</h3>
+        <p>
+          总览 · 驱动 · 一次旅程 · 内存 · 线程 · 生命周期 · 风险 · 诊断 · debugfs · oneway 限流 · 厂商方案 · 节点全景 · Rust Binder
+          —— 见 <code>02-卷2-核心机制/12-Binder IPC 深度/</code>
+        </p>
+      </div>
+      <div class="mini">
+        <h3>案例 → 卷 6</h3>
+        <p>跨进程锁 × registerReceiver 类 ANR：卷 6 · 第 50 章 E12（owner/waiter 模型可直接套本页 §5）。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  生成用途：面试宏观指引 · 事实来源：Binder.java / IPCThreadState.cpp / binder.c / binder_alloc.c · 章索引：卷 2·12<br/>
+  文件：07-卷7-架构师串讲（面试专项）/binder-architecture-map.html · 姊妹图：cgroup-oomadj-cpu-io-map.html
+</footer>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

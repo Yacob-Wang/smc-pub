@@ -93,6 +93,25 @@ def to_site_href(path: str) -> str:
         if stem.endswith("/index"):
             stem = stem[: -len("index")]
         return f"{stem}/" if stem else "./"
+    # 静态资源（.html / 图片等）保持原文件名，勿加目录尾斜杠
+    # 否则 use_directory_urls 下会变成 foo.html/ 导致 404
+    static_suffixes = (
+        ".html",
+        ".htm",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".svg",
+        ".webp",
+        ".ico",
+        ".pdf",
+        ".css",
+        ".js",
+    )
+    lower = href.lower()
+    if any(lower.endswith(suf) for suf in static_suffixes):
+        return href
     if not href.endswith("/"):
         href = f"{href}/"
     return href

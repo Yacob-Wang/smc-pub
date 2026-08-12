@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>cgroup × oom_adj × CPU × IO — 调度组串联图</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a222c;
+    --panel2: #232d3a;
+    --line: #3a4a5c;
+    --text: #e8eef4;
+    --muted: #8b9aab;
+    --accent: #3dd6c3;
+    --cpu: #5b8def;
+    --io: #c27bea;
+    --mem: #e06c75;
+    --adj: #e5c07b;
+    --ok: #98c379;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "IBM Plex Sans", "Noto Sans SC", "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1a3a40 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #1e2a4a 0%, transparent 50%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    padding: 2.2rem 1.5rem 1rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header h1 {
+    font-family: "IBM Plex Serif", "Noto Serif SC", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin: 0 0 .5rem;
+    letter-spacing: -0.02em;
+  }
+  header p { color: var(--muted); margin: 0; max-width: 52rem; }
+  .badge {
+    display: inline-block;
+    margin-top: .8rem;
+    padding: .2rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: .75rem;
+    color: var(--accent);
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+  section {
+    margin-top: 1.75rem;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+  section h2 {
+    margin: 0 0 .85rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  section h2 .n {
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #04201c;
+    font-size: .8rem;
+    display: grid; place-items: center;
+    font-weight: 700;
+  }
+  .verdict {
+    border-left: 3px solid var(--accent);
+    padding: .75rem 1rem;
+    background: #142028;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 1rem;
+    font-size: .95rem;
+  }
+  .verdict strong { color: var(--accent); }
+  .timeline { display: grid; gap: 0; }
+  .t-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1.1rem 1fr;
+    gap: .85rem;
+    align-items: start;
+  }
+  .t-time {
+    text-align: right;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .78rem;
+    color: var(--accent);
+    padding-top: .35rem;
+  }
+  .t-rail {
+    position: relative;
+    width: 1.1rem;
+    display: flex;
+    justify-content: center;
+  }
+  .t-rail::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+  .t-row:first-child .t-rail::before { top: .55rem; }
+  .t-row:last-child .t-rail::before { bottom: calc(100% - .55rem); }
+  .dot {
+    width: .7rem; height: .7rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    margin-top: .45rem;
+    z-index: 1;
+    position: relative;
+  }
+  .t-body {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .7rem .9rem;
+    margin-bottom: .7rem;
+  }
+  .t-body h3 { margin: 0 0 .35rem; font-size: .92rem; }
+  .t-body code, code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .78rem;
+    background: #0c1117;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    color: #b8d4ff;
+  }
+  .t-body .src { color: var(--muted); font-size: .8rem; margin-top: .35rem; }
+  .fanout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .8rem;
+  }
+  @media (min-width: 820px) {
+    .fanout { grid-template-columns: 180px 1fr; align-items: stretch; }
+  }
+  .hub {
+    background: linear-gradient(160deg, #1e3a36, #1a2830);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+  }
+  .hub small { display: block; font-weight: 400; color: var(--muted); margin-top: .35rem; font-size: .75rem; }
+  .lanes { display: grid; gap: .55rem; }
+  .lane {
+    display: grid;
+    grid-template-columns: 5.2rem 1fr;
+    gap: .6rem;
+    align-items: stretch;
+  }
+  .lane-tag {
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .lane-tag.adj { background: color-mix(in srgb, var(--adj) 25%, #111); color: var(--adj); border: 1px solid color-mix(in srgb, var(--adj) 40%, transparent); }
+  .lane-tag.cpu { background: color-mix(in srgb, var(--cpu) 25%, #111); color: #9bbcff; border: 1px solid color-mix(in srgb, var(--cpu) 40%, transparent); }
+  .lane-tag.io  { background: color-mix(in srgb, var(--io) 25%, #111); color: #ddb0f5; border: 1px solid color-mix(in srgb, var(--io) 40%, transparent); }
+  .lane-tag.mem { background: color-mix(in srgb, var(--mem) 25%, #111); color: #f0a0a6; border: 1px solid color-mix(in srgb, var(--mem) 40%, transparent); }
+  .lane-body {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: .55rem .75rem;
+    font-size: .85rem;
+  }
+  .lane-body .path { font-family: "IBM Plex Mono", monospace; font-size: .74rem; color: #c5d4e8; display: block; margin: .2rem 0; }
+  .lane-body .who { color: var(--muted); font-size: .78rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: .55rem .45rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: .75rem; letter-spacing: .04em; }
+  tr:hover td { background: #1c2733; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+  .tab {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-size: .8rem;
+  }
+  .tab.active {
+    color: #04201c;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .flow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    background: #0c1117;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .9rem 1rem;
+    overflow-x: auto;
+    white-space: pre;
+    color: #c8d6e5;
+    line-height: 1.45;
+  }
+  .flow .c-adj { color: var(--adj); }
+  .flow .c-cpu { color: #9bbcff; }
+  .flow .c-io { color: #ddb0f5; }
+  .flow .c-ok { color: var(--ok); }
+  .flow .c-mute { color: var(--muted); }
+  .grid2 { display: grid; gap: .8rem; }
+  @media (min-width: 800px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .mini {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .8rem .9rem;
+  }
+  .mini h3 { margin: 0 0 .4rem; font-size: .88rem; }
+  .mini p { margin: 0; color: var(--muted); font-size: .82rem; }
+  .compare { display: grid; gap: .5rem; }
+  .cmp {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 1fr 1fr;
+    gap: .4rem;
+    font-size: .78rem;
+  }
+  @media (max-width: 700px) { .cmp { grid-template-columns: 1fr; } }
+  .cmp > div {
+    background: #141c24;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: .5rem .6rem;
+  }
+  .cmp .h { color: var(--muted); font-size: .7rem; margin-bottom: .2rem; }
+  footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem 2.5rem;
+    color: var(--muted);
+    font-size: .78rem;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>cgroup 如何把进程 · CPU · IO 串成调度组</h1>
+  <p>以 <strong>OomAdj 时机</strong> 为主轴：一次组件状态变化，Framework 并行写出多组节点；CPU/IO/内存不是同一个文件，但同属一轮「调度意图落地」。基于 AOSP OomAdjuster / libprocessgroup / BFQ / CFS 源码事实。</p>
+  <span class="badge">基线对照：AOSP 17 · GKI · Android 模拟器 /dev/cpuctl + /dev/blkio</span>
+</header>
+
+<main>
+  <section>
+    <h2><span class="n">0</span>一句话结论</h2>
+    <div class="verdict">
+      <strong>调度组不是一个节点，而是同一次 OomAdj 打出的一组迁移动作。</strong>
+      <code>oom_adj</code> 管「内存紧时杀谁」；
+      <code>setProcessGroup</code> 经 <code>task_profiles</code> 把进程迁入
+      <code>/dev/cpuctl/*</code>（时间片）、
+      <code>/dev/cpuset/*</code>（绑核）、
+      <code>/dev/blkio/*</code>（IO 权重）。
+      内核没有用户态监听器——写 <code>tasks</code> 时 cgroup 子系统立刻改 <code>task_group</code>，CFS/BFQ 在调度路径里读。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span>时机主线：从组件变化到三类调度</h2>
+    <div class="timeline">
+      <div class="t-row">
+        <div class="t-time">T0</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>四大组件 / 可见性 / 绑定关系变化</h3>
+          Activity resume、Service start/bind、Broadcast 投递、Provider 被用、切后台…
+          <div class="src">触发点：AMS 生命周期路径 → updateOomAdj*</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T1</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>OomAdjuster.computeOomAdjLSP()</h3>
+          算出三元组：<code>adj</code> + <code>procState</code> + <code>schedGroup</code>
+          （例如 TOP → SCHED_GROUP_TOP_APP；cached → SCHED_GROUP_BACKGROUND）
+          <div class="src">源码：frameworks/base/.../am/OomAdjuster.java</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T2</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>applyOomAdjLSP() — 并行落地（文件节点不同）</h3>
+          ① 写 <code>/proc/&lt;pid&gt;/oom_score_adj</code><br/>
+          ② 若 schedGroup 变化 → <code>setAppAndChildProcessGroup</code> → <code>Process.setProcessGroup</code>
+          <div class="src">同一次 apply，两条出口：杀优先级 vs 调度组迁移</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T3</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>libprocessgroup：task_profiles 展开</h3>
+          <code>set_sched_policy</code> → SCHED_SP_*　｜　<code>set_cpuset_policy</code> → CPUSET_SP_*
+          <br/>JoinCgroup 写 <code>/dev/cpuctl/&lt;组&gt;/tasks</code>、<code>/dev/cpuset/&lt;组&gt;/tasks</code>、<code>/dev/blkio/...</code>
+          <div class="src">system/core/libprocessgroup/{sched_policy.cpp, profiles/task_profiles.json}</div>
+        </div>
+      </div>
+      <div class="t-row">
+        <div class="t-time">T4</div>
+        <div class="t-rail"><div class="dot"></div></div>
+        <div class="t-body">
+          <h3>内核消费（无用户态 listener）</h3>
+          CFS 读 <code>task_group-&gt;shares</code> / uclamp　·　BFQ 读 <code>bfq_group</code> weight　·　LMKD 读 oom_score_adj
+          <div class="src">kernel/sched/fair.c · block/bfq-*.c · lmkd</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>同一次 OomAdj 的扇出：调度组如何串起来</h2>
+    <div class="fanout">
+      <div class="hub">
+        OomAdj
+        apply
+        <small>adj + schedGroup</small>
+      </div>
+      <div class="lanes">
+        <div class="lane">
+          <div class="lane-tag adj">ADJ</div>
+          <div class="lane-body">
+            <strong>内存杀优先级（不是 CPU/IO 份额）</strong>
+            <span class="path">写入：/proc/&lt;pid&gt;/oom_score_adj</span>
+            <span class="who">写入者：OomAdjuster　·　消费者：LMKD</span>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-tag cpu">CPU</div>
+          <div class="lane-body">
+            <strong>时间片 + 绑核 + uclamp</strong>
+            <span class="path">迁入：/dev/cpuctl/{top-app,foreground,background}/tasks</span>
+            <span class="path">绑核：/dev/cpuset/{top-app,foreground,background}/tasks · cpus</span>
+            <span class="path">份额文件（开机 init）：cpu.shares · cpu.uclamp.min/max</span>
+            <span class="who">写入者：setProcessGroup → SetTaskProfiles　·　消费者：CFS + cpufreq</span>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-tag io">IO</div>
+          <div class="lane-body">
+            <strong>BFQ 权重（二档模型）</strong>
+            <span class="path">后台：/dev/blkio/background/tasks（LowIoPriority）</span>
+            <span class="path">前台/普通：留在 /dev/blkio 根（High/MaxIoPriority，Path=""）</span>
+            <span class="path">权重：/dev/blkio/background/blkio.bfq.weight（init 写好）</span>
+            <span class="who">写入者：同一套 profiles　·　消费者：BFQ bfq_select_queue / B-WF2Q+</span>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-tag mem">MEMCG</div>
+          <div class="lane-body">
+            <strong>内存账本（另一棵树，不靠 schedGroup）</strong>
+            <span class="path">常见：/sys/fs/cgroup/apps/uid_*/pid_* · memory.current/max</span>
+            <span class="who">与 sched 组相关但不同路径；OomAdj 改的是杀优先级，不是把 memcg 迁进 top-app</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>按维度看：节点 · 谁写 · 谁用</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="cpu" type="button">CPU</button>
+      <button class="tab" data-tab="io" type="button">IO</button>
+      <button class="tab" data-tab="adj" type="button">oom_adj</button>
+      <button class="tab" data-tab="src" type="button">源码调用链</button>
+    </div>
+
+    <div id="tab-cpu" class="panel active">
+      <table>
+        <thead>
+          <tr><th>节点</th><th>何时写</th><th>谁写</th><th>如何起作用</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/dev/cpuctl/&lt;组&gt;/tasks</code></td>
+            <td>schedGroup 变化时</td>
+            <td>libprocessgroup JoinCgroup(cpu)</td>
+            <td>task 挂到该组 task_group；CFS 按组 shares 算 vruntime</td>
+          </tr>
+          <tr>
+            <td><code>.../cpu.shares</code></td>
+            <td>开机 init（通常）</td>
+            <td>init.rc / 厂商 overlay</td>
+            <td>task_group-&gt;shares → fair.c 组调度权重</td>
+          </tr>
+          <tr>
+            <td><code>.../cpu.uclamp.*</code></td>
+            <td>开机或厂商调参</td>
+            <td>init / powerhal</td>
+            <td>夹紧 util → schedutil 选频 / 偏置 big.LITTLE</td>
+          </tr>
+          <tr>
+            <td><code>/dev/cpuset/&lt;组&gt;/tasks</code> + <code>cpus</code></td>
+            <td>同一次 setProcessGroup</td>
+            <td>CPUSET_SP_* profiles</td>
+            <td>限制可运行 CPU 集合（绑核）</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="color:var(--muted);font-size:.82rem;margin:.7rem 0 0">
+        注意：运行时 FWK <strong>迁进程</strong>，一般不反复改 shares。模拟器上各组 shares 可能都是 1024，真机常压低 background。
+      </p>
+    </div>
+
+    <div id="tab-io" class="panel">
+      <table>
+        <thead>
+          <tr><th>节点</th><th>何时写</th><th>谁写</th><th>如何起作用</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/dev/blkio/background/tasks</code></td>
+            <td>进入 BACKGROUND sched 组</td>
+            <td>LowIoPriority → JoinCgroup(blkio, background)</td>
+            <td>bio 归属低权 bfq_group</td>
+          </tr>
+          <tr>
+            <td><code>/dev/blkio</code> 根（无子目录名）</td>
+            <td>TOP/FOREGROUND 等</td>
+            <td>High/MaxIoPriority → Path=""</td>
+            <td>默认/高 IO 档；AOSP 故意不建 foreground/top-app 子目录</td>
+          </tr>
+          <tr>
+            <td><code>blkio.bfq.weight</code></td>
+            <td>开机</td>
+            <td>init.rc（如 background=10）</td>
+            <td>BFQ：finish = start + service/weight，高权重多带宽</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="color:var(--muted);font-size:.82rem;margin:.7rem 0 0">
+        所以 <code>ls /dev/blkio</code> 只有 <code>background</code>：二档模型——根=正常，background=降权。
+      </p>
+    </div>
+
+    <div id="tab-adj" class="panel">
+      <table>
+        <thead>
+          <tr><th>节点</th><th>何时写</th><th>谁写</th><th>如何起作用</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/proc/&lt;pid&gt;/oom_score_adj</code></td>
+            <td>每次 applyOomAdj 且 adj 变化</td>
+            <td>OomAdjuster / native setOomAdj</td>
+            <td>LMKD 在内存压力下按 adj 决定杀谁；BFQ/CFS 不读它</td>
+          </tr>
+          <tr>
+            <td>memcg <code>memory.*</code></td>
+            <td>进程创建 / 厂商策略</td>
+            <td>libprocessgroup createProcessGroup 等</td>
+            <td>记账与限额；与 THREAD_GROUP_* 不是同一映射</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-src" class="panel">
+      <div class="flow"><span class="c-mute">// 源码事实调用链（节选）</span>
+<span class="c-ok">OomAdjuster.applyOomAdjLSP()</span>
+  ├─ setOomAdj(pid, uid, curAdj)          <span class="c-adj">→ /proc/pid/oom_score_adj</span>
+  └─ if (setSchedGroup != curSchedGroup)
+       switch (TOP_APP / BACKGROUND / ...)
+       setAppAndChildProcessGroup(app, THREAD_GROUP_*)
+         → Process.setProcessGroup(pid, group)
+           → JNI android_os_Process_setProcessGroup
+             ├─ set_cpuset_policy(tid, sp)   <span class="c-cpu">→ CPUSET_SP_*</span>
+             └─ set_sched_policy(tid, sp)    <span class="c-cpu">→ SCHED_SP_*</span>
+                  └─ SetTaskProfiles(...)
+                       ├─ JoinCgroup(cpu, top-app|foreground|background)
+                       ├─ JoinCgroup(cpuset, ...)
+                       └─ JoinCgroup(blkio, background|"")  <span class="c-io">→ IO 档</span>
+
+<span class="c-mute">// 内核侧（无 listener）</span>
+echo tid &gt; .../tasks  →  cgroup attach
+  CFS:  fair.c 用 task_group.shares / uclamp
+  BFQ:  bfq_bio_bfqg(bio) → weight → bfq_dispatch_request</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>schedGroup → 三控制器对照</h2>
+    <div class="compare">
+      <div class="cmp">
+        <div><div class="h">SCHED 组</div><strong>TOP_APP</strong></div>
+        <div><div class="h">cpuctl</div>top-app<br/><span style="color:var(--muted)">MaxPerformance</span></div>
+        <div><div class="h">cpuset</div>top-app<br/><span style="color:var(--muted)">ProcessCapacityMax</span></div>
+        <div><div class="h">blkio</div>根组 Path=""<br/><span style="color:var(--muted)">MaxIoPriority</span></div>
+      </div>
+      <div class="cmp">
+        <div><div class="h">SCHED 组</div><strong>FOREGROUND / DEFAULT</strong></div>
+        <div><div class="h">cpuctl</div>foreground / system<br/><span style="color:var(--muted)">HighPerformance</span></div>
+        <div><div class="h">cpuset</div>foreground<br/><span style="color:var(--muted)">ProcessCapacityHigh</span></div>
+        <div><div class="h">blkio</div>根组 Path=""<br/><span style="color:var(--muted)">HighIoPriority</span></div>
+      </div>
+      <div class="cmp">
+        <div><div class="h">SCHED 组</div><strong>BACKGROUND</strong></div>
+        <div><div class="h">cpuctl</div>background<br/><span style="color:var(--muted)">HighEnergySaving</span></div>
+        <div><div class="h">cpuset</div>background<br/><span style="color:var(--muted)">ProcessCapacityLow</span></div>
+        <div><div class="h">blkio</div><strong>background</strong><br/><span style="color:var(--muted)">LowIoPriority</span></div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.82rem;margin:.8rem 0 0">
+      四大组件本身不直接选 blkio；它们改变进程状态 → 算出 schedGroup → 上表三列一起动。同一进程内 Activity/Service 共用一套组。
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>场景：A 前台 / B 后台几乎同时发 IO+CPU</h2>
+    <div class="grid2">
+      <div class="mini">
+        <h3>错误直觉</h3>
+        <p>B 先到软队列 → 先调度；调度器去读 oom_adj 发现 A 是 UI 就插队。</p>
+      </div>
+      <div class="mini">
+        <h3>源码事实</h3>
+        <p>A 早已在 cpuctl/top-app + blkio 根；B 在 background。CFS/BFQ 只看当前 cgroup 权重，不看 adj。B 先到不等于先 dispatch。</p>
+      </div>
+    </div>
+    <div class="flow" style="margin-top:.8rem"><span class="c-mute"># 进程早已分组（切前后台时写好）</span>
+A: cpu:/top-app     cpuset:/top-app     blkio:/
+B: cpu:/background  cpuset:/background  blkio:/background
+
+<span class="c-mute"># 几乎同时发起请求</span>
+B 的 bio/rq 入 BFQ 软队列（低 weight）
+A 的 bio/rq 入 BFQ 软队列（根组高 weight）
+<span class="c-io">bfq_dispatch_request → 按 weight 选队，不是 FIFO</span>
+
+CPU 同理：CFS 按 <span class="c-cpu">cpuctl 组 shares/uclamp</span> 分配时间片
+oom_adj 只影响 <span class="c-adj">稍后内存紧时 LMKD 先杀谁</span></div>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>真机自证命令</h2>
+    <div class="flow"># 1) 前台包
+pid=$(pidof -s &lt;pkg&gt;)
+cat /proc/$pid/cgroup
+cat /proc/$pid/oom_score_adj
+
+# 2) CPU 组参数
+cat /dev/cpuctl/top-app/cpu.shares
+cat /dev/cpuctl/background/cpu.shares
+cat /dev/cpuset/background/cpus
+
+# 3) IO 组
+cat /dev/blkio/background/blkio.bfq.weight
+cat /dev/blkio/background/cgroup.procs
+
+# 4) 切后台后再看 cgroup 是否变成 background</div>
+  </section>
+</main>
+
+<footer>
+  生成用途：面试/排查串联图 · 事实来源：OomAdjuster.java · android_util_Process.cpp · sched_policy.cpp · task_profiles.json · init.rc(blkio) · block/bfq-*.c · kernel/sched/fair.c<br/>
+  文件：07-卷7-架构师串讲（面试专项）/cgroup-oomadj-cpu-io-map.html
+</footer>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

@@ -49,11 +49,23 @@
        ↓ 给 05 提供"5 段诊断 + 10 优化手段"的可执行方法
 ```
 
+## 面试宏观 HTML 地图
+
+浏览器直接打开（不依赖 mkdocs）：
+
+| 文件 | 面试用途 |
+|------|---------|
+| [binder-architecture-map.html](binder-architecture-map.html) | Binder 四层栈 · T0–T6 调用旅程 · sync/oneway/线程池 Tab · ANR 30 秒分流 · 三道口述题 |
+| [cgroup-oomadj-cpu-io-map.html](cgroup-oomadj-cpu-io-map.html) | OomAdj 如何并行落地 CPU/IO/oom_score_adj |
+
+> Binder 机制正文仍在卷 2 第 12 章；本图只做「开口第一张图」，避免面试时从细节堆里找入口。
+
 ## 阅读路径
 
-- **面试准备**：按 04 → 05 → 01 → 02 → 03 顺序读，04/05 先建立组件地图和可观测性矩阵，01-03 按症状深挖
+- **面试准备**：先刷两张 HTML 地图（Binder / cgroup），再按 04 → 05 → 01 → 02 → 03 读文；04/05 建组件与可观测性，01-03 按症状深挖
 - **现场排查**：直接定位到对应篇，按"症状归因表"对号入座
 - **架构演进**：第 3 篇末尾"心法 3 条"覆盖 3 篇通用思考框架
+- **配套图示**：[cgroup × oom_adj × CPU × IO 调度组串联图](cgroup-oomadj-cpu-io-map.html)（独立 HTML，Pages 可直开）
 
 ## 不重复内容
 

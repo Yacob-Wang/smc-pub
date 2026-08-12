@@ -323,7 +323,28 @@ def _series_list_items(
                 repo_root=REPO_ROOT,
             )
         )
+    # 同目录配套 HTML 图示（静态页，不经 Markdown 渲染）
+    for html_path in sorted(target_dir.glob("*.html"), key=lambda p: p.name.lower()):
+        title = _companion_html_title(html_path)
+        items.append(
+            ArticleListItem(
+                href=f"{link_prefix}{html_path.name}",
+                title=title,
+                index="图",
+                summary="交互图示 · 独立 HTML",
+            )
+        )
     return items
+
+
+_COMPANION_HTML_TITLES: dict[str, str] = {
+    "cgroup-oomadj-cpu-io-map.html": "cgroup × oom_adj × CPU × IO 调度组串联图",
+    "binder-architecture-map.html": "Binder 架构地图（面试宏观）",
+}
+
+
+def _companion_html_title(path: Path) -> str:
+    return _COMPANION_HTML_TITLES.get(path.name, path.stem)
 
 
 def _article_list_items(dir_path: Path) -> list[ArticleListItem]:

@@ -268,7 +268,7 @@ META_NAME_PATTERNS = [
     re.compile(r".*校准报告.*\.md$", re.I),
 ]
 
-ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico"}
+ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".html"}
 
 
 def is_meta_file(path: Path | str) -> bool:

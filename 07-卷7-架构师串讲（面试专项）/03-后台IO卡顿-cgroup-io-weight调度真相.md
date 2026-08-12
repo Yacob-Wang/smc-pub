@@ -70,6 +70,8 @@ IO 维度：主线程 read() 阻塞 3s（基线 200ms）
 
 ### §2.1 adj 切换的时序（top-app → background）
 
+> 交互全景（同一次 OomAdj 如何扇出 CPU/IO）：[cgroup × oom_adj × CPU × IO 调度组串联图](../cgroup-oomadj-cpu-io-map.html)
+
 ```
 [T0] 用户按 Home 键
 [T1] Activity onPause
