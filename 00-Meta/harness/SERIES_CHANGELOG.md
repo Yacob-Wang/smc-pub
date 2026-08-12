@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · site · 作品页挂载隐藏版「版本整机状态分析」
+- **路径**：`00-Meta/web/about/assets/p/va-kl4-20260122/` · `report-va-kl4.md` · `works.md`
+- **动作**：入库 KL4 整机状态分析静态 HTML（summary / ANR 明细 / package_details / Jira 报告）；冷门路径 + `not_in_nav` + search exclude + robots noindex；仅作品页留入口
+- **摘要**：知链可看，大众导航/搜索摸不到
+- **关联**：about/works · LogInsight 版本分析
+
 ### 2026-08-12 · series · 能力地图族改为高密度单页表
 - **路径**：`ams-components-map.html` + `activity/service/broadcast/provider-capability-map.html`；壳页 12–16
 - **动作**：去掉左侧点选/三 Tab；改为「能力总表全量 8 列 + 消费矩阵 + 稳定性速查」同屏；AMS 支持过滤；矩阵悬停 title 看供给说明
