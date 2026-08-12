@@ -1,7 +1,7 @@
 # 26.9 平台特有调试工具-MTK-mmstat-ion-dmabuf-gpu-memory 解读
 
 > **本篇定位**:04-卷4/26 章 9 篇 · 调查工具书第 3 篇,补 26.7/26.8/15 章全章未覆盖的「vendor 平台怎么说」维度——Pixel/AOSP 调通后必须再过这关才能上产线。
-> **工程基线**:AOSP 17.0.0_r1 + Linux `android17-6.18` GKI + **MTK 天玑 9200(Transsion Infinix X6887 主线)** / 高通 SM8550 / 三星 Exynos 简述;**强依赖**:15.05 Native 堆 / 26.7 proc / 26.8 dumpsys。
+> **工程基线**:AOSP 17.0.0_r1 + Linux `android17-6.18` GKI + **MTK 天玑 9200(某OEM OemSeries SAMPLE-DEV 主线)** / 高通 SM8550 / 三星 Exynos 简述;**强依赖**:15.05 Native 堆 / 26.7 proc / 26.8 dumpsys。
 > **实战样本**:同 26.7/26.8(0xffffff13 抓取),`mmstat2` 45KB 时间序列 + 13 个 0 字节 vendor 文件,见 §2.4-2.5 / §6。
 
 <!-- AUTHOR_ONLY:START -->

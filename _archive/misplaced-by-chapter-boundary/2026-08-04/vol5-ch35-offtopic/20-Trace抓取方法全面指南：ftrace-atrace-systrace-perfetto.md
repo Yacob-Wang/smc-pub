@@ -592,13 +592,13 @@ adb shell perfetto -o /data/misc/perfetto-traces/trace.pb -t 10s sched/sched_swi
 adb shell perfetto -o /data/misc/perfetto-traces/ptrace-block.pb -t 10s sched/sched_switch sched/sched_waking block/*
 
 # 拉取文件
-adb pull /data/misc/perfetto-traces/ptrace-block.pb  D:\Users\jiabo.wang\Desktop\IO-SOP\LI9
+adb pull /data/misc/perfetto-traces/ptrace-block.pb  D:\Users\demo.user\Desktop\IO-SOP\LI9
 ```
 
 **完整 Block 事件抓取命令**：
 
 ```bash
-adb shell perfetto -o /data/misc/perfetto-traces/ptrace-block.pb -t 10s sched/sched_switch sched/sched_waking block/* && adb pull /data/misc/perfetto-traces/ptrace-block.pb  D:\Users\jiabo.wang\Desktop\IO-SOP\LI9
+adb shell perfetto -o /data/misc/perfetto-traces/ptrace-block.pb -t 10s sched/sched_switch sched/sched_waking block/* && adb pull /data/misc/perfetto-traces/ptrace-block.pb  D:\Users\demo.user\Desktop\IO-SOP\LI9
 ```
 
 ### 5.4 方式二：配置文件方式

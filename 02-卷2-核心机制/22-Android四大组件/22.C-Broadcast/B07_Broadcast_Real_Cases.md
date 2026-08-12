@@ -95,8 +95,8 @@
 
 #### 3.2.1 E12:冷开机 phone 主线程 ANR 22.4s（v1 时期真实抓取）
 
-**📌 数据来源**：v1 时期真实 trace 文件 `TECNO_CN6c_16_W_Perfetto_20260715160117.perfetto`  
-**📌 设备**：TECNO Android 16 OEM + AOSP 17 模拟器对照  
+**📌 数据来源**：v1 时期真实 trace 文件 `OemBrand_CN6c_16_W_Perfetto_20260715160117.perfetto`  
+**📌 设备**：OemBrand Android 16 OEM + AOSP 17 模拟器对照  
 **📌 ANR 进程**：`com.android.phone` **pid=4308**
 
 **完整时间线**：
@@ -853,7 +853,7 @@ ls -la $OUTDIR/
 |------|---------|------|
 | C01 RECEIVER_EXPORTED 崩溃栈 | Flutter issue #131180 | 2024 |
 | C03 PendingIntent 崩溃栈 | v1 时期真实抓取 | 2021-2022 |
-| E12 phone ANR 22.4s | TECNO + AOSP 17 模拟器 | 2026-07-15 |
+| E12 phone ANR 22.4s | OemBrand + AOSP 17 模拟器 | 2026-07-15 |
 | C05/C07/C08 实测 | v1 时期 OPPO Find X8 等 | 2026 |
 | 其余案例 | 通用经验 + 公开数据 | 长期积累 |
 

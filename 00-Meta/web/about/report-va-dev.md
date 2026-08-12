@@ -1,5 +1,5 @@
 ---
-title: 版本整机状态分析 · KL4
+title: 版本整机状态分析 · DEV
 not_in_nav: true
 search:
   exclude: true
@@ -12,7 +12,7 @@ meta:
     content: noindex, nofollow
 ---
 
-# 版本整机状态分析 · KL4
+# 版本整机状态分析 · DEV
 
 [← 返回作品](works.md)
 
@@ -20,21 +20,21 @@ meta:
 
 | 项 | 值 |
 |:---|:---|
-| 版本 | `KL4-…-251110V4208` |
+| 版本 | `DEV-…-251110V4208` |
 | 分析时间 | 2026-01-22 20:24:44 |
-| 入口 | [打开 summary 全页](../assets/p/va-kl4-20260122/summary.html) |
+| 入口 | [打开 summary 全页](../assets/p/va-dev-20260122/summary.html) |
 
 附属页（summary 内链也会打开）：
 
-- [ANR in 明细](../assets/p/va-kl4-20260122/anr_in_list.html)
-- [AM ANR 明细](../assets/p/va-kl4-20260122/am_anr_list.html)
-- [Jira ID 报告](../assets/p/va-kl4-20260122/jira_id_report.html)
+- [ANR in 明细](../assets/p/va-dev-20260122/anr_in_list.html)
+- [AM ANR 明细](../assets/p/va-dev-20260122/am_anr_list.html)
+- [Jira ID 报告](../assets/p/va-dev-20260122/jira_id_report.html)
 
 <div class="jk-report" markdown="0">
   <iframe
     class="jk-report-frame"
-    src="../assets/p/va-kl4-20260122/summary.html"
-    title="KL4 版本整机状态分析"
+    src="../assets/p/va-dev-20260122/summary.html"
+    title="DEV 版本整机状态分析"
     loading="lazy"
   ></iframe>
 </div>

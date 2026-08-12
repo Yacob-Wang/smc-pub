@@ -272,17 +272,17 @@ MODULES_ORDER=android/gki_aarch64_modules
 # 查看 System DLKM 列表
 cd ../common
 cat android/gki_system_dlkm_modules
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_system_dlkm_modules
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_system_dlkm_modules
 drivers/block/zram/zram.ko
 mm/zsmalloc.ko
 
 # 查看 GKI 模块列表
 cat android/gki_aarch64_modules
 
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_system_dlkm_modules
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_system_dlkm_modules
 drivers/block/zram/zram.ko
 mm/zsmalloc.ko
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_aarch64_modules
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_aarch64_modules
 mm/zsmalloc.ko
 drivers/block/zram/zram.ko
 
@@ -292,16 +292,16 @@ ls mm/zsmalloc.*
 ```
 
 ```powershell
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_system_dlkm_modules
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_system_dlkm_modules
 drivers/block/zram/zram.ko
 mm/zsmalloc.ko
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_aarch64_modules
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ cat android/gki_aarch64_modules
 mm/zsmalloc.ko
 drivers/block/zram/zram.ko
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ ^C
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ ls drivers/block/zram/
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ ^C
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ ls drivers/block/zram/
 Kconfig  Makefile  zcomp.c  zcomp.h  zram_dedup.c  zram_dedup.h  zram_drv.c  zram_drv.h
-jiabo.wang@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ ls mm/zsmalloc.*
+demo.user@build-0-158:~/kl4vnd/bsp/kernel5.15/kernel5.15$ ls mm/zsmalloc.*
 mm/zsmalloc.c
 ```
 

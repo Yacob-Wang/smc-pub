@@ -5,6 +5,12 @@
 
 ## 最新
 
+### 2026-08-12 · site · 全库脱敏（本机用户名 + 某OEM/品牌指纹）
+- **路径**：正文 / about / 版本分析静态报告 / 简历；脚本 `00-Meta/scripts/desensitize_repo.py`
+- **动作**：本机 Windows 用户路径→`demo.user`；厂商名/品牌/`com.<vendor>.*`/内网单号前缀等替换为 OEM/CASE 占位；冷门路径改 `va-dev-20260122`
+- **摘要**：公开站与仓库正文去掉个人路径与厂商明文指纹（不含 git history）
+- **关联**：about/works · 隐私
+
 ### 2026-08-12 · series · 新增 WMS 能力地图 · 架构师视角
 - **路径**：`wms-components-map.html` · `18-WMS能力地图.md`；同卷 `index.md`
 - **动作**：WMS 第一张架构师视角图（与 12-AMS 同款体例）。8 节：① 5 大架构责任分组（户口/调度/显示/治理/桥）② 架构坐标（system_server 同心圆 + 责任-能力-运行时对照）③ 6 代历史演进（Froyo → Q-R 关键分水岭 → AOSP 17 多窗口生态）④ 12 项能力总表（含架构责任列 + 架构师为什么保留）⑤ 8×12 消费矩阵 ⑥ 5 个「为什么这么设计」决策树（含焦点在 WMS 真相源 / SurfaceControl Java-Surface C++ 职责切分 / BLAST 异步合成 / TaskOrganizer 多窗口解耦 / WMS 持锁放大 ANR）⑦ 6 项稳定性速查（焦点丢失 / Window 泄漏 / Surface 泄漏 / 动画卡死 / WMS 持锁 / BLAST 卡住）⑧ 7 大不可替代性论证（AMS/IMS/SurfaceFlinger/App/PMS/Power/Launcher）
@@ -18,8 +24,8 @@
 - **关联**：卷7 · 卷1·9 · 卷2·13/15/22 · E12
 
 ### 2026-08-12 · site · 作品页挂载隐藏版「版本整机状态分析」
-- **路径**：`00-Meta/web/about/assets/p/va-kl4-20260122/` · `report-va-kl4.md` · `works.md`
-- **动作**：入库 KL4 整机状态分析静态 HTML（summary / ANR 明细 / package_details / Jira 报告）；冷门路径 + `not_in_nav` + search exclude + robots noindex；仅作品页留入口
+- **路径**：`00-Meta/web/about/assets/p/va-dev-20260122/` · `report-va-dev.md` · `works.md`
+- **动作**：入库 DEV 整机状态分析静态 HTML（summary / ANR 明细 / package_details / Jira 报告）；冷门路径 + `not_in_nav` + search exclude + robots noindex；仅作品页留入口
 - **摘要**：知链可看，大众导航/搜索摸不到
 - **关联**：about/works · LogInsight 版本分析
 
@@ -127,7 +133,7 @@
 ### 2026-08-12 · series · 卷6·50 E12 冷开机 phone ANR（AMS 锁 × registerReceiver）
 - **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`；同章 `index.md`；`04-卷4/31-ANR 深度/index.md`（案例深链）
 - **动作**：落盘疑难案例——Trace2 定责主线程 sync `registerReceiverWithFeature` 为触发、解锁窗 GMS/自研 bind·getCP 为环境根因；澄清 `startPersistentApps` 在 `USER_UNLOCKED` 前、AdsId 不可 ban；AOSP17 模拟器对照；章索引从骨架改为撰写中
-- **摘要**：对应现场 TECNO 冷开 phone ANR 调查结论，供 oncall 复用 Perfetto owner/waiter 拆分模型
+- **摘要**：对应现场 OemBrand 冷开 phone ANR 调查结论，供 oncall 复用 Perfetto owner/waiter 拆分模型
 - **关联**：LT-001
 
 ### 2026-08-11 · ci · 修复 Pages preamble 自检（Watchdog/S01 v6 夹具）
@@ -194,7 +200,7 @@
     - **26.13 APM SDK 内存采集与自动化监控脚本(收口子篇)**(22.6 KB / 23.2K 字符 · 616 行):APM 4 大模块(数据采集/数据上报/数据存储/告警触发)+ 3 个可复制监控脚本(`dumpsys_meminfo_diff.py` 内存涨速监控/`proc_vmstat_monitor.sh` 系统级压力监控/`apm_server.py` 服务端告警)+ 5 大监控指标(进程 PSS 涨速/系统 MemAvailable/Swap 比率/GC 频率/CmaFree)+ Prometheus + Grafana 集成示例
   - **第四部分 真机调试实战系列(26.20-26.23,DO 复现+抓取+分析+修复)**
     - **26.20 真机调试实战-1-内存泄漏复现与全流程抓取分析(Bitmap)**(24.1 KB / 24.7K 字符 · 780 行):实战 1 — 30 分钟完整闭环。复现:开发故意构造 Bitmap 泄漏 Activity(`onDestroy` 不释放静态字段 Bitmap)+ 5 件套采集 + `am dumpheap` 触发堆转储 + MAT 分析发现 `MainActivity.mBitmap` 强引用链 + 4 大修复方案(WeakReference/onTrimMemory/LruCache/Glide)+ 修复前后 dumpsys meminfo 对比
-    - **26.21 真机调试实战-2-adj 误配复现与进程被杀链路分析(0xffffff13 kolun 案例)**(18.8 KB / 19.3K 字符 · 742 行):实战 2 — 用 0xffffff13 真实数据演练。`com.transsion.kolun.aiservice` 12% Bnd Fgs → 复现 vendor service adj 误配 + lmkd 6 步判定链路追踪 + `dumpsys meminfo` Bnd Fgs 组异常 + 修复方向(`foregroundServiceType` 改 `dataSync`/`mediaPlayback`)+ OEM 反馈模板
+    - **26.21 真机调试实战-2-adj 误配复现与进程被杀链路分析(0xffffff13 oemai 案例)**(18.8 KB / 19.3K 字符 · 742 行):实战 2 — 用 0xffffff13 真实数据演练。`com.oem.aiservice` 12% Bnd Fgs → 复现 vendor service adj 误配 + lmkd 6 步判定链路追踪 + `dumpsys meminfo` Bnd Fgs 组异常 + 修复方向(`foregroundServiceType` 改 `dataSync`/`mediaPlayback`)+ OEM 反馈模板
     - **26.22 真机调试实战-3-Native 泄漏复现与 scudo-ION 分析**(24.9 KB / 25.5K 字符 · 800 行):实战 3 — Native 泄漏 1 小时复现。开发构造 JNI malloc 泄漏(`onCreate` 分配 1MB 不释放)+ `proc/vmallocinfo` 1MB 11K 行分析 + scudo quarantine 增长监控 + ION 4 大 heap(system/mcarveout/cma_secure/cma_extra)交叉验证 + DirectByteBuffer Cleaner 链路 + HWASan 验证
     - **26.23 真机调试实战-4-压力传导复现与 CMA 治理全流程(收口子篇)**(24.4 KB / 25K 字符 · 760 行):实战 4 — 链 3 CmaFree=0 完整识别。0xffffff13 链 3 链 1 双重信号复现 + `proc/zoneinfo` 监控 + ION 4 大 heap 治理(`mcarveout` 加大到 96MB / `cma_extra` 加 64MB)+ 拍照链路(`SurfaceFlinger → Camera → ION`)压力传导 + OEM 反馈模板 + 治理前后 PSS 对比
 - **实战样本**:0xffffff13 抓取贯穿 8 篇 16+ 个实战案例(26.10 × 2 / 26.11 × 2 / 26.12 × 2 / 26.13 × 2 + 26.20 × 3 / 26.21 × 3 / 26.22 × 3 / 26.23 × 3)
@@ -204,7 +210,7 @@
   - 26.12 oncall 30 分钟 SOP 平均 MTTR 12 分钟(内部数据 30 例 P0 统计)
   - 26.13 `dumpsys_meminfo_diff.py` 5 分钟采样 1 次连续 24h,可捕到 +5MB/min 涨速泄漏
   - 26.20 Bitmap 泄漏修复后 Native Heap 降 38MB(从 247MB → 209MB)
-  - 26.21 `kolun.aiservice` adj 误配修复后被 lmkd 杀次数降 87%
+  - 26.21 `oemai.aiservice` adj 误配修复后被 lmkd 杀次数降 87%
   - 26.22 Native 泄漏 1 小时复现 128MB(2MB/min 涨速)
   - 26.23 链 3 治理后 `CmaFree` 从 0 → 32MB,拍照失败率从 4.2% → 0.1%
 - **规范**:v6 verify 全部 PASS——
@@ -234,7 +240,7 @@
   - **26.6 内存现场采集与水位治理**(14.3 KB / 14.6K 字符 · 收口子章):5 件套采集清单(系统级/进程级/时间序列/堆转储/bugreport)+ 5 大治理动作(进程/阈值/ART/Native/硬件)+ 5 大监控指标(MemAvailable/allocstall/回收效率/oom_kill/SwapFree)+ 30 分钟采集时间规划
 - **实战样本**:0xffffff13 抓取贯穿 6 篇 12 个实战案例(26.2 × 2 / 26.3 × 2 / 26.4 × 2 / 26.5 × 2 / 26.6 × 2 + 26.1 总览引用)
 - **关键发现**:
-  - `com.transsion.kolun.aiservice` 12% Bnd Fgs → 典型 adj 误配(26.4)
+  - `com.oem.aiservice` 12% Bnd Fgs → 典型 adj 误配(26.4)
   - `com.android.phone` RssHwm 209MB + SatelliteController 启动栈 → 启动期 OOM 风险(26.4 §7.2)
   - 0xffffff13 `CmaFree=0` + `pgscan_kswapd=2620134` → 链 3 + 链 1 双重信号(26.5 §7.2)
   - 5 件套 30 分钟采集 SOP,防止"内存 P0 现场不能再来一次"(26.6 §1)
@@ -260,12 +266,12 @@
   - **26.7 proc 节点文件深度解读-11 大文件从读到诊断**(26.9 KB / 27K 字符):11 个 proc 节点文件(memory/vmstat/zoneinfo/slabinfo/buddyinfo/pagetypeinfo/vmallocinfo/pressure-memory/zraminfo/shmemstat/loadavg)按 5 层分类(系统级账本/分配器层/虚拟地址层/压力/zRAM),每个文件讲"读什么字段/异常阈值/对应哪个内核函数/是哪个机制的产物",6 个内核源码路径(fs/proc/meminfo.c / mm/vmstat.c / mm/page_alloc.c / mm/slab.c / mm/vmalloc.c / kernel/sched/psi.c)全部 ✅
   - **26.8 dumpsys-meminfo 全设备级与 procstats 解读**(19.3 KB / 20K 字符):补 15.06(单进程)未讲的 `Total RSS by OOM adjustment` 12 大分组(Native/System/Persistent/Persistent Service/Foreground/Visible/Perceptible/Perceptible Low/A Services/Home/Previous/Cached)+ 3 大诊断信号阈值(system_server > 1GB / Cached > 30% / Foreground+Visible > 50%)+ `dumpsys_procstats` 8 大状态字段解读 + adj 误配 3 大典型模式
   - **26.9 平台特有调试工具-MTK-mmstat-ion-dmabuf-gpu-memory 解读**(23.8 KB / 24K 字符):MTK mmstat/mmstat2 4 大 trace 深度解读(meminfo 13 字段/vmstat 8 字段/buddyinfo 12 列/proc 4 元组)+ ION 5 大 heap + DMA-BUF 4 大路径 + GPU memory(ARM Mali/Adreno/Xclipse) + 0 字节文件判别 3 步法 + 跨平台迁移(高通/三星用 perfetto + ftrace 替代)
-- **实战样本**:`D:\Users\jiabo.wang\Desktop\ANR-LOCK-OPTIMIZE\0xffffff\0xffffff13_2026_07_19_06_17_35_20\`(MTK 平台 ANR 抓取 37 个文件,内存相关 13 个),3 篇实战占比 50-60%
+- **实战样本**:`D:\Users\demo.user\Desktop\ANR-LOCK-OPTIMIZE\0xffffff\0xffffff13_2026_07_19_06_17_35_20\`(MTK 平台 ANR 抓取 37 个文件,内存相关 13 个),3 篇实战占比 50-60%
 - **关键发现**:
   - `proc/meminfo: CmaFree=0` → CMA 已用光,拍照/视频大块 DMA 分配会失败(26.7 §6.1)
   - `proc/vmstat: pgscan_kswapd=2620134 / pgsteal_kswapd=2544671 = 97% 回收效率` + `proc/zoneinfo: free=22915 < low=7626` → 系统刚经历一波压力但扛住了(26.7 §6.2)
   - `dumpsys_meminfo: system_server=733MB` → 8GB 设备健康(占 9.5%)(26.8 §5.1)
-  - `dumpsys_procstats: kolun.aiservice 12% 全 Bnd Fgs` → adj 误配(26.8 §5.2)
+  - `dumpsys_procstats: oemai.aiservice 12% 全 Bnd Fgs` → adj 误配(26.8 §5.2)
   - `mmstat_trace_proc: system_server 12 秒从 636MB 涨到 1012MB = 1.9GB/min` → **30 倍超标**系统泄漏(26.9 §2.5)
   - 13 个 0 字节 vendor 文件分类(4 大根因:抓取失败/路径变化/功能未启用/运行时无数据)(26.9 §6)
 - **规范**:v6 verify 全部 PASS——

@@ -120,4 +120,4 @@ adb shell atrace -t 5 -b 10240 am view app > looper_trace.html
 2.  **长期工具化**：修改 **ActivityThread.java**，增加 `SystemProperties` 开关。
 3.  **性能分析**：直接用 **Systrace/Perfetto**，这是系统原生支持最好的方式，能看到一模一样的信息（Handler 名 + 耗时）。
 
-> 【Source: **TranAI** AI-generated, Discover more [click here](https://pfgateway.transsion.com:9199/transsioner-intelligent-service/api/redirect/from=share)】
+> 【Source: **TranAI** AI-generated, Discover more [click here](https://pfgateway.oemvendor.com:9199/oemvendorer-intelligent-service/api/redirect/from=share)】

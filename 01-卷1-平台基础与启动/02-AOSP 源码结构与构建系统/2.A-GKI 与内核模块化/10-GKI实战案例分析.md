@@ -16,7 +16,7 @@
 
 ### 设备信息
 
-**设备型号**：TECNO-KL4
+**设备型号**：OemBrand-DEV
 **Android 版本**：Android 14
 **内核版本**：通过 `uname -r` 查看
 

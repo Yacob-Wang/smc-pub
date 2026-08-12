@@ -1,7 +1,7 @@
 # 26.22 真机调试实战-3-Native 泄漏复现与 scudo-ION 分析(ByteBuffer 案例)
 
 > **本篇定位**:04-卷4/26 章 22 篇 · 真机调试实战系列 3,模拟"App 长时间运行 Native Heap 涨速 5MB/min"——从复现 → scudo + ION + dmabuf 数据采集 → ByteBuffer 泄漏定位。
-> **工程基线**:AOSP 17.0.0_r1 + Linux `android17-6.18` GKI + MTK 天玑 9200(Transsion Infinix X6887);**强依赖**:26.3 §3 ByteBuffer / 26.6 5 件套 / 26.9 vendor 工具 / 26.11 Native 调试。
+> **工程基线**:AOSP 17.0.0_r1 + Linux `android17-6.18` GKI + MTK 天玑 9200(某OEM OemSeries SAMPLE-DEV);**强依赖**:26.3 §3 ByteBuffer / 26.6 5 件套 / 26.9 vendor 工具 / 26.11 Native 调试。
 > **实战样本**:0xffffff13 抓取(`proc/vmallocinfo` 1MB 11K 行 + `proc/meminfo` 验证 Native 内存状态)。
 
 <!-- AUTHOR_ONLY:START -->
@@ -48,7 +48,7 @@
 P0-12347 [App Native Leak]
 现象:App 长时间运行(> 1 小时)Native Heap 涨速 5MB/min
 影响:线上 12% 用户
-设备:Transsion Infinix X6887 / MTK 天玑 9200 / AOSP 17
+设备:某OEM OemSeries SAMPLE-DEV / MTK 天玑 9200 / AOSP 17
 SDK:com.example.app v3.2.1(集成了 5 个三方 SDK:网络/支付/广告/统计/推送)
 提交时间:2026-07-20 11:30
 优先级:P0
@@ -421,7 +421,7 @@ P0-12347 短期方案
 
 现象:App 长时间运行 Native Heap 涨速 1MB/min
 影响:线上 12% 用户
-设备:Transsion Infinix X6887 / MTK 天玑 9200 / AOSP 17
+设备:某OEM OemSeries SAMPLE-DEV / MTK 天玑 9200 / AOSP 17
 SDK:network-sdk v3.2.1
 优先级:P0
 

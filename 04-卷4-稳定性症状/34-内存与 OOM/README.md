@@ -2,8 +2,8 @@
 
 > **版本**:v6 收官版(2026-08-05 第二批 17 篇全闭环)
 > **所属卷**:卷 4 · 诊断方法论与稳定性症状
-> **工程基线**:AOSP 17.0.0_r1(API 37)+ Linux `android17-6.18` GKI + Pixel 7/8 + **MTK 天玑 9200(Transsion Infinix X6887 实战)**
-> **实战样本**:`D:\Users\jiabo.wang\Desktop\ANR-LOCK-OPTIMIZE\0xffffff\0xffffff13_2026_07_19_06_17_35_20\`(37 个文件,13 个内存相关)
+> **工程基线**:AOSP 17.0.0_r1(API 37)+ Linux `android17-6.18` GKI + Pixel 7/8 + **MTK 天玑 9200(某OEM OemSeries SAMPLE-DEV 实战)**
+> **实战样本**:`D:\Users\demo.user\Desktop\ANR-LOCK-OPTIMIZE\0xffffff\0xffffff13_2026_07_19_06_17_35_20\`(37 个文件,13 个内存相关)
 
 ---
 
@@ -100,7 +100,7 @@
     ↓
 [26.20 真机实战-1-Bitmap 泄漏复现] ───┐
     ↓ 5 件套 + hprof + MAT + 4 修复方案
-    ├─→ [26.21 真机实战-2-adj 误配复现(0xffffff13 kolun)]
+    ├─→ [26.21 真机实战-2-adj 误配复现(0xffffff13 oemai)]
     │       ↓ Bnd Fgs 12% 案例 + 进程被杀链路
     ├─→ [26.22 真机实战-3-Native 泄漏复现]
     │       ↓ 1 小时复现 + scudo + ION + dmabuf
@@ -174,7 +174,7 @@
 | 子节 | 文章 | 行数 | 角色 |
 |:----:|------|------|------|
 | 26.20 | 真机调试实战-1-内存泄漏复现与全流程抓取分析(Bitmap) | 780 | 实战 1:Bitmap 泄漏 30 分钟复现 + 5 件套 + hprof + MAT + 修复 4 方案 |
-| 26.21 | 真机调试实战-2-adj 误配复现与进程被杀链路分析(0xffffff13 kolun) | 742 | 实战 2:用 0xffffff13 kolun 12% Bnd Fgs 案例演练 adj 误配识别 + 进程被杀链路 |
+| 26.21 | 真机调试实战-2-adj 误配复现与进程被杀链路分析(0xffffff13 oemai) | 742 | 实战 2:用 0xffffff13 oemai 12% Bnd Fgs 案例演练 adj 误配识别 + 进程被杀链路 |
 | 26.22 | 真机调试实战-3-Native 泄漏复现与 scudo-ION 分析 | 800 | 实战 3:Native 泄漏 1 小时复现 + scudo + ION + dmabuf + DirectByteBuffer 定位 |
 | 26.23 | 真机调试实战-4-压力传导复现与 CMA 治理全流程(收口子篇) | 760 | 实战 4:链 3 CmaFree=0 完整识别 + ION 4 大 heap 治理 + OEM 反馈模板 |
 
@@ -248,7 +248,7 @@
     ↓
 26.20 Bitmap 泄漏实战(30 分钟最短闭环)
     ↓
-26.21 adj 误配实战(0xffffff13 kolun 真实数据)
+26.21 adj 误配实战(0xffffff13 oemai 真实数据)
     ↓
 26.22 Native 泄漏实战(scudo + ION)
     ↓
@@ -448,7 +448,7 @@ AUTHOR_ONLY 段(本篇定位 + 校准决策日志 · 11 行)
   - **第二批**(Phase 4,本批):26.1-26.6 症状章(6 篇,93K 字符) + 26.10-26.13 补全(4 篇,~85K 字符) + 26.20-26.23 真机实战(4 篇,~94K 字符) + 计划文件
   - **3 个开题报告**:`00-计划-新增3篇.md` + `00-计划-26.1-26.6.md` + `00-计划-26.10-26.23.md`
   - **README.md**(本版本):7 大块结构(参考 27 章格式,v6 规范第 3 步「生成 README」)+ 4 大部分分工图 + 17 篇依赖关系图 + 13×2 跨系列引用矩阵 + 25 项工程基线表 + 14 项能力矩阵
-  - **实战案例** ≥20 个(每篇 ≥2 个,全部用 0xffffff13 抓取真实数据 — Bitmap 泄漏 / kolun 12% Bnd Fgs / Native 泄漏 1h / 链 3 CmaFree=0)
+  - **实战案例** ≥20 个(每篇 ≥2 个,全部用 0xffffff13 抓取真实数据 — Bitmap 泄漏 / oemai 12% Bnd Fgs / Native 泄漏 1h / 链 3 CmaFree=0)
   - **v6 verify**:**17/17 全部 PASS**(反样板 grep 0 / AUTHOR_ONLY ≤15 行 / blockquote ≤3 行 / 路径对账 ✅ / 公开站剥离 0 残留)
   - **总字数**:17 篇正文 + 3 个开题报告 + README = **21 个文件,~345K 字符 / ~360KB**
 

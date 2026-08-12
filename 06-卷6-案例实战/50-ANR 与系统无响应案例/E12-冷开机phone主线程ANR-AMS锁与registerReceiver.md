@@ -2,10 +2,10 @@
 书卷: 卷 6　案例实战
 章: 第 50 章　ANR 与系统无响应案例
 节: E12 冷开机 phone 主线程 ANR：AMS 大锁与 registerReceiver
-主旨: 按「时间线 → 主线程 20s 耗时分布 → 等 Binder 对端 → SS 侧 AMS 大锁（非 binder starve）→ 持锁排序 → 按包/pid 追 client → 优化」还原 TECNO 冷开 com.android.phone ANR
+主旨: 按「时间线 → 主线程 20s 耗时分布 → 等 Binder 对端 → SS 侧 AMS 大锁（非 binder starve）→ 持锁排序 → 按包/pid 追 client → 优化」还原 OemBrand 冷开 com.android.phone ANR
 目标读者: 稳定性 / Framework / 开机优化 oncall
 前置章节: 卷4·第31章 ANR 深度；卷3·第24章 Perfetto
-工程基线: AOSP 17.0.0_r1 + Linux android17-6.18 GKI；案例机 Android 16 OEM（TECNO）+ AOSP 17 模拟器对照
+工程基线: AOSP 17.0.0_r1 + Linux android17-6.18 GKI；案例机 Android 16 OEM（OemBrand）+ AOSP 17 模拟器对照
 源码定位:
   - frameworks/base/services/core/java/com/android/server/am/BroadcastController.java
   - frameworks/base/core/java/android/app/ContextImpl.java
@@ -37,7 +37,7 @@
 
 对照数据另见同目录分析过程中的 AOSP 17 模拟器冷启 Perfetto：用于证明「主线程大量 sync Binder」是基线现象，秒级等待才是 OEM 窗放大后的病变。
 
-数据来源：Trace2 `TECNO_CN6c_16_W_Perfetto_20260715160117.perfetto`（相对 trace 起点；SS `start_ts` 为空，非上电绝对 0 秒）。ANR 进程：`com.android.phone` **pid=4308**。
+数据来源：Trace2 `OemBrand_CN6c_16_W_Perfetto_20260715160117.perfetto`（相对 trace 起点；SS `start_ts` 为空，非上电绝对 0 秒）。ANR 进程：`com.android.phone` **pid=4308**。
 
 ---
 
@@ -179,8 +179,8 @@ Binder PI 只能抬高处理线程调度优先级，**Java `synchronized`（AMS�
 | **1503** | binder:1917_13 | `getContentProvider: settings` |
 | **1267** | android.fg | `bindService: …GoogleLocationManagerService` |
 | **1222** | binder:1917_2 | `bindService: …PersistentDirectBootAwareApiService` |
-| **1003** | binder:1917_B | `getContentProvider: hoffnung.DeviceInfoProvider` |
-| 900 / 882 / 825 | 多 binder | settings / kolun.oxygenbus2 getCP |
+| **1003** | binder:1917_B | `getContentProvider: oemassist.DeviceInfoProvider` |
+| 900 / 882 / 825 | 多 binder | settings / oemai.bus getCP |
 | 792 / 703 / … | 多 binder | AdServices / Chimera / AiAi / AdsId / phenotype… |
 
 **到这里**：AMS 紧张 = 上述长切片所代表的 bind/getCP/attach **风暴**（大量线程挤在同一把锁上排队），不是「没 binder 线程」。  
@@ -202,12 +202,12 @@ Binder PI 只能抬高处理线程调度优先级，**Java `synchronized`（AMS�
 | com.google.android.gms | 4890 | GMS |
 | com.android.systemui | 4407 | 部分 Tile bind 贡献者 |
 | com.android.settings | 5005 | settings 相关；同窗亦有 ANR |
-| com.transsion.atomiccore | 5343 | AdsId client（见 unbind） |
-| tech.palm.find | 3978 | AdsId client |
-| com.transsion.trancare | 5595 | AdsId client |
-| com.hoffnung.mobile.service | 6123 | DeviceInfo / TPMS 目标侧 |
-| com.transsion.kolun.aiservice | 6031 | AiService 目标侧 |
-| com.transsion.atomicbrain | 5523 | 自研 Provider 相关 |
+| com.oem.core | 5343 | AdsId client（见 unbind） |
+| tech.oemfind | 3978 | AdsId client |
+| com.oem.care | 5595 | AdsId client |
+| com.oemassist.mobile.service | 6123 | DeviceInfo / TPMS 目标侧 |
+| com.oem.aiservice | 6031 | AiService 目标侧 |
+| com.oem.brain | 5523 | 自研 Provider 相关 |
 
 ### 5.2 发起关系怎么读
 
@@ -215,8 +215,8 @@ Binder PI 只能抬高处理线程调度优先级，**Java `synchronized`（AMS�
 |:---|:---|:---|
 | GMS Location 长 bind（android.fg） | 多为 **LocationManagerService** 代表位置请求去绑 GMS Provider；长 `startService … Location` 的 `caller=com.google.android.gms` | unbind 可见 `…Location… from system`；startService caller=gms |
 | Chimera / AdsId Notification / NLP | **`caller=com.google.android.gms`** 占主导 | 多条 startService 明文 |
-| AdsId `service.START` 连打 | 业务进程调 AdvertisingIdClient | unbind **from atomiccore / palm.find / trancare** |
-| kolun / hoffnung getCP·bind | 自研进程要 Provider/Service | 目标名即包；风暴窗 Start proc 可见 kolun/hoffnung |
+| AdsId `service.START` 连打 | 业务进程调 AdvertisingIdClient | unbind **from oemcore / oemfind / oemcare** |
+| oemai / oemassist getCP·bind | 自研进程要 Provider/Service | 目标名即包；风暴窗 Start proc 可见 oemai/oemassist |
 | settings getCP | 多客户端读 settings；峰值在 SS binder | 目标 `settings`；需结合各 App getCP（本例峰值 1503ms） |
 | SystemUI | QS Tile / Quickstep 等 | unbind **from com.android.systemui**；早期 Wallpaper bind 仅 1–3ms |
 
@@ -225,8 +225,8 @@ Binder PI 只能抬高处理线程调度优先级，**Java `synchronized`（AMS�
 | 优先级 | 谁 | 为什么 |
 |:---|:---|:---|
 | **P0** | **GMS**（Location / Chimera / AdsId 服务侧自启动） | 持锁累计与峰值最大；caller 明确 |
-| **P0** | **自研** kolun / hoffnung + **settings 首访** | getCP 秒级 |
-| **P0** | **AdsId 早取客户端**（atomiccore / palm.find / trancare…） | 解锁前后连打 START |
+| **P0** | **自研** oemai / oemassist + **settings 首访** | getCP 秒级 |
+| **P0** | **AdsId 早取客户端**（oemcore / oemfind / oemcare…） | 解锁前后连打 START |
 | P2 | SystemUI | 有贡献，但不是风暴主力；**延后整进程 SystemUI 不能治本** |
 | — | **phone 4308** | **受害者**：主线程 sync `registerReceiver` 撞锁 |
 
@@ -240,7 +240,7 @@ phone 的责任仅在 **暴露面**（主线程同步注册、MTK 把注册拖�
 
 1. phone 主线程发起 registerReceiverWithFeature（MTK SuppServHelper）。
 2. SS binder:1917_F 进入注册路径，申请 AMS 大锁。
-3. 拿不到锁：owner 记为 ActivityManager:procStart（同时窗还有 Location/Chimera/kolun/settings 等 **秒级墙钟** 的 bind/getCP 切片——其中多数时间是别的线程在等锁或短持锁，见 §5c）。
+3. 拿不到锁：owner 记为 ActivityManager:procStart（同时窗还有 Location/Chimera/oemai/settings 等 **秒级墙钟** 的 bind/getCP 切片——其中多数时间是别的线程在等锁或短持锁，见 §5c）。
 4. phone 主线程 binder 切片拉到 **1168ms**（状态以 Sleep 为主）。
 5. 之后 61–66s 仍连续多笔数百 ms 的同类等待，直到 AnrHelper / am_anr。
 
@@ -362,8 +362,8 @@ AthenaTrackService 墙钟 401ms，其中 **308ms 在等 `ActivityManager.startPr
 
 **③ getContentProvider：真持锁短，锁内少见秒级 binder**
 
-扣等锁后真持锁多在 **50–180ms**。kolun.oxygenbus2 例：墙钟 882ms，等 broadcastIntent owner **649ms**，真持锁 ~233ms——其中可见短 binder ~15ms，以及再撞 **WMS InputMonitor** 嵌套锁 ~48ms；**没有**「持 AMS 睡等 App 秒级 HTTP」这种切片。  
-settings / hoffnung 等长 getCP 墙钟，拆完后真持锁往往只剩 **~50–80ms**。
+扣等锁后真持锁多在 **50–180ms**。oemai.bus 例：墙钟 882ms，等 broadcastIntent owner **649ms**，真持锁 ~233ms——其中可见短 binder ~15ms，以及再撞 **WMS InputMonitor** 嵌套锁 ~48ms；**没有**「持 AMS 睡等 App 秒级 HTTP」这种切片。  
+settings / oemassist 等长 getCP 墙钟，拆完后真持锁往往只剩 **~50–80ms**。
 
 **④ publishService：锁内可被非 AMS 锁拖住**
 
@@ -417,8 +417,8 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 ### 7.1 P0 · 削锁（对应 §5.3）
 
 1. **GMS**：Location / Chimera Persistent* 错峰；限制短间隔重复 bringUp。  
-2. **AdsId**：禁止 atomiccore / trancare / palm.find 等在 `Application.onCreate`/解锁广播里同步取号；进程内或平台缓存。 **不** ban AdvertisingIdService。  
-3. **kolun / hoffnung**：oxygenbus、DeviceInfo、TPMS/External、AiService 与 GMS 错峰；Provider 预热/异步。  
+2. **AdsId**：禁止 oemcore / oemcare / oemfind 等在 `Application.onCreate`/解锁广播里同步取号；进程内或平台缓存。 **不** ban AdvertisingIdService。  
+3. **oemai / oemassist**：oxygenbus、DeviceInfo、TPMS/External、AiService 与 GMS 错峰；Provider 预热/异步。  
 4. **settings**：查首次 getCP 锁内 IO，预热或缩短锁内路径。
 
 实现：Boot phase 闸 / 包级延迟组件清单（厂商已有能力则复用）。
@@ -428,7 +428,7 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 | 工单 | 对接 | 交付物 |
 |:---|:---|:---|
 | 开机 AMS 安静窗 | 系统策略 / GMS 集成 | phase 开关 + 白名单 + 回归 trace |
-| 自研冷启治理 | kolun / hoffnung / 云服务 / 广告 | 禁止早取 GAID 清单 + getCP 错峰 |
+| 自研冷启治理 | oemai / oemassist / 云服务 / 广告 | 禁止早取 GAID 清单 + getCP 错峰 |
 | Telephony 主线程 | 电话 / MTK | 注册线程迁移 + 非关键 Receiver 延后表 |
 
 ### 7.2 P1 · phone / MTK 暴露面
@@ -506,8 +506,8 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 | 主线程大头为 sync Binder / Sleep | 已校对 | Trace2 thread_state + binder 合计 |
 | 阻塞接口为 registerReceiverWithFeature | 已校对 | flow + AIDL slice |
 | SS 侧主因 AMS 锁而非 binder starve | 已校对 | contention + binder Running |
-| 持锁 Top 为 Location/Chimera/settings/kolun/hoffnung 等 | 已校对 | 55–67s ≥100ms 排序 |
-| AdsId client 含 atomiccore/palm.find/trancare | 已校对 | unbind from … |
+| 持锁 Top 为 Location/Chimera/settings/oemai/oemassist 等 | 已校对 | 55–67s ≥100ms 排序 |
+| AdsId client 含 oemcore/oemfind/oemcare | 已校对 | unbind from … |
 | startPersistentApps 早于 USER_UNLOCKED | 已校对 | 44.25s vs 62.89/63.32s |
 | SystemUI Running 约占全机 6.5%；长切片线程以 Sleep 为主 | 已校对 | thread_state 44–66 / API 墙钟窗 |
 | ≥200ms API 切片约 90%+ 为等 AMS；真持锁多 80–150ms | 已校对 | 墙钟−max contention；finishAttach/realStart/getCP 嵌套拆账 |

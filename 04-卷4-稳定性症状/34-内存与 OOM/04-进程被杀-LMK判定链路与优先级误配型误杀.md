@@ -2,7 +2,7 @@
 
 > **本篇定位**:04-卷4/26 章 4 篇 · 症状识别视角,讲杀进程的 3 大触发路径 + 4 大 adj 误配模式——"App 莫名被杀" 90% 是 adj 误配,不是内存真紧。
 > **工程基线**:AOSP 17.0.0_r1 + Linux `android17-6.18` GKI + Pixel 7/8;**强依赖**:15.10 杀进程时序 / 15.13 adj 体系 / 26.8 dumpsys procstats。
-> **实战样本**:0xffffff13 抓取的 `dumpsys_procstats` 18KB(`com.transsion.kolun.aiservice` 12% 全 Bnd Fgs adj 误配案例)。
+> **实战样本**:0xffffff13 抓取的 `dumpsys_procstats` 18KB(`com.oem.aiservice` 12% 全 Bnd Fgs adj 误配案例)。
 
 <!-- AUTHOR_ONLY:START -->
 ## 本篇定位
@@ -101,7 +101,7 @@ AOSP 17 上进程被杀有 3 大触发路径,各对应不同 logcat 标志:
 
 **实战 dmesg**:
 ```text
-Out of memory: Killed process 4127 (com.transsion.overlaysuw) total-vm:1027592kB, anon-rss:82304kB, file-rss:0kB, shmem-rss:0kB, UID:1000
+Out of memory: Killed process 4127 (com.oem.overlay) total-vm:1027592kB, anon-rss:82304kB, file-rss:0kB, shmem-rss:0kB, UID:1000
 ```
 
 **关键识别**:
@@ -195,7 +195,7 @@ adj 误配是杀进程 90% 案例的根因。**4 大典型模式**工程师必�
 - 持有 binder 引用,system_server 引用 service,service 不能被 GC
 - 长期不 `unbindService`,adj 一直停在 100
 
-**0xffffff13 抓取案例**:`com.transsion.kolun.aiservice` TOTAL 12% 全 Bnd Fgs(详见 §7.1)
+**0xffffff13 抓取案例**:`com.oem.aiservice` TOTAL 12% 全 Bnd Fgs(详见 §7.1)
 
 ### 4.2 误配 2:App 长期 Top 但 adb 看不在前台
 
@@ -314,14 +314,14 @@ else:
 
 ## 7. 实战案例:0xffffff13 抓取的 2 个杀进程诊断剧本
 
-### 7.1 案例 A:`com.transsion.kolun.aiservice` 12% Bnd Fgs → adj 误配
+### 7.1 案例 A:`com.oem.aiservice` 12% Bnd Fgs → adj 误配
 
-**场景**:用户报"Transsion AI 助手用完后退到后台,内存不释放,杀不掉"。
+**场景**:用户报"某OEM AI 助手用完后退到后台,内存不释放,杀不掉"。
 
 **取证(0xffffff13 抓取 `dumpsys_procstats` 18KB,见 [26.8 §3.3](file:///E:/smc-pub/04-卷4-稳定性症状/38-内存与 OOM/08-dumpsys-meminfo全设备级与procstats解读.md))**:
 
 ```text
-* com.transsion.kolun.aiservice / 1000 / v160200009:
+* com.oem.aiservice / 1000 / v160200009:
        TOTAL: 12%
      Bnd Fgs: 12%
 ```
@@ -339,25 +339,25 @@ else:
 **下一步取证**:
 ```bash
 # 1. 看具体 service 列表
-$ adb shell dumpsys activity services com.transsion.kolun.aiservice
+$ adb shell dumpsys activity services com.oem.aiservice
 # 看哪个 Service 还 STARTING / STARTED
 
 # 2. 看 binder 引用
-$ adb shell dumpsys activity processes com.transsion.kolun.aiservice | grep -i binder
+$ adb shell dumpsys activity processes com.oem.aiservice | grep -i binder
 # 看 ProcessRecord 里的 mBoundClientUids
 
 # 3. 看进程自身的 RSS
-$ adb shell dumpsys meminfo com.transsion.kolun.aiservice
+$ adb shell dumpsys meminfo com.oem.aiservice
 # 关注 Pss Total 是否同步涨
 ```
 
 **所以呢**:**这是典型的"vendor service 用 Bnd Fgs 长期绑定 system_server 误配"**——AI service 不是泄漏,只是**持有 system_server 引用**。
 
-**修复方向**(给 OEM / Transsion):
+**修复方向**(给 OEM / 某OEM):
 - 复审 `Service.onDestroy()` 是否有 `unbindService()`
 - 检查是否有静默 `startForegroundService` 没配 `stopSelf`
 - 用 `dumpsys activity services` 看具体 service 状态
-- 升级 Transsion kolun SDK 到最新版本
+- 升级 某OEM oemai SDK 到最新版本
 
 ### 7.2 案例 B:`com.android.phone` RSS 181MB + 64 线程 → 启动期 OOM 风险
 
@@ -472,8 +472,8 @@ DALVIK THREADS (64):
 
 | # | 数据 | 阈值 | 0xffffff13 实测 | 判定 |
 |:-:|------|------|:---------------:|:----:|
-| 1 | kolun.aiservice TOTAL | < 5%(正常) | **12%** | ⚠️ adj 误配 |
-| 2 | kolun.aiservice Bnd Fgs | = TOTAL | 12% = 12% | ⚠️ 全 Bnd Fgs |
+| 1 | oemai.aiservice TOTAL | < 5%(正常) | **12%** | ⚠️ adj 误配 |
+| 2 | oemai.aiservice Bnd Fgs | = TOTAL | 12% = 12% | ⚠️ 全 Bnd Fgs |
 | 3 | com.android.phone RssHwm | < 100MB | 209MB | ⚠️ 偏大 |
 | 4 | com.android.phone 线程数 | < 100 | 64 | 健康 |
 | 5 | HeapTaskDaemon GC 类型 | — | MarkCompact | 重型 GC |

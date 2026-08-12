@@ -2,10 +2,10 @@
 
 > **所属卷**：卷 4　诊断方法论与稳定性症状
 > **章定位**：内存不足引发的症状族。内存**机制**见卷 3 第 15 章，本章讲**症状识别 + 调查 + 深度调试 + 真机实战**完整闭环（17 篇 4 大部分）。
-> **工程基线**：AOSP 17.0.0_r1 + Linux 6.18 GKI + Pixel 7/8 + MTK 天玑 9200（Transsion Infinix X6887 实战）
+> **工程基线**：AOSP 17.0.0_r1 + Linux 6.18 GKI + Pixel 7/8 + MTK 天玑 9200（某OEM OemSeries SAMPLE-DEV 实战）
 > **强依赖**：[03-卷3/15 章 内存管理全链路](../../02-卷2-核心机制/15-内存管理全链路/README.md)（14 字段账本、6 大模块 dumpsys、adj 体系、压力检测、杀进程时序）
 > **工具伴侣**：[05-卷5/33 章 Dumpsys · Bugreport · DropBox](03-卷3-调查工具/26-Bugreport 与 DropBox/03-Bugreport-关键文件速查.md)（30+ bugreport 文件速查 + 12 P0 取证剧本）
-> **实战样本**：`D:\Users\jiabo.wang\Desktop\ANR-LOCK-OPTIMIZE\0xffffff\0xffffff13_2026_07_19_06_17_35_20\`（37 个文件，13 个内存相关）
+> **实战样本**：`D:\Users\demo.user\Desktop\ANR-LOCK-OPTIMIZE\0xffffff\0xffffff13_2026_07_19_06_17_35_20\`（37 个文件，13 个内存相关）
 
 ## 子系列结构（17 篇 4 大部分）
 
@@ -34,7 +34,7 @@
 ### 第四部分　真机调试实战系列（26.20-26.23）—— DO 复现+抓取+分析+修复
 
 - **26.20 真机调试实战-1-内存泄漏复现与全流程抓取分析（Bitmap）**（30 分钟独立复现 + 5 件套 + hprof + MAT + 4 修复方案 · 2026-08-05 完成）
-- **26.21 真机调试实战-2-adj 误配复现与进程被杀链路分析**（0xffffff13 kolun 12% Bnd Fgs 案例 · 2026-08-05 完成）
+- **26.21 真机调试实战-2-adj 误配复现与进程被杀链路分析**（0xffffff13 oemai 12% Bnd Fgs 案例 · 2026-08-05 完成）
 - **26.22 真机调试实战-3-Native 泄漏复现与 scudo-ION 分析**（1 小时复现 + scudo + ION + dmabuf · 2026-08-05 完成）
 - **26.23 真机调试实战-4-压力传导复现与 CMA 治理全流程**（链 3 CmaFree=0 + ION 4 大 heap + OEM 反馈模板 · 2026-08-05 完成）
 

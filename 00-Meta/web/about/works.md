@@ -28,16 +28,16 @@ hide:
 | Skill 看板 | 视频 | 见下方播放器（约 57 秒） |
 | 能效看板 | 视频 | 见下方播放器（约 1 分 54 秒） |
 | Jira 分析报告 | 视频 | 见下方播放器（完整版，约 2 分 53 秒） |
-| 版本分析 | 视频 + 交互报告 | 视频见下方；[整机状态分析（定向）](report-va-kl4.md) |
+| 版本分析 | 视频 + 交互报告 | 视频见下方；[整机状态分析（定向）](report-va-dev.md) |
 | 批量 | 视频 | 见下方播放器（约 59 秒） |
-| Agent 报告 USICPRO-584523 | 报告 | [打开报告页](report-usicpro-584523.md) |
+| Agent 报告 CASE-584523 | 报告 | [打开报告页](report-case-584523.md) |
 
-## Agent 报告 · USICPRO-584523
+## Agent 报告 · CASE-584523
 
 LogInsight Agent 分析报告**静态副本**（ANR，准确度 88），已入库，外网可直接看。
 
-- [打开报告页](report-usicpro-584523.md)
-- [直接打开静态 HTML](../assets/agent_report_USICPRO-584523.html)
+- [打开报告页](report-case-584523.md)
+- [直接打开静态 HTML](../assets/agent_report_CASE-584523.html)
 
 ## Skill 看板
 
@@ -81,7 +81,7 @@ LogInsight Agent 分析报告**静态副本**（ANR，准确度 88），已入�
   </video>
 </div>
 
-交互报告（定向分享，不进站内导航 / 搜索）：[整机状态分析 · KL4](report-va-kl4.md)
+交互报告（定向分享，不进站内导航 / 搜索）：[整机状态分析 · DEV](report-va-dev.md)
 
 ## 批量
 

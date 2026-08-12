@@ -76,7 +76,7 @@ Uptime: 159062 Realtime: 159062
 Total RSS by process:
     733,068K: system (pid 1981)            ← 单进程
     395,961K: com.android.systemui (...)
-    294,820K: com.transsion.overlaysuw (...)
+    294,820K: com.oem.overlay (...)
     ...
 
 Total RSS by OOM adjustment:                ← ★ 本篇核心 ★
@@ -172,7 +172,7 @@ Total RSS by OOM adjustment:
   2,350,340K: Native              ← 14 个进程
         214,917K: surfaceflinger (pid 1351)
         199,676K: zygote64 (pid 1241)
-        155,696K: com.transsion.keyguardgesture (pid 7201)
+        155,696K: com.oem.keyguard (pid 7201)
         131,912K: camerahalserver (pid 1505)
         128,936K: usap64 (pid 7055)
         109,096K: webview_zygote (pid 4337)
@@ -185,23 +185,23 @@ Total RSS by OOM adjustment:
         395,961K: com.android.systemui (pid 4221)
         171,792K: com.android.phone (pid 6395)
         157,924K: com.android.nfc (pid 5851)
-        152,868K: com.transsion.usf (pid 4134)
+        152,868K: com.oem.uservice (pid 4134)
         147,468K: com.mediatek.ims (pid 4444)
-        146,852K: com.transsion.tranradionet (pid 4489)
+        146,852K: com.oem.radionet (pid 4489)
         132,992K: com.android.networkstack.process (pid 4351)
-        128,600K: com.transsion.tranvoicecommand (pid 5898)
+        128,600K: com.oem.voicecommand (pid 5898)
         121,804K: com.android.se (pid 4463)
     157,984K: Persistent Service
         157,984K: com.google.android.providers.media.module (pid 5607)
   1,787,672K: Foreground          ← 9 个前台 App
-        294,820K: com.transsion.overlaysuw (pid 4127 / activities)
+        294,820K: com.oem.overlay (pid 4127 / activities)
         256,392K: com.google.android.gms.persistent (pid 4586)
         212,356K: com.google.android.gm (pid 6564)
         201,416K: com.google.android.gms (pid 4967)
         196,124K: com.android.vending (pid 6723)
         171,660K: com.google.android.googlequicksearchbox:googleapp
-        156,372K: com.hoffnung.mobile.service (pid 5783)
-        154,064K: com.transsion.atomiccore (pid 5051)
+        156,372K: com.oemassist.mobile.service (pid 5783)
+        154,064K: com.oem.core (pid 5051)
         144,468K: android.process.acore (pid 6034)
   1,535,564K: Visible             ← 9 个可见 App
   ...
@@ -234,7 +234,7 @@ Total RSS by OOM adjustment:
 **所以呢**:**这个 case 是"前台紧 + 后台大"模式**——不是系统整体紧张,而是**前台 App 过度占用 + 后台 Cached 太多**的双重压力。
 
 **优化方向**(给 OEM):
-- 检查 `Persistent` 里的 `com.transsion.kolun.aiservice` 等 vendor 服务(adj=100 但长期 Bnd Fgs 12%,见 §3)
+- 检查 `Persistent` 里的 `com.oem.aiservice` 等 vendor 服务(adj=100 但长期 Bnd Fgs 12%,见 §3)
 - 检查 IME `com.google.android.inputmethod.latin` 240MB 偏大
 - 调 `lmkd` 阈值(让 Cached 组更快被回收)
 
@@ -293,7 +293,7 @@ dumpsys_procstats 不带包名时,输出按 `TOTAL%` 倒序列出所有进程,�
 
 ```
 CURRENT STATS:
-  * com.transsion.usf / 1000 / v251124001:
+  * com.oem.uservice / 1000 / v251124001:
          TOTAL: 23%
     Persistent: 23%
   * com.android.systemui / u0a138 / v160200158:
@@ -302,7 +302,7 @@ CURRENT STATS:
   * com.android.networkstack.process / 1073 / v361153320:
          TOTAL: 23%
     Persistent: 23%
-  * com.transsion.sru / 1000 / v30000028:
+  * com.oem.sru / 1000 / v30000028:
          TOTAL: 22%
         Imp Fg: 0.04%
     Service Rs: 22%
@@ -310,7 +310,7 @@ CURRENT STATS:
          TOTAL: 22%
     Persistent: 22%
   ...
-  * com.transsion.kolun.aiservice / 1000 / v160200009:
+  * com.oem.aiservice / 1000 / v160200009:
          TOTAL: 12%
        Bnd Fgs: 12%        ← ★ 可疑 ★
   ...
@@ -320,10 +320,10 @@ CURRENT STATS:
            Fgs: 1.9%
        Service: 6.5%
     Service Rs: 0.07%
-  * com.transsion.overlaysuw / 1000 / v50603021:
+  * com.oem.overlay / 1000 / v50603021:
          TOTAL: 21%
            Top: 21%          ← 正常:前台上拉 UI
-  * com.transsion.atomiccore / u0a165 / v162000044:
+  * com.oem.core / u0a165 / v162000044:
          TOTAL: 19%
        Bnd Fgs: 19%
     (Last Act): 0.55%
@@ -332,16 +332,16 @@ CURRENT STATS:
 
 #### 3 个工程判断
 
-1. **正常**:`com.transsion.overlaysuw` TOTAL 21% 全 Top → 合理(当前前台,前台上拉 UI)
+1. **正常**:`com.oem.overlay` TOTAL 21% 全 Top → 合理(当前前台,前台上拉 UI)
 2. **正常**:`com.google.android.gms` TOTAL 20% 拆 5 个子状态 → 正常 GMS 架构
-3. **⚠️ 可疑**:`com.transsion.kolun.aiservice` TOTAL 12% **全 Bnd Fgs** → **AI service 长期占 Bnd Fgs,未释放 binder 引用**(adj 误配类型 1)
+3. **⚠️ 可疑**:`com.oem.aiservice` TOTAL 12% **全 Bnd Fgs** → **AI service 长期占 Bnd Fgs,未释放 binder 引用**(adj 误配类型 1)
 
-**所以呢**:**这是个真实 adj 误配案例**——`kolun.aiservice` 12% 全 Bnd Fgs,意味着它 12% 时间里都持有 system_server 的 binder 引用,被算作 adj=100 不会优先杀。
+**所以呢**:**这是个真实 adj 误配案例**——`oemai.aiservice` 12% 全 Bnd Fgs,意味着它 12% 时间里都持有 system_server 的 binder 引用,被算作 adj=100 不会优先杀。
 
 **修复方向**(给 OEM/vendor):
-- 查 `kolun.aiservice` 的 `Service.onDestroy()` 有没有解绑
+- 查 `oemai.aiservice` 的 `Service.onDestroy()` 有没有解绑
 - 查是否有静默 `startForegroundService` 没配 `stopSelf`
-- 用 `dumpsys activity services com.transsion.kolun.aiservice` 看具体 service 状态
+- 用 `dumpsys activity services com.oem.aiservice` 看具体 service 状态
 
 ---
 
@@ -364,7 +364,7 @@ CURRENT STATS:
 |-------------|----------------------|
 | `Total RSS by OOM adjustment` 各组之和 ≈ `proc/meminfo:Active(anon)+Inactive(anon)` | 进程内存对账(粗) |
 | `system_server RSS = 733MB` ↔ `proc/meminfo:AnonPages` 中 system_server 比例 | 进程级别对账 |
-| `dumpsys_procstats:kolun.aiservice Bnd Fgs=12%` ↔ `proc/<pid>/oom_score_adj` | adj 数据对账 |
+| `dumpsys_procstats:oemai.aiservice Bnd Fgs=12%` ↔ `proc/<pid>/oom_score_adj` | adj 数据对账 |
 | `Cached=2.3GB` ↔ `proc/meminfo:Inactive(file)=3.6GB` | Cached 待回收对账 |
 | `oom_kill=0`(26.7) ↔ `dumpsys_dropbox` 无 SYSTEM_TOMBSTONE | 杀进程链对账 |
 
@@ -397,21 +397,21 @@ $ adb shell dumpsys meminfo | grep -A 2 "System"
 - 不要去查 AMS 内部 Service 数量
 - 问题不在这(用户感知"慢"可能是别的,要看 systrace)
 
-### 5.2 案例 B:从 `dumpsys_procstats` `kolun.aiservice=12% Bnd Fgs` 推断"AI service binder 引用未释放"
+### 5.2 案例 B:从 `dumpsys_procstats` `oemai.aiservice=12% Bnd Fgs` 推断"AI service binder 引用未释放"
 
-**场景**:用户报"AI 助手(Transsion kolun.aiservice)用完后退到后台,内存不释放"
+**场景**:用户报"AI 助手(某OEM oemai.aiservice)用完后退到后台,内存不释放"
 
 **取证(0xffffff13)**:
 
 ```bash
-$ adb shell dumpsys procstats | grep -A 3 kolun
-  * com.transsion.kolun.aiservice / 1000 / v160200009:
+$ adb shell dumpsys procstats | grep -A 3 oemai
+  * com.oem.aiservice / 1000 / v160200009:
          TOTAL: 12%
        Bnd Fgs: 12%
 ```
 
 **诊断链**:
-1. `kolun.aiservice` TOTAL 12% 全部 Bnd Fgs
+1. `oemai.aiservice` TOTAL 12% 全部 Bnd Fgs
 2. 含义:这个进程 12% 时间都处于"绑定前台服务"状态
 3. 但用户报"用完退后台"——理论上应该是 Cached(900+)而不是 Bnd Fgs(100)
 4. **adj 误配** = service 持有 system_server 的 binder 引用,长期不释放
@@ -422,15 +422,15 @@ $ adb shell dumpsys procstats | grep -A 3 kolun
 
 ```bash
 # 1. 看具体 service
-$ adb shell dumpsys activity services com.transsion.kolun.aiservice
+$ adb shell dumpsys activity services com.oem.aiservice
 # 看哪个 Service 还 STARTING / STARTED
 
 # 2. 看 binder 引用
-$ adb shell dumpsys activity processes com.transsion.kolun.aiservice | grep -i binder
+$ adb shell dumpsys activity processes com.oem.aiservice | grep -i binder
 # 看 ProcessRecord 里的 mBoundClientUids
 
 # 3. 看进程自身的 RSS
-$ adb shell dumpsys meminfo com.transsion.kolun.aiservice
+$ adb shell dumpsys meminfo com.oem.aiservice
 # 看是不是伴随 RSS 涨
 
 # 4. 强制 stop(临时)
@@ -441,7 +441,7 @@ $ adb shell am stopservice <service_name>
 **修复方向**(给 vendor):
 - 检查 `Service.onDestroy()` 是否调用 `unbindService()`
 - 检查是否有静默 `startForegroundService` 没配 `stopSelf()`
-- 看 logcat `kolun.aiservice` 关键字,可能有 stuck 的 binder call
+- 看 logcat `oemai.aiservice` 关键字,可能有 stuck 的 binder call
 
 ---
 
@@ -515,8 +515,8 @@ $ adb shell am stopservice <service_name>
 | 3 | Cached | < 30% MemTotal | 28.4% | 健康 |
 | 4 | Native 分组(14 进程) | < 3GB(8GB 设备) | 2.24GB | 健康 |
 | 5 | Persistent 进程数 | — | 9 | 偏多(vendor 加了 4 个) |
-| 6 | dumpsys_procstats:kolun TOTAL | < 10% | **12%** | ⚠️ adj 误配 |
-| 7 | dumpsys_procstats:kolun Bnd Fgs | = TOTAL | 12% = 12% | ⚠️ 全 Bnd Fgs |
+| 6 | dumpsys_procstats:oemai TOTAL | < 10% | **12%** | ⚠️ adj 误配 |
+| 7 | dumpsys_procstats:oemai Bnd Fgs | = TOTAL | 12% = 12% | ⚠️ 全 Bnd Fgs |
 | 8 | dumpsys_procstats:overlaysuw Top | = TOTAL | 21% = 21% | 健康(当前前台) |
 | 9 | dumpsys_procstats:gms 拆子数 | < 5 | 4 | 健康 |
 | 10 | Cached 进程数 | < 20 | 12 | 健康 |
