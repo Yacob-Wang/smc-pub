@@ -1,5 +1,6 @@
 # 将仓库 Markdown 构建为 GitHub Pages 站点
-# 首次启用: 仓库 Settings → Pages → Build and deployment → Source = GitHub Actions
+# push 到 master 即构建并发布。deploy 会在站点不存在时尝试按 GitHub Actions 源创建。
+# 若创建被拒绝：Settings → Pages → Source = GitHub Actions，然后重跑本工作流。
 
 name: Deploy GitHub Pages
 
@@ -70,6 +71,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Enable GitHub Pages if needed
+        uses: actions/configure-pages@v5
+        with:
+          # 站点已下线时尝试重建（Source = GitHub Actions）。默认 GITHUB_TOKEN
+          # 往往无权创建，失败时按文件头注释在仓库设置里打开 Pages 后重跑。
+          enablement: true
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
