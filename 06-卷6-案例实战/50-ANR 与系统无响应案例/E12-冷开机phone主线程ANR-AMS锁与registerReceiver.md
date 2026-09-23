@@ -10,7 +10,7 @@
   - frameworks/base/services/core/java/com/android/server/am/BroadcastController.java
   - frameworks/base/core/java/android/app/ContextImpl.java
   - packages/services/Telephony/src/com/android/phone/PhoneGlobals.java
-验证方式: Perfetto（主线程 binder + thread_state + monitor contention + bindService/getCP 持锁排序 + caller/unbind 追 client）
+验证方式: Perfetto（主线程 binder + thread_state + monitor contention + bindService/getCP 持锁排序 + caller/unbind 追 client + 估持锁 by 进程/目标）
 状态: ✅ 完成
 字数: 中文约 2500+（重写后按主线压缩表意）
 ---
@@ -31,7 +31,7 @@
 ③ 卡点性质：本地业务？网络？还是等 Binder 对端？
 ④ system_server：binder 线程 starve，还是 AMS 大锁？
 ⑤ 若是 AMS 大锁：危险窗长 API 墙钟排序，再拆等锁/持锁（§5c）
-⑥ 追 client：按包名 / pid 划分「谁在制造锁紧张」
+⑥ 追 client：按包名 / pid 划分「谁在制造锁紧张」；再按目标/caller 汇总估持锁份额（§5d）
 ⑦ 优化：先削制造锁的 client，再削 phone 暴露面
 ```
 
@@ -222,17 +222,20 @@ Binder PI 只能抬高处理线程调度优先级，**Java `synchronized`（AMS�
 
 ### 5.3 制造锁紧张的优先级（定责用）
 
+定责份额以 **§5d 估持锁 by 大类** 为准（墙钟风暴排序见 §4，机制见 §5c）：
+
 | 优先级 | 谁 | 为什么 |
 |:---|:---|:---|
-| **P0** | **GMS**（Location / Chimera / AdsId 服务侧自启动） | 持锁累计与峰值最大；caller 明确 |
-| **P0** | **自研** oemai / oemassist + **settings 首访** | getCP 秒级 |
-| **P0** | **AdsId 早取客户端**（oemcore / oemfind / oemcare…） | 解锁前后连打 START |
-| P2 | SystemUI | 有贡献，但不是风暴主力；**延后整进程 SystemUI 不能治本** |
-| — | **phone 4308** | **受害者**：主线程 sync `registerReceiver` 撞锁 |
+| **P0** | **GMS**（含 Location / Chimera / AdsId 服务侧） | 估持锁约 **3.82s / 25%**；caller 明确 |
+| **P0** | **传音 / Hoffnung / Palm 等 OEM**（oxygenbus、atomic*、aiservice…） | 估持锁约 **3.93s / 26%**，与 GMS **同级**——不是「只有 GMS」 |
+| **P0** | **OomAdj + attachApplication**（进程启动附带） | 合计约 **3.76s**；叠在各 App Start 上，要靠削并发 bringUp |
+| **P1** | **settings*** 首访 / getCP | 估持锁约 **0.78s**；墙钟很大但真持锁有限 |
+| P2 | SystemUI | 估持锁可忽略；**延后整进程 SystemUI 不能治本** |
+| — | **phone 4308** | **受害者**：主线程 sync `registerReceiver` 撞锁；**不在持锁榜** |
 
 phone 的责任仅在 **暴露面**（主线程同步注册、MTK 把注册拖进风暴心），不在「持 AMS 锁」。
 
-对外同步可用两句话：「锁是谁造的」看 §4–§5；「phone 为什么中招」看 §2–§3。两张表不能并成一张，否则又会回到改 Telephony 却不动开机策略的老路。
+对外同步可用两句话：「锁是谁造的」看 §4–§5 / §5d；「phone 为什么中招」看 §2–§3。两张表不能并成一张，否则又会回到改 Telephony 却不动开机策略的老路。
 
 ---
 
@@ -244,13 +247,13 @@ phone 的责任仅在 **暴露面**（主线程同步注册、MTK 把注册拖�
 4. phone 主线程 binder 切片拉到 **1168ms**（状态以 Sleep 为主）。
 5. 之后 61–66s 仍连续多笔数百 ms 的同类等待，直到 AnrHelper / am_anr。
 
-这说明：单笔 ANR 触发点是「注册广播等锁」，锁紧张的供给方是 **同窗一串 client 的 bind/getCP**，要用 §4 排序 + §5 client 表一起看，不能只盯 phone 堆栈。
+这说明：单笔 ANR 触发点是「注册广播等锁」，锁紧张的供给方是 **同窗一串 client 的 bind/getCP**，要用 §4 排序 + §5 client 表 + §5d 估持锁份额一起看，不能只盯 phone 堆栈。
 
 ### 5.5 和「延后 SystemUI」的关系（收口）
 
 - 持锁线程：system_server，不是 SystemUI 线程。
-- SystemUI 会贡献 QS Tile 等 bind（from com.android.systemui），属次要。
-- 延后整个 SystemUI：伤体验，且消不掉 GMS/自研/settings 主力。
+- SystemUI 会贡献 QS Tile 等 bind（from com.android.systemui），属次要（估持锁可忽略，§5d）。
+- 延后整个 SystemUI：伤体验，且消不掉 **GMS ≈ OEM** 双主力（各约四分之一持锁份额）。
 - 若要动 SystemUI：只延后非关键 Tile/捕获类 bind（P2），不要动进程启动点。
 
 ## 5b. 补充：SystemUI 的 CPU 开销与「延后释出 CPU」假说
@@ -400,10 +403,261 @@ settings / oemassist 等长 getCP 墙钟，拆完后真持锁往往只剩 **~50�
 | 有没有「持锁 sleep 空等」？ | 有阻塞，但是 **等下游/嵌套锁/短 IPC**，不是空转；秒级墙钟仍主要来自 **等 AMS 排队**。 |
 | 优化砍哪里？ | 减少风暴窗 **同时 bringUp 的服务/Provider 数量与并发**（少 finishAttach/realStart/getCP 持锁），并削 client 制造的排队；不是去「叫醒」某个 Sleep 中的 holder。 |
 
+## 5d. 按进程/目标的估持锁分布（谁占了锁）
+
+§5c 回答「持锁时在干什么」；本节回答「**这些持锁毫秒按目标/caller 摊到谁头上**」。  
+完整交互图见 Canvas：`tecno-ams-hold-by-process.canvas.tsx`（Cursor canvases；同源明细见同章 [`_assets/ams_hold_by_proc_result.txt`](_assets/ams_hold_by_proc_result.txt)）。
+
+**窗口**：`Start proc: com.android.phone` → `am_anr`（**22351ms**）。  
+**口径**：AMS 大锁物理上只在 **system_server** 线程上持有；表中「进程」= 该次持锁所服务的**目标/调用方**（bind/start/getCP/Start proc 名，或 startService 的 caller）。估持锁 = API 切片墙钟 − 同线程嵌套的 `monitor contention`。线程·ms 可并发叠加；区间合并后才是 AMS 忙墙钟。
+
+### 5d.1 大类分布
+
+| 大类 | 估持锁 | 占比 |
+|:---|:---|:---|
+| GMS（含 Location） | **3.82s** | 25% |
+| 传音 / Hoffnung / Palm 等 OEM | **3.93s** | 26% |
+| OomAdj | 1.94s | 13% |
+| attachApplication（未拆包） | 1.82s | 12% |
+| 其他 Google | 1.49s | 10% |
+| AOSP / android.* | 1.34s | 9% |
+| settings* | 0.78s | 5% |
+
+**合计**：线程·ms **15.2s**；区间合并后 AMS 约忙 **11.0s** 墙钟。
+
+### 5d.2 Top 细项（估持锁）
+
+| 排序 | bucket（归因目标/caller） | 估持锁 | hits | 读法 |
+|:---|:---|:---|:---|:---|
+| 1 | `com.google.android.gms*` | **3.03s** | 138 | GMS 服务侧主力 |
+| 2 | `system_server (OomAdj)` | **1.94s** | 292 | 启动附带路径 |
+| 3 | `attachApplication`（目标 App，未拆包） | **1.82s** | 38 | 进程 attach 串行 |
+| 4 | `com.google.android.gms (Location)` | **0.66s** | 19 | 另计入 GMS 大类 |
+| 5 | `com.transsion.kolun.oxygenbus2.serviceBinder` | **0.60s** | 39 | OEM 总线 |
+| 6 | `settings (ContentProvider)` | **0.59s** | 35 | 墙钟大、真持锁有限 |
+
+其后较显眼：`com.google.android.as` ~0.45s、`Hoffnung RemoteConfigProvider` ~0.26s、`atomicbrain` / `aivoiceassistant` / `palm.find` 等百毫秒级。
+
+### 5d.3 读表要点
+
+1. **GMS\* ≈ 3.03s**（加 Location 共约 **3.82s / 25%**）；合并墙钟约 2.8～3.5s。  
+2. **传音 oxygenbus / atomic\* / Hoffnung / Palm** 与 GMS **同级**，合计约 **3.9s / 26%**——定责不能写成「只有 GMS」。  
+3. **OomAdj + attachApplication** 约 3.8s，属进程启动附带的系统路径（会叠在各 App Start 上）。  
+4. **`com.android.phone` 不在持锁榜**——ANR 窗内它是等锁方（`registerReceiver`），不是持锁制造者（明细里 phone 估持锁仅约 31ms / 0.2%）。  
+5. settings getCP **墙钟**很大，但真持锁合计仅约 **0.59s**（多数时间在排队等锁）。
+
+→ 与 §5.3 定责一致：削锁要 **GMS 与 OEM 双线并行**，并压 attach/OomAdj 并发；phone 只收暴露面。
+
+### 5d.4 脚本完整输出
+
+同源文件：[`_assets/ams_hold_by_proc_result.txt`](_assets/ams_hold_by_proc_result.txt)（`ams_hold_by_proc.py`，窗 = Start proc phone → am_anr）。下面是全文，便于对照复算、不依赖本机 `E:\emulate\traces`。
+
+```text
+Window: phone Start -> am_anr
+t0=132650253853 t1=155001257239 win_ms=22351.0
+API rows=1147 hold_events=879
+TOTAL est_hold thread-ms=15236.5
+TOTAL est_hold merged wall-ms=11014.2
+GMS* rollup thread-ms=3817.1 merged-wall-ms=3468.9
+
+=== By process/bucket (est AMS hold) ===
+bucket                                                   hits    hold_ms  merged_ms    wall_ms  max_hold    pct
+com.google.android.gms*                                   138     3032.7     2776.4    20717.9     170.9  19.9%
+system_server (OomAdj)                                    292     1938.7     1938.7     2134.1      94.4  12.7%
+attachApplication (target app)                             38     1818.9     1811.6     6355.8     265.8  11.9%
+com.google.android.gms (Location)                          19      660.8      660.8     4595.6     121.6   4.3%
+com.transsion.kolun.oxygenbus2.serviceBinder               39      596.5      585.9     5718.2     184.1   3.9%
+settings (ContentProvider)                                 35      593.8      593.8     6634.7      65.6   3.9%
+com.google.android.as                                       4      453.3      453.3     2110.3     300.0   3.0%
+com.hoffnung.cloudControl.RemoteConfigProvider             23      256.6      256.6     2194.6      76.4   1.7%
+com.android.printspooler                                    2      246.2      246.2      642.8     142.2   1.6%
+com.transsion.atomicbrain                                   1      232.9      232.9      232.9     232.9   1.5%
+com.transsion.aivoiceassistant:voiceinteractionservice      1      217.0      217.0      217.0     217.0   1.4%
+com.google.android.providers.media.module                   3      196.7      196.7      830.2     106.8   1.3%
+tech.palm.find:remote                                       1      168.4      168.4      168.4     168.4   1.1%
+com.google.android.ext.services                             4      142.1      142.1      151.7      86.1   0.9%
+com.hoffnung.mobile.service                                 1      135.4      135.4      135.4     135.4   0.9%
+com.transsion.microintelligence                             2      133.9      133.9      187.1     115.0   0.9%
+com.transsion.launcher3                                     1      133.8      133.8      135.3     133.8   0.9%
+com.transsion.thunderback                                   1      125.8      125.8      125.8     125.8   0.8%
+tech.palm.find                                              2      114.7      114.7      423.6      92.6   0.8%
+com.transsion.tranradionet                                  3      110.5      110.5      290.5      54.1   0.7%
+android.process.media                                       1      106.3      106.3      106.3     106.3   0.7%
+com.transsion.keyguardgesture                               1      106.0      106.0      106.0     106.0   0.7%
+android.intent.action.ACTION_PREFERRED_ACTIVITY_CHANGED    42      103.9      103.9      187.7      21.6   0.7%
+com.android.nfc                                             1      102.0      102.0      102.0     102.0   0.7%
+com.transsion.thunderback.notipkgprovider                   2      101.5      101.5      211.3      96.1   0.7%
+android.telephony.CellBroadcastService                      6      101.0      101.0      389.2      57.9   0.7%
+com.transsion.trancare                                      3       98.3       98.3      560.4      81.4   0.6%
+com.google.android.inputmethod.latin                        2       92.8       83.9       92.8      53.5   0.6%
+com.transsion.kolun.aiservice                               2       90.2       90.2      756.6      57.1   0.6%
+com.transsion.atomiccore.coreprovider                       2       90.1       90.1      198.5      81.9   0.6%
+com.android.settings                                        2       88.9       88.9      104.5      67.6   0.6%
+provider:tech.palm.find.common.SwitchProvider               1       84.9       84.9      469.0      84.9   0.6%
+android.intent.action.BATTERY_CHANGED                      14       83.6       83.6      116.1      45.9   0.5%
+com.android.localtransport                                  2       82.7       82.7      403.7      64.3   0.5%
+com.google.android.apps.wellbeing                           2       81.0       81.0      306.8      62.7   0.5%
+com.google.android.gms                                      1       78.9       78.9       78.9      78.9   0.5%
+com.google.android.mobstore.service.START                   1       77.7       77.7      406.4      77.7   0.5%
+com.google.settings                                         2       76.8       76.8      467.7      41.5   0.5%
+com.transsion.ThemeProvider                                 2       76.4       76.4      910.1      65.0   0.5%
+com.transsion.multiwindow                                   2       74.1       74.1      122.1      64.5   0.5%
+com.android.cellbroadcastreceiver                           1       62.7       62.7       62.7      62.7   0.4%
+com.google.android.contextmanager.service.ContextManagerService.START     1       62.3       62.3      270.2      62.3   0.4%
+provider:cellbroadcast                                      1       60.4       60.4       70.6      60.4   0.4%
+com.transsion.atomiccore                                    1       57.5       57.5       57.5      57.5   0.4%
+android.intent.action.MEDIA_RESOURCE_GRANTED               13       56.9       56.9       56.9      11.2   0.4%
+com.google.android.c2dm.intent.REGISTER                     1       56.9       56.9      210.7      56.9   0.4%
+com.google.android.cellbroadcastreceiver                    1       55.5       55.5       55.5      55.5   0.4%
+android.intent.action.QUICKSTEP_SERVICE                     2       54.1       54.1       61.7      42.1   0.4%
+tech.palm.find.action.HEADSET_LOCATION                      1       53.9       53.9       58.8      53.9   0.4%
+com.transsion.dataservice.provider                          1       51.8       51.8      354.5      51.8   0.3%
+com.transsion.applock.provider                              3       51.1       51.1      222.3      33.9   0.3%
+com.hoffnung.DeviceInfoProvider                             1       50.2       50.2     1003.1      50.2   0.3%
+com.transsion.applock                                       1       49.3       49.3       49.3      49.3   0.3%
+com.google.android.cellbroadcastreceiver → com.google.android.cellbroadcastreceiver     1       45.6       45.6       62.0      45.6   0.3%
+com.transsion.overlaysuw                                    1       44.7       44.7       44.7      44.7   0.3%
+com.google.android.gms.persistent                           1       44.7       44.7       44.7      44.7   0.3%
+com.transsion.tranradionet → com.transsion.tranradionet     3       43.7       43.7      194.8      15.6   0.3%
+com.google.android.gsf.gservices                            7       42.8       42.8      484.6      24.4   0.3%
+com.hoffnung.DeviceInfoProvider2                            2       42.7       42.7      550.5      24.1   0.3%
+com.transsion.systemserver                                  1       40.2       40.2       40.2      40.2   0.3%
+provider:media_legacy                                       1       39.9       39.9      305.2      39.9   0.3%
+com.transsion.atomicbrain.firebaseinitprovider              1       39.6       39.6       39.6      39.6   0.3%
+com.hoffnung                                                2       38.9       38.9     1054.5      31.3   0.3%
+com.android.systemui                                        4       36.2       36.2       36.4      30.2   0.2%
+com.transsion.atomiccore.androidx-startup                   1       36.1       36.1       66.1      36.1   0.2%
+com.google.android.adservices.api                           2       35.2       35.2     1465.9      20.6   0.2%
+android.telephony.data.DataService                          3       34.5       34.5       70.6      20.9   0.2%
+com.transsion.camera                                        2       33.5       33.5      205.1      17.6   0.2%
+com.android.contacts                                        3       33.3       33.3      345.4      19.8   0.2%
+com.google.android.inputmethod.latin.appcontext.provider     1       32.4       32.4       84.3      32.4   0.2%
+com.transsion.atomiccore → com.transsion.atomicbrain        1       31.3       31.3       31.3      31.3   0.2%
+com.hoffnung.firebaseinitprovider                           1       31.3       31.3      393.5      31.3   0.2%
+com.android.phone                                           4       30.9       30.9       60.9      19.2   0.2%
+provider:tech.palm.find.common.InnerDataProvider            1       30.6       30.6      235.7      30.6   0.2%
+com.transsion.aivoiceassistant                              1       28.9       28.9      451.0      28.9   0.2%
+com.transsion.atomicbrain.tds.channel.provider              1       28.8       28.8      816.1      28.8   0.2%
+android → com.transsion.microintelligence                   1       28.4       28.4       44.9      28.4   0.2%
+com.android.se                                              1       27.1       27.1       27.1      27.1   0.2%
+com.transsion.TrancareProvider                              1       25.9       25.9      104.2      25.9   0.2%
+android.net.wifi.action.WIFI_SCAN_AVAILABILITY_CHANGED      1       23.7       23.7       23.7      23.7   0.2%
+android.net.wifi.p2p.STATE_CHANGED                          1       23.2       23.2       23.2      23.2   0.2%
+com.transsion.tranradionet.TranTelephonyProvider            1       21.1       21.1       21.1      21.1   0.1%
+com.mediatek.ims                                            1       20.4       20.4       20.4      20.4   0.1%
+com.android.nfc.androidx-startup                            1       19.5       19.5      284.5      19.5   0.1%
+com.transsion.locknotification.NotificationCfgProvider      5       19.4       19.4       58.9      11.3   0.1%
+android.app.action.DEVICE_POLICY_MANAGER_STATE_CHANGED      2       16.3       16.3       18.9      13.7   0.1%
+android.net.wifi.SCAN_RESULTS                               3       16.0       16.0       16.0      11.1   0.1%
+com.transsion.aivoiceassistant.provider.GdprContentProvider     1       15.9       15.9      314.4      15.9   0.1%
+com.transsion.microintelligence.FileShareProvider           1       15.8       15.8      112.4      15.8   0.1%
+android.os.action.POWER_SAVE_TEMP_WHITELIST_CHANGED         6       15.0       15.0       15.0       9.7   0.1%
+com.google.android.setupwizard                              4       14.5       14.5       30.8       9.3   0.1%
+com.transsion.sru.track.reboot                              2       13.5       13.5       13.5      13.1   0.1%
+signal_predict_tranradionet                                 1       12.8       12.8       19.3      12.8   0.1%
+com.google.android.as.androidx-startup                      1       12.5       12.5      507.0      12.5   0.1%
+com.transsion.atomiccore.action.bind_service.island         3       11.2       11.2       11.2       7.7   0.1%
+android.intent.action.BATTERY_LEVEL_CHANGED                 1       11.1       11.1       11.1      11.1   0.1%
+com.android.stk.androidx-startup                            1       10.9       10.9       98.2      10.9   0.1%
+cellbroadcasts-app                                          1        9.7        9.7       60.0       9.7   0.1%
+com.transsion.atomic.client.channel.provider                3        9.3        9.3       83.7       6.7   0.1%
+com.android.settings.FileShareProvider                      1        8.6        8.6       26.2       8.6   0.1%
+com.transsion.tranfacmode                                   1        8.3        8.3        8.3       8.3   0.1%
+android.telephony.action.DEFAULT_SMS_SUBSCRIPTION_CHANGED     1        8.2        8.2        8.2       8.2   0.1%
+com.transsion.camera.SpecialTypesProvider                   1        7.7        7.7      280.6       7.7   0.1%
+android.os.storage.action.VOLUME_STATE_CHANGED              2        7.3        7.3        7.3       4.5   0.0%
+com.google.android.setupwizard → com.google.android.setupwizard     1        7.2        7.2      103.0       7.2   0.0%
+com.mediatek.intent.action.RADIO_STATE_CHANGED              3        7.0        7.0        7.0       4.8   0.0%
+mediatek.intent.action.BATTERY_NORMAL                       1        6.5        6.5        6.5       6.5   0.0%
+tech.palm.find.common.InnerDataProvider                     1        6.2        6.2       38.2       6.2   0.0%
+com.android.se → com.android.se                             1        6.2        6.2        6.2       6.2   0.0%
+com.android.server.action.NETWORK_STATS_UPDATED             3        5.9        5.9        5.9       5.3   0.0%
+android.intent.action.ACTION_DEFAULT_DATA_SUBSCRIPTION_CH...     1        5.6        5.6        5.6       5.6   0.0%
+cellbroadcast-legacy                                        1        5.4        5.4       17.4       5.4   0.0%
+android → com.android.systemui                              2        5.0        5.0        5.0       3.2   0.0%
+android.net.wifi.supplicant.CONNECTION_CHANGE               1        4.9        4.9        4.9       4.9   0.0%
+android                                                     1        4.8        4.8       24.6       4.8   0.0%
+android.os.action.USER_RESTRICTIONS_CHANGED                 1        4.6        4.6        4.6       4.6   0.0%
+com.transsion.log.ATHENA_STATE_CHANGED                      1        4.5        4.5        4.5       4.5   0.0%
+com.transsion.launcher3.settings                            1        4.2        4.2       20.6       4.2   0.0%
+com.android.systemui → com.android.systemui                 1        4.2        4.2       25.7       4.2   0.0%
+android.net.wifi.supplicant.STATE_CHANGE                    2        3.8        3.8        3.8       2.1   0.0%
+com.android.providers.settings                              1        3.4        3.4        5.7       3.4   0.0%
+android.net.wifi.WIFI_STATE_CHANGED                         2        3.0        3.0        3.0       1.7   0.0%
+android.os.action.POWER_SAVE_WHITELIST_CHANGED              1        3.0        3.0        3.1       3.0   0.0%
+android.intent.action.MAIN                                  1        2.9        2.9        2.9       2.9   0.0%
+com.transsion.tcs.channel.provider                          1        2.7        2.7        2.7       2.7   0.0%
+provider:media                                              3        2.6        2.6      490.1       1.4   0.0%
+androidx.legacy.coreutils.androidx-startup                  1        2.6        2.6       10.1       2.6   0.0%
+com.transsion.multiwindow.notipkgprovider                   1        2.5        2.5        2.5       2.5   0.0%
+com.transsion.operatorassistant.dataprovider                1        2.4        2.4      184.5       2.4   0.0%
+com.transsion.atomiccore.action.service_info.changed.island     2        2.0        2.0        2.0       1.0   0.0%
+android.intent.action.ACTION_DEFAULT_VOICE_SUBSCRIPTION_C...     1        1.9        1.9        1.9       1.9   0.0%
+com.google.android.setupwizard.testprovider                 2        1.8        1.8       34.7       1.5   0.0%
+tech.palm.find.vsim.VsimCheckProvider                       1        1.7        1.7      244.1       1.7   0.0%
+android.se.omapi.action.SECURE_ELEMENT_STATE_CHANGED        2        1.7        1.7        1.7       1.1   0.0%
+android.intent.action.MEDIA_CHECKING                        1        1.4        1.4        1.4       1.4   0.0%
+android.media.VIBRATE_SETTING_CHANGED                       2        1.1        1.1        1.1       1.0   0.0%
+com.android.systemui.fileprovider                           1        1.0        1.0       22.2       1.0   0.0%
+android.hardware.display.action.WIFI_DISPLAY_STATUS_CHANGED     1        0.8        0.8        0.8       0.8   0.0%
+com.mediatek.ims.MTK_IMS_SERVICE_UP                         1        0.8        0.8        0.8       0.8   0.0%
+android.location.PROVIDERS_CHANGED                          1        0.7        0.7        0.7       0.7   0.0%
+media                                                       1        0.6        0.6      246.8       0.6   0.0%
+com.mediatek.action.UNREAD_INIT                             1        0.6        0.6        0.6       0.6   0.0%
+android.hardware.usb.action.USB_STATE                       1        0.5        0.5        0.5       0.5   0.0%
+android.media.INTERNAL_RINGER_MODE_CHANGED_ACTION           1        0.4        0.4        5.7       0.4   0.0%
+ACTION_THEME_COLOR_CHANGE                                   1        0.3        0.3        0.3       0.3   0.0%
+com.transsion.splitscreensetting                            1        0.3        0.3       59.0       0.3   0.0%
+android.media.RINGER_MODE_CHANGED                           1        0.3        0.3        0.3       0.3   0.0%
+
+=== By API kind (hold thread-ms) ===
+bindService                      3608.0
+Start proc                       3162.1
+getContentProvider               2372.1
+updateOomAdj                     1938.7
+attachApplication                1818.9
+startService                     1337.0
+broadcastIntent                   621.2
+publishContentProviders           378.5
+
+=== Top 30 single holds ===
++ 17300.9ms hold=  300.0ms thr=ActivityManager        [com.google.android.as] Start proc: com.google.android.as
++ 14938.9ms hold=  265.8ms thr=binder:1917_F          [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
++ 10720.0ms hold=  232.9ms thr=ActivityManager        [com.transsion.atomicbrain] Start proc: com.transsion.atomicbrain
++ 18941.1ms hold=  217.0ms thr=ActivityManager        [com.transsion.aivoiceassistant:voiceinteractionservice] Start proc: com.transsion.aivoiceassistant:voiceinteractionservice
++ 16345.2ms hold=  184.1ms thr=binder:1917_12         [com.transsion.kolun.oxygenbus2.serviceBinder] getContentProvider: com.transsion.kolun.oxygenbus2.serviceBinder
++ 12819.3ms hold=  170.9ms thr=binder:1917_4          [com.google.android.gms*] startService: intent=Intent { flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.gcm.GcmService (has 
++ 14717.8ms hold=  168.4ms thr=ActivityManager        [tech.palm.find:remote] Start proc: tech.palm.find:remote
++ 19496.0ms hold=  142.2ms thr=ActivityManager        [com.android.printspooler] Start proc: com.android.printspooler
++ 19355.2ms hold=  135.4ms thr=ActivityManager        [com.hoffnung.mobile.service] Start proc: com.hoffnung.mobile.service
++  6681.5ms hold=  133.8ms thr=ActivityManager        [com.transsion.launcher3] Start proc: com.transsion.launcher3
++  2239.7ms hold=  125.8ms thr=ActivityManager        [com.transsion.thunderback] Start proc: com.transsion.thunderback
++ 18416.9ms hold=  121.6ms thr=android.fg             [com.google.android.gms (Location)] bindService:{com.google.android.gms/com.google.android.location.network.NetworkLocationService}
++  4201.4ms hold=  115.0ms thr=ActivityManager        [com.transsion.microintelligence] Start proc: com.transsion.microintelligence
++ 21501.4ms hold=  113.9ms thr=binder:1917_4          [com.google.android.gms*] startService: intent=Intent { act=com.google.android.location.internal.GMS_NLP xflg=0x4 pkg=com.google.android.gms (has 
++ 13373.7ms hold=  111.4ms thr=binder:1917_1B         [com.google.android.gms*] bindService:{com.google.android.gms/com.google.android.gms.chimera.PersistentDirectBootAwareApiService}
++ 16594.5ms hold=  106.8ms thr=ActivityManager        [com.google.android.providers.media.module] Start proc: com.google.android.providers.media.module
++ 21385.6ms hold=  106.3ms thr=ActivityManager        [android.process.media] Start proc: android.process.media
++  3628.1ms hold=  106.0ms thr=ActivityManager        [com.transsion.keyguardgesture] Start proc: com.transsion.keyguardgesture
++ 17742.8ms hold=  103.9ms thr=android.bg             [com.android.printspooler] bindService:{com.android.printspooler/com.android.printspooler.model.PrintSpoolerService}
++ 19808.6ms hold=  102.0ms thr=ActivityManager        [com.android.nfc] Start proc: com.android.nfc
++ 18003.3ms hold=  100.0ms thr=binder:1917_16         [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
++ 17797.4ms hold=   98.8ms thr=android.fg             [com.google.android.gms (Location)] bindService:{com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService}
++  2048.7ms hold=   96.1ms thr=binder:1917_5          [com.transsion.thunderback.notipkgprovider] getContentProvider: com.transsion.thunderback.notipkgprovider
++ 17979.1ms hold=   94.4ms thr=binder:1917_12         [system_server (OomAdj)] updateOomAdj_unbindService
++ 15889.4ms hold=   92.6ms thr=binder:1917_C          [tech.palm.find] bindService:{tech.palm.find/com.transsion.athena.aidl.AthenaTrackService}
++ 19341.2ms hold=   88.7ms thr=binder:1917_12         [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
++ 19863.1ms hold=   87.3ms thr=binder:1917_B          [com.google.android.gms*] bindService:{com.google.android.gms/com.google.android.gms.auth.account.authenticator.GoogleAccountAuthenticatorService}
++ 11788.1ms hold=   86.1ms thr=ActivityManager        [com.google.android.ext.services] Start proc: com.google.android.ext.services
++ 17176.7ms hold=   84.9ms thr=binder:1917_A          [provider:tech.palm.find.common.SwitchProvider] getContentProvider: tech.palm.find.common.SwitchProvider
++  6827.0ms hold=   84.1ms thr=binder:1917_2          [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
+```
+
+
 ## 6. 根因（一句话）
 
-**环境**：解锁前后 AMS 被 GMS bind/startService + 自研/settings getCP + attach/procStart 长时间占用。  
-**触发**：phone 主线程初始化期反复 sync `registerReceiverWithFeature`，成为 waiter。  
+**环境**：解锁前后 AMS 估持锁被 **GMS（~25%）与传音/Hoffnung/Palm 等 OEM（~26%）** 双线拉满，再叠 OomAdj/attach 与 settings getCP；合计线程·ms ~15s、合并墙钟 ~11s（§5d）。  
+**触发**：phone 主线程初始化期反复 sync `registerReceiverWithFeature`，成为 waiter（不在持锁榜）。  
 **放大**：MTK（如 `MtkSuppServHelper`）等注册落在 60s+ 风暴心。  
 
 AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 registerReceiver，但峰值仅百毫秒级、无 ANR → **差在锁等待被放大到秒级**。
@@ -416,10 +670,10 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 
 ### 7.1 P0 · 削锁（对应 §5.3）
 
-1. **GMS**：Location / Chimera Persistent* 错峰；限制短间隔重复 bringUp。  
+1. **GMS**：Location / Chimera Persistent* 错峰；限制短间隔重复 bringUp（估持锁份额 ~25%，§5d）。  
 2. **AdsId**：禁止 oemcore / oemcare / oemfind 等在 `Application.onCreate`/解锁广播里同步取号；进程内或平台缓存。 **不** ban AdvertisingIdService。  
-3. **oemai / oemassist**：oxygenbus、DeviceInfo、TPMS/External、AiService 与 GMS 错峰；Provider 预热/异步。  
-4. **settings**：查首次 getCP 锁内 IO，预热或缩短锁内路径。
+3. **OEM（与 GMS 同级 ~26%）**：oxygenbus、atomicbrain / aivoice、Hoffnung RemoteConfig/DeviceInfo、Palm find、AiService 与 GMS **错峰**；Provider 预热/异步；压 attach 并发。  
+4. **settings**：查首次 getCP 锁内 IO，预热或缩短锁内路径（真持锁 ~0.59s，勿被墙钟秒级误导）。
 
 实现：Boot phase 闸 / 包级延迟组件清单（厂商已有能力则复用）。
 
@@ -470,7 +724,8 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 3. 长 binder → flow → 是否 `registerReceiverWithFeature` + contention owner API。  
 4. 危险窗 SS：bind/getCP/attach 按线程累计排序。  
 5. startService `caller=` / unbind `from` / 目标包名 → 填 client 表（包+pid）。  
-6. 优化后重复 2–5 对比。
+6. 估持锁 by 目标/caller（墙钟 − 同线程 contention）→ 大类份额 + Top 细项（对照 §5d / `_assets/ams_hold_by_proc_result.txt`）。  
+7. 优化后重复 2–6 对比。
 
 ---
 
@@ -481,10 +736,10 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 1. 先画 **Start proc → am_anr** 时间线，再拆主线程 **Running / Sleep / Binder**。  
 2. 本例主线程 ~22s 的大头是 **Sleep 等 sync Binder**，不是本地业务/HTTP。  
 3. 对端是 **AMS 大锁**，不是 binder starve。  
-4. 持锁排序后按 **caller/unbind/目标包+pid** 追 client：GMS > 自研/settings/AdsId 客户端；phone 是受害者。  
-5. 优化 = **削这些 client 的锁占用 + 收敛 phone 主线程注册**；不延后整进程 SystemUI。
+4. 持锁排序后按 **caller/unbind/目标包+pid** 追 client；估持锁大类：**OEM ~26% ≈ GMS ~25%**，再叠 OomAdj/attach；**phone 不在持锁榜**（§5d）。  
+5. 优化 = **GMS + OEM 双线削锁 + 收敛 phone 主线程注册**；不延后整进程 SystemUI。
 6. 本窗整机 CPU 近打满，SystemUI 约 **6.5%** Running；长 API 切片线程处于 **Sleep**，主因是 **等 AMS**，延后 SystemUI 释 CPU **缩短不了**这类等待。
-7. 真持 AMS 通常 **80–150ms/段**（少数 finishAttach ~250ms）：时间主要在 **realStart 串行起服务 + oomAdj + 短 binder**，以及 getCP 锁内路径 / 嵌套非 AMS 锁；秒级是排队不是持锁（§5c）。
+7. 真持 AMS 通常 **80–150ms/段**（少数 finishAttach ~250ms）：时间主要在 **realStart 串行起服务 + oomAdj + 短 binder**，以及 getCP 锁内路径 / 嵌套非 AMS 锁；秒级是排队不是持锁（§5c）。窗内估持锁合计线程·ms **~15.2s**、合并墙钟 **~11.0s**（§5d）。
 
 
 
@@ -492,7 +747,7 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 
 - 机制细节（超时阈值、检测器）在卷 4 第 31 章，本篇不重复教科书。
 - 本篇只训练一条冷开场景的证据链：从受害主线程走到 AMS 持锁，再按 client 包/pid 拆锅。
-- 读者走完 §1–§7，应能独立对下一份开机 Perfetto 填出「时间线表、主线程耗时表、持锁排序表、client 定责表」四张表；填不出哪一张，就说明对应步骤的数据还没取全。
+- 读者走完 §1–§7，应能独立对下一份开机 Perfetto 填出「时间线表、主线程耗时表、持锁排序表、client 定责表、估持锁 by 进程表」；填不出哪一张，就说明对应步骤的数据还没取全。
 
 ## 前置 / 下一步
 
@@ -507,6 +762,8 @@ AOSP 17 模拟器对照：同样有大量主线程 sync binder 与 ~70 次 regis
 | 阻塞接口为 registerReceiverWithFeature | 已校对 | flow + AIDL slice |
 | SS 侧主因 AMS 锁而非 binder starve | 已校对 | contention + binder Running |
 | 持锁 Top 为 Location/Chimera/settings/oemai/oemassist 等 | 已校对 | 55–67s ≥100ms 排序 |
+| 估持锁大类 OEM≈26% / GMS≈25%；合计线程·ms 15.2s、合并墙钟 11.0s | 已校对 | §5d；`_assets/ams_hold_by_proc_result.txt` |
+| phone 不在持锁榜（窗内估持锁 ~31ms） | 已校对 | 同上明细 |
 | AdsId client 含 oemcore/oemfind/oemcare | 已校对 | unbind from … |
 | startPersistentApps 早于 USER_UNLOCKED | 已校对 | 44.25s vs 62.89/63.32s |
 | SystemUI Running 约占全机 6.5%；长切片线程以 Sleep 为主 | 已校对 | thread_state 44–66 / API 墙钟窗 |

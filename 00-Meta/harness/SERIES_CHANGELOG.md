@@ -5,6 +5,18 @@
 
 ## 最新
 
+### 2026-08-14 · series · E12 贴入 ams_hold_by_proc 全文
+- **路径**：`E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md` §5d.4；`_assets/ams_hold_by_proc_result.txt`
+- **动作**：把脚本完整输出（bucket 全表 + API kind + Top 30 单笔）写入正文，站点读者不必再翻本机 `E:\emulate\traces`
+- **摘要**：估持锁明细可随书复算
+- **关联**：卷6 · E12
+
+### 2026-08-13 · series · E12 补 AMS 估持锁 by 进程分布（§5d）
+- **路径**：`06-卷6-案例实战/50-ANR 与系统无响应案例/E12-冷开机phone主线程ANR-AMS锁与registerReceiver.md`；`_assets/ams_hold_by_proc_result.txt`；Canvas `tecno-ams-hold-by-process.canvas.tsx`
+- **动作**：在 §5c 后新增 §5d（大类份额 + Top 细项 + 口径）；同步 §5.3 定责、根因、§7、SOP、Takeaway、对账表——定责改为 **OEM ~26% ≈ GMS ~25%**，phone 明确不在持锁榜
+- **摘要**：把「真持锁摊到谁」从定性 client 表推进到可复算的线程·ms / 合并墙钟账
+- **关联**：卷6 · E12 · ANR
+
 ### 2026-08-12 · web · 卷落地页增加交互 HTML 地图专区
 - **路径**：`00-Meta/scripts/prepare_web_docs.py`（`build_module_index` / `_html_map_list_items`）
 - **动作**：模块落地页在篇章列表前专区列出同目录全部 `*.html`（链到 iframe 壳页，按 iframe src 精确匹配）；hero 提示地图张数

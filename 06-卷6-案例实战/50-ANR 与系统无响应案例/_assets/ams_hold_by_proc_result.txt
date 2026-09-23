@@ -1,0 +1,198 @@
+Window: phone Start -> am_anr
+t0=132650253853 t1=155001257239 win_ms=22351.0
+API rows=1147 hold_events=879
+TOTAL est_hold thread-ms=15236.5
+TOTAL est_hold merged wall-ms=11014.2
+GMS* rollup thread-ms=3817.1 merged-wall-ms=3468.9
+
+=== By process/bucket (est AMS hold) ===
+bucket                                                   hits    hold_ms  merged_ms    wall_ms  max_hold    pct
+com.google.android.gms*                                   138     3032.7     2776.4    20717.9     170.9  19.9%
+system_server (OomAdj)                                    292     1938.7     1938.7     2134.1      94.4  12.7%
+attachApplication (target app)                             38     1818.9     1811.6     6355.8     265.8  11.9%
+com.google.android.gms (Location)                          19      660.8      660.8     4595.6     121.6   4.3%
+com.transsion.kolun.oxygenbus2.serviceBinder               39      596.5      585.9     5718.2     184.1   3.9%
+settings (ContentProvider)                                 35      593.8      593.8     6634.7      65.6   3.9%
+com.google.android.as                                       4      453.3      453.3     2110.3     300.0   3.0%
+com.hoffnung.cloudControl.RemoteConfigProvider             23      256.6      256.6     2194.6      76.4   1.7%
+com.android.printspooler                                    2      246.2      246.2      642.8     142.2   1.6%
+com.transsion.atomicbrain                                   1      232.9      232.9      232.9     232.9   1.5%
+com.transsion.aivoiceassistant:voiceinteractionservice      1      217.0      217.0      217.0     217.0   1.4%
+com.google.android.providers.media.module                   3      196.7      196.7      830.2     106.8   1.3%
+tech.palm.find:remote                                       1      168.4      168.4      168.4     168.4   1.1%
+com.google.android.ext.services                             4      142.1      142.1      151.7      86.1   0.9%
+com.hoffnung.mobile.service                                 1      135.4      135.4      135.4     135.4   0.9%
+com.transsion.microintelligence                             2      133.9      133.9      187.1     115.0   0.9%
+com.transsion.launcher3                                     1      133.8      133.8      135.3     133.8   0.9%
+com.transsion.thunderback                                   1      125.8      125.8      125.8     125.8   0.8%
+tech.palm.find                                              2      114.7      114.7      423.6      92.6   0.8%
+com.transsion.tranradionet                                  3      110.5      110.5      290.5      54.1   0.7%
+android.process.media                                       1      106.3      106.3      106.3     106.3   0.7%
+com.transsion.keyguardgesture                               1      106.0      106.0      106.0     106.0   0.7%
+android.intent.action.ACTION_PREFERRED_ACTIVITY_CHANGED    42      103.9      103.9      187.7      21.6   0.7%
+com.android.nfc                                             1      102.0      102.0      102.0     102.0   0.7%
+com.transsion.thunderback.notipkgprovider                   2      101.5      101.5      211.3      96.1   0.7%
+android.telephony.CellBroadcastService                      6      101.0      101.0      389.2      57.9   0.7%
+com.transsion.trancare                                      3       98.3       98.3      560.4      81.4   0.6%
+com.google.android.inputmethod.latin                        2       92.8       83.9       92.8      53.5   0.6%
+com.transsion.kolun.aiservice                               2       90.2       90.2      756.6      57.1   0.6%
+com.transsion.atomiccore.coreprovider                       2       90.1       90.1      198.5      81.9   0.6%
+com.android.settings                                        2       88.9       88.9      104.5      67.6   0.6%
+provider:tech.palm.find.common.SwitchProvider               1       84.9       84.9      469.0      84.9   0.6%
+android.intent.action.BATTERY_CHANGED                      14       83.6       83.6      116.1      45.9   0.5%
+com.android.localtransport                                  2       82.7       82.7      403.7      64.3   0.5%
+com.google.android.apps.wellbeing                           2       81.0       81.0      306.8      62.7   0.5%
+com.google.android.gms                                      1       78.9       78.9       78.9      78.9   0.5%
+com.google.android.mobstore.service.START                   1       77.7       77.7      406.4      77.7   0.5%
+com.google.settings                                         2       76.8       76.8      467.7      41.5   0.5%
+com.transsion.ThemeProvider                                 2       76.4       76.4      910.1      65.0   0.5%
+com.transsion.multiwindow                                   2       74.1       74.1      122.1      64.5   0.5%
+com.android.cellbroadcastreceiver                           1       62.7       62.7       62.7      62.7   0.4%
+com.google.android.contextmanager.service.ContextManagerService.START     1       62.3       62.3      270.2      62.3   0.4%
+provider:cellbroadcast                                      1       60.4       60.4       70.6      60.4   0.4%
+com.transsion.atomiccore                                    1       57.5       57.5       57.5      57.5   0.4%
+android.intent.action.MEDIA_RESOURCE_GRANTED               13       56.9       56.9       56.9      11.2   0.4%
+com.google.android.c2dm.intent.REGISTER                     1       56.9       56.9      210.7      56.9   0.4%
+com.google.android.cellbroadcastreceiver                    1       55.5       55.5       55.5      55.5   0.4%
+android.intent.action.QUICKSTEP_SERVICE                     2       54.1       54.1       61.7      42.1   0.4%
+tech.palm.find.action.HEADSET_LOCATION                      1       53.9       53.9       58.8      53.9   0.4%
+com.transsion.dataservice.provider                          1       51.8       51.8      354.5      51.8   0.3%
+com.transsion.applock.provider                              3       51.1       51.1      222.3      33.9   0.3%
+com.hoffnung.DeviceInfoProvider                             1       50.2       50.2     1003.1      50.2   0.3%
+com.transsion.applock                                       1       49.3       49.3       49.3      49.3   0.3%
+com.google.android.cellbroadcastreceiver → com.google.android.cellbroadcastreceiver     1       45.6       45.6       62.0      45.6   0.3%
+com.transsion.overlaysuw                                    1       44.7       44.7       44.7      44.7   0.3%
+com.google.android.gms.persistent                           1       44.7       44.7       44.7      44.7   0.3%
+com.transsion.tranradionet → com.transsion.tranradionet     3       43.7       43.7      194.8      15.6   0.3%
+com.google.android.gsf.gservices                            7       42.8       42.8      484.6      24.4   0.3%
+com.hoffnung.DeviceInfoProvider2                            2       42.7       42.7      550.5      24.1   0.3%
+com.transsion.systemserver                                  1       40.2       40.2       40.2      40.2   0.3%
+provider:media_legacy                                       1       39.9       39.9      305.2      39.9   0.3%
+com.transsion.atomicbrain.firebaseinitprovider              1       39.6       39.6       39.6      39.6   0.3%
+com.hoffnung                                                2       38.9       38.9     1054.5      31.3   0.3%
+com.android.systemui                                        4       36.2       36.2       36.4      30.2   0.2%
+com.transsion.atomiccore.androidx-startup                   1       36.1       36.1       66.1      36.1   0.2%
+com.google.android.adservices.api                           2       35.2       35.2     1465.9      20.6   0.2%
+android.telephony.data.DataService                          3       34.5       34.5       70.6      20.9   0.2%
+com.transsion.camera                                        2       33.5       33.5      205.1      17.6   0.2%
+com.android.contacts                                        3       33.3       33.3      345.4      19.8   0.2%
+com.google.android.inputmethod.latin.appcontext.provider     1       32.4       32.4       84.3      32.4   0.2%
+com.transsion.atomiccore → com.transsion.atomicbrain        1       31.3       31.3       31.3      31.3   0.2%
+com.hoffnung.firebaseinitprovider                           1       31.3       31.3      393.5      31.3   0.2%
+com.android.phone                                           4       30.9       30.9       60.9      19.2   0.2%
+provider:tech.palm.find.common.InnerDataProvider            1       30.6       30.6      235.7      30.6   0.2%
+com.transsion.aivoiceassistant                              1       28.9       28.9      451.0      28.9   0.2%
+com.transsion.atomicbrain.tds.channel.provider              1       28.8       28.8      816.1      28.8   0.2%
+android → com.transsion.microintelligence                   1       28.4       28.4       44.9      28.4   0.2%
+com.android.se                                              1       27.1       27.1       27.1      27.1   0.2%
+com.transsion.TrancareProvider                              1       25.9       25.9      104.2      25.9   0.2%
+android.net.wifi.action.WIFI_SCAN_AVAILABILITY_CHANGED      1       23.7       23.7       23.7      23.7   0.2%
+android.net.wifi.p2p.STATE_CHANGED                          1       23.2       23.2       23.2      23.2   0.2%
+com.transsion.tranradionet.TranTelephonyProvider            1       21.1       21.1       21.1      21.1   0.1%
+com.mediatek.ims                                            1       20.4       20.4       20.4      20.4   0.1%
+com.android.nfc.androidx-startup                            1       19.5       19.5      284.5      19.5   0.1%
+com.transsion.locknotification.NotificationCfgProvider      5       19.4       19.4       58.9      11.3   0.1%
+android.app.action.DEVICE_POLICY_MANAGER_STATE_CHANGED      2       16.3       16.3       18.9      13.7   0.1%
+android.net.wifi.SCAN_RESULTS                               3       16.0       16.0       16.0      11.1   0.1%
+com.transsion.aivoiceassistant.provider.GdprContentProvider     1       15.9       15.9      314.4      15.9   0.1%
+com.transsion.microintelligence.FileShareProvider           1       15.8       15.8      112.4      15.8   0.1%
+android.os.action.POWER_SAVE_TEMP_WHITELIST_CHANGED         6       15.0       15.0       15.0       9.7   0.1%
+com.google.android.setupwizard                              4       14.5       14.5       30.8       9.3   0.1%
+com.transsion.sru.track.reboot                              2       13.5       13.5       13.5      13.1   0.1%
+signal_predict_tranradionet                                 1       12.8       12.8       19.3      12.8   0.1%
+com.google.android.as.androidx-startup                      1       12.5       12.5      507.0      12.5   0.1%
+com.transsion.atomiccore.action.bind_service.island         3       11.2       11.2       11.2       7.7   0.1%
+android.intent.action.BATTERY_LEVEL_CHANGED                 1       11.1       11.1       11.1      11.1   0.1%
+com.android.stk.androidx-startup                            1       10.9       10.9       98.2      10.9   0.1%
+cellbroadcasts-app                                          1        9.7        9.7       60.0       9.7   0.1%
+com.transsion.atomic.client.channel.provider                3        9.3        9.3       83.7       6.7   0.1%
+com.android.settings.FileShareProvider                      1        8.6        8.6       26.2       8.6   0.1%
+com.transsion.tranfacmode                                   1        8.3        8.3        8.3       8.3   0.1%
+android.telephony.action.DEFAULT_SMS_SUBSCRIPTION_CHANGED     1        8.2        8.2        8.2       8.2   0.1%
+com.transsion.camera.SpecialTypesProvider                   1        7.7        7.7      280.6       7.7   0.1%
+android.os.storage.action.VOLUME_STATE_CHANGED              2        7.3        7.3        7.3       4.5   0.0%
+com.google.android.setupwizard → com.google.android.setupwizard     1        7.2        7.2      103.0       7.2   0.0%
+com.mediatek.intent.action.RADIO_STATE_CHANGED              3        7.0        7.0        7.0       4.8   0.0%
+mediatek.intent.action.BATTERY_NORMAL                       1        6.5        6.5        6.5       6.5   0.0%
+tech.palm.find.common.InnerDataProvider                     1        6.2        6.2       38.2       6.2   0.0%
+com.android.se → com.android.se                             1        6.2        6.2        6.2       6.2   0.0%
+com.android.server.action.NETWORK_STATS_UPDATED             3        5.9        5.9        5.9       5.3   0.0%
+android.intent.action.ACTION_DEFAULT_DATA_SUBSCRIPTION_CH...     1        5.6        5.6        5.6       5.6   0.0%
+cellbroadcast-legacy                                        1        5.4        5.4       17.4       5.4   0.0%
+android → com.android.systemui                              2        5.0        5.0        5.0       3.2   0.0%
+android.net.wifi.supplicant.CONNECTION_CHANGE               1        4.9        4.9        4.9       4.9   0.0%
+android                                                     1        4.8        4.8       24.6       4.8   0.0%
+android.os.action.USER_RESTRICTIONS_CHANGED                 1        4.6        4.6        4.6       4.6   0.0%
+com.transsion.log.ATHENA_STATE_CHANGED                      1        4.5        4.5        4.5       4.5   0.0%
+com.transsion.launcher3.settings                            1        4.2        4.2       20.6       4.2   0.0%
+com.android.systemui → com.android.systemui                 1        4.2        4.2       25.7       4.2   0.0%
+android.net.wifi.supplicant.STATE_CHANGE                    2        3.8        3.8        3.8       2.1   0.0%
+com.android.providers.settings                              1        3.4        3.4        5.7       3.4   0.0%
+android.net.wifi.WIFI_STATE_CHANGED                         2        3.0        3.0        3.0       1.7   0.0%
+android.os.action.POWER_SAVE_WHITELIST_CHANGED              1        3.0        3.0        3.1       3.0   0.0%
+android.intent.action.MAIN                                  1        2.9        2.9        2.9       2.9   0.0%
+com.transsion.tcs.channel.provider                          1        2.7        2.7        2.7       2.7   0.0%
+provider:media                                              3        2.6        2.6      490.1       1.4   0.0%
+androidx.legacy.coreutils.androidx-startup                  1        2.6        2.6       10.1       2.6   0.0%
+com.transsion.multiwindow.notipkgprovider                   1        2.5        2.5        2.5       2.5   0.0%
+com.transsion.operatorassistant.dataprovider                1        2.4        2.4      184.5       2.4   0.0%
+com.transsion.atomiccore.action.service_info.changed.island     2        2.0        2.0        2.0       1.0   0.0%
+android.intent.action.ACTION_DEFAULT_VOICE_SUBSCRIPTION_C...     1        1.9        1.9        1.9       1.9   0.0%
+com.google.android.setupwizard.testprovider                 2        1.8        1.8       34.7       1.5   0.0%
+tech.palm.find.vsim.VsimCheckProvider                       1        1.7        1.7      244.1       1.7   0.0%
+android.se.omapi.action.SECURE_ELEMENT_STATE_CHANGED        2        1.7        1.7        1.7       1.1   0.0%
+android.intent.action.MEDIA_CHECKING                        1        1.4        1.4        1.4       1.4   0.0%
+android.media.VIBRATE_SETTING_CHANGED                       2        1.1        1.1        1.1       1.0   0.0%
+com.android.systemui.fileprovider                           1        1.0        1.0       22.2       1.0   0.0%
+android.hardware.display.action.WIFI_DISPLAY_STATUS_CHANGED     1        0.8        0.8        0.8       0.8   0.0%
+com.mediatek.ims.MTK_IMS_SERVICE_UP                         1        0.8        0.8        0.8       0.8   0.0%
+android.location.PROVIDERS_CHANGED                          1        0.7        0.7        0.7       0.7   0.0%
+media                                                       1        0.6        0.6      246.8       0.6   0.0%
+com.mediatek.action.UNREAD_INIT                             1        0.6        0.6        0.6       0.6   0.0%
+android.hardware.usb.action.USB_STATE                       1        0.5        0.5        0.5       0.5   0.0%
+android.media.INTERNAL_RINGER_MODE_CHANGED_ACTION           1        0.4        0.4        5.7       0.4   0.0%
+ACTION_THEME_COLOR_CHANGE                                   1        0.3        0.3        0.3       0.3   0.0%
+com.transsion.splitscreensetting                            1        0.3        0.3       59.0       0.3   0.0%
+android.media.RINGER_MODE_CHANGED                           1        0.3        0.3        0.3       0.3   0.0%
+
+=== By API kind (hold thread-ms) ===
+bindService                      3608.0
+Start proc                       3162.1
+getContentProvider               2372.1
+updateOomAdj                     1938.7
+attachApplication                1818.9
+startService                     1337.0
+broadcastIntent                   621.2
+publishContentProviders           378.5
+
+=== Top 30 single holds ===
++ 17300.9ms hold=  300.0ms thr=ActivityManager        [com.google.android.as] Start proc: com.google.android.as
++ 14938.9ms hold=  265.8ms thr=binder:1917_F          [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
++ 10720.0ms hold=  232.9ms thr=ActivityManager        [com.transsion.atomicbrain] Start proc: com.transsion.atomicbrain
++ 18941.1ms hold=  217.0ms thr=ActivityManager        [com.transsion.aivoiceassistant:voiceinteractionservice] Start proc: com.transsion.aivoiceassistant:voiceinteractionservice
++ 16345.2ms hold=  184.1ms thr=binder:1917_12         [com.transsion.kolun.oxygenbus2.serviceBinder] getContentProvider: com.transsion.kolun.oxygenbus2.serviceBinder
++ 12819.3ms hold=  170.9ms thr=binder:1917_4          [com.google.android.gms*] startService: intent=Intent { flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.gcm.GcmService (has 
++ 14717.8ms hold=  168.4ms thr=ActivityManager        [tech.palm.find:remote] Start proc: tech.palm.find:remote
++ 19496.0ms hold=  142.2ms thr=ActivityManager        [com.android.printspooler] Start proc: com.android.printspooler
++ 19355.2ms hold=  135.4ms thr=ActivityManager        [com.hoffnung.mobile.service] Start proc: com.hoffnung.mobile.service
++  6681.5ms hold=  133.8ms thr=ActivityManager        [com.transsion.launcher3] Start proc: com.transsion.launcher3
++  2239.7ms hold=  125.8ms thr=ActivityManager        [com.transsion.thunderback] Start proc: com.transsion.thunderback
++ 18416.9ms hold=  121.6ms thr=android.fg             [com.google.android.gms (Location)] bindService:{com.google.android.gms/com.google.android.location.network.NetworkLocationService}
++  4201.4ms hold=  115.0ms thr=ActivityManager        [com.transsion.microintelligence] Start proc: com.transsion.microintelligence
++ 21501.4ms hold=  113.9ms thr=binder:1917_4          [com.google.android.gms*] startService: intent=Intent { act=com.google.android.location.internal.GMS_NLP xflg=0x4 pkg=com.google.android.gms (has 
++ 13373.7ms hold=  111.4ms thr=binder:1917_1B         [com.google.android.gms*] bindService:{com.google.android.gms/com.google.android.gms.chimera.PersistentDirectBootAwareApiService}
++ 16594.5ms hold=  106.8ms thr=ActivityManager        [com.google.android.providers.media.module] Start proc: com.google.android.providers.media.module
++ 21385.6ms hold=  106.3ms thr=ActivityManager        [android.process.media] Start proc: android.process.media
++  3628.1ms hold=  106.0ms thr=ActivityManager        [com.transsion.keyguardgesture] Start proc: com.transsion.keyguardgesture
++ 17742.8ms hold=  103.9ms thr=android.bg             [com.android.printspooler] bindService:{com.android.printspooler/com.android.printspooler.model.PrintSpoolerService}
++ 19808.6ms hold=  102.0ms thr=ActivityManager        [com.android.nfc] Start proc: com.android.nfc
++ 18003.3ms hold=  100.0ms thr=binder:1917_16         [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
++ 17797.4ms hold=   98.8ms thr=android.fg             [com.google.android.gms (Location)] bindService:{com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService}
++  2048.7ms hold=   96.1ms thr=binder:1917_5          [com.transsion.thunderback.notipkgprovider] getContentProvider: com.transsion.thunderback.notipkgprovider
++ 17979.1ms hold=   94.4ms thr=binder:1917_12         [system_server (OomAdj)] updateOomAdj_unbindService
++ 15889.4ms hold=   92.6ms thr=binder:1917_C          [tech.palm.find] bindService:{tech.palm.find/com.transsion.athena.aidl.AthenaTrackService}
++ 19341.2ms hold=   88.7ms thr=binder:1917_12         [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
++ 19863.1ms hold=   87.3ms thr=binder:1917_B          [com.google.android.gms*] bindService:{com.google.android.gms/com.google.android.gms.auth.account.authenticator.GoogleAccountAuthenticatorService}
++ 11788.1ms hold=   86.1ms thr=ActivityManager        [com.google.android.ext.services] Start proc: com.google.android.ext.services
++ 17176.7ms hold=   84.9ms thr=binder:1917_A          [provider:tech.palm.find.common.SwitchProvider] getContentProvider: tech.palm.find.common.SwitchProvider
++  6827.0ms hold=   84.1ms thr=binder:1917_2          [attachApplication (target app)] AIDL::java::IActivityManager::attachApplication::server
